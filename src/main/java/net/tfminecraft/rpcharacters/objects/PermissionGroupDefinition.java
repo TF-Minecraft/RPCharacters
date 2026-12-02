@@ -10,6 +10,8 @@ public final class PermissionGroupDefinition {
 	public static final String KEY_CHARACTER_SWITCH_COOLDOWN_DAYS = "character-switch-cooldown-days";
 	public static final String KEY_MAX_ALIVE_CHARACTERS = "max-alive-characters";
 	public static final String KEY_WARDROBE_SKIN_SLOTS = "wardrobe-skin-slots";
+	/** 1 lets the rank use colour codes in chat channels that allow them. */
+	public static final String KEY_CHAT_COLOURS = "chat-colours";
 
 	private final String id;
 	private final String permission;
