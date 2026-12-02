@@ -166,10 +166,28 @@ class PlayerListDialogsTest {
 		}
 		@org.junit.jupiter.api.AfterEach void teardown() { state.close(); org.mockbukkit.mockbukkit.MockBukkit.unmock(); }
 		Player player(String name, int ping) {
-			Player p = mock(Player.class); when(p.getUniqueId()).thenReturn(UUID.randomUUID()); when(p.getName()).thenReturn(name); when(p.getPing()).thenReturn(ping); when(p.isOnline()).thenReturn(true); when(p.hasPermission("list")).thenReturn(true);
+			Player p = mock(Player.class); when(p.getUniqueId()).thenReturn(UUID.randomUUID()); when(p.getName()).thenReturn(name); when(p.getPing()).thenReturn(ping); when(p.isOnline()).thenReturn(true); when(p.hasPermission("list")).thenReturn(true); when(p.getInventory()).thenReturn(mock(org.bukkit.inventory.PlayerInventory.class));
 			var profile = mock(com.destroystokyo.paper.profile.PlayerProfile.class);
 			when(profile.getProperties()).thenReturn(new java.util.LinkedHashSet<>(List.of(new com.destroystokyo.paper.profile.ProfileProperty("ignored", "x"), new com.destroystokyo.paper.profile.ProfileProperty("textures", "value", "signed"))));
 			when(p.getPlayerProfile()).thenReturn(profile); return p;
+		}
+		@Test void maskedPlayersShowTheirUnmaskedSkinInFacesAndPortraits() {
+			Player masked = player("Masked", 10);
+			String json = "{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/plain\"}}}";
+			String plain = java.util.Base64.getEncoder().encodeToString(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			try (var wardrobe = mockStatic(net.tfminecraft.rpcharacters.wardrobe.WardrobeService.class)) {
+				wardrobe.when(() -> net.tfminecraft.rpcharacters.wardrobe.WardrobeService.listedSkin(masked)).thenReturn(
+						new net.tfminecraft.rpcharacters.wardrobe.WardrobeService.ListedSkin(true, new net.tfminecraft.rpcharacters.wardrobe.SkinTextures(plain, "plain-signature")));
+				var head = (net.kyori.adventure.text.object.PlayerHeadObjectContents) ((ObjectComponent) PlayerListDialogs.face(masked)).contents();
+				assertEquals(List.of(net.kyori.adventure.text.object.PlayerHeadObjectContents.property("textures", plain, "plain-signature")), head.profileProperties());
+				assertEquals(masked.getUniqueId(), head.id());
+				assertEquals(new SkinPortrait.SkinTexture("https://textures.minecraft.net/texture/plain", false), PlayerListDialogs.portraitTexture(masked));
+				wardrobe.when(() -> net.tfminecraft.rpcharacters.wardrobe.WardrobeService.listedSkin(masked)).thenReturn(
+						new net.tfminecraft.rpcharacters.wardrobe.WardrobeService.ListedSkin(true, null));
+				head = (net.kyori.adventure.text.object.PlayerHeadObjectContents) ((ObjectComponent) PlayerListDialogs.face(masked)).contents();
+				assertTrue(head.profileProperties().isEmpty()); assertNull(head.id()); assertNull(head.name()); assertNotNull(head.texture());
+				assertNull(PlayerListDialogs.portraitTexture(masked));
+			}
 		}
 		@Test void onlineListSortsVisibleCharactersShowsAccountRankPingAndRechecksClickVisibility() {
 			Player viewer = player("Viewer", 20), staff = player("Staff", 100), hidden = player("Hidden", 350), other = player("Other", 200);

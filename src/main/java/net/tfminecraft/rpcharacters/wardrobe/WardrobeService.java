@@ -229,6 +229,49 @@ public final class WardrobeService {
 		return null;
 	}
 
+	/**
+	 * The skin to picture for a player out of character, such as in the player list.
+	 * When {@code replaced} is false, show their current skin; otherwise show
+	 * {@code textures}, or no skin at all when it is null.
+	 */
+	public record ListedSkin(boolean replaced, SkinTextures textures) {
+		static final ListedSkin CURRENT = new ListedSkin(false, null);
+	}
+
+	/**
+	 * The skin this player shows with any mask off. The player list names masked
+	 * players, so showing the Masked skin there would reveal who is wearing a mask.
+	 */
+	public static ListedSkin listedSkin(Player player) {
+		if (player == null || !MaskService.isMasked(player)) {
+			return ListedSkin.CURRENT;
+		}
+		WardrobeSnapshot snapshot = WardrobeCache.get(player);
+		PlayerData owner = PlayerManager.get(player);
+		RPCharacter character = owner != null ? owner.getActiveCharacter() : null;
+		if (snapshot == null || character == null
+				|| !character.getId().equalsIgnoreCase(snapshot.getCharacterId())) {
+			return ListedSkin.CURRENT;
+		}
+		return unmaskedSkin(snapshot, WardrobeCache.getAccountSkin(player));
+	}
+
+	/**
+	 * For a masked player: their current skin when the mask has not changed it, else
+	 * the skin they wear without it, or no skin when that one is not known.
+	 */
+	static ListedSkin unmaskedSkin(WardrobeSnapshot snapshot, SkinTextures account) {
+		WardrobeSlotData worn = wornSlot(snapshot, true);
+		if (worn == null || !WardrobeSnapshot.SLOT_MASKED.equals(worn.getSlot())) {
+			return ListedSkin.CURRENT;
+		}
+		WardrobeSlotData plain = wornSlot(snapshot, false);
+		if (plain != null) {
+			return new ListedSkin(true, new SkinTextures(plain.getTextureValue(), plain.getTextureSignature()));
+		}
+		return new ListedSkin(true, account != null && account.isValid() ? account : null);
+	}
+
 	/** The worn skin when it is not Base and descriptions are on; null otherwise. */
 	public static WardrobeSlotData wornDescribableSlot(Player owner) {
 		if (owner == null) {
