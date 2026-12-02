@@ -140,6 +140,33 @@ class WardrobeServiceTest extends WardrobeFixture {
         cache(snapshot());WardrobeService.applyFor(player);assertNull(WardrobeCache.getAccountSkin(player));
         when(bodies.isSelecting(player)).thenReturn(false);WardrobeService.applyFor(player);assertEquals("account-value",WardrobeCache.getAccountSkin(player).getValue());
     }
+    @Test void listedSkinShowsTheUnmaskedSkinOfMaskedPlayers() {
+        assertFalse(WardrobeService.listedSkin(null).replaced());
+        assertFalse(WardrobeService.listedSkin(player).replaced(), "Unmasked players show their current skin");
+        masks.when(() -> MaskService.isMasked(player)).thenReturn(true);
+        assertFalse(WardrobeService.listedSkin(player).replaced(), "Without a wardrobe the mask has not changed the skin");
+        var slots = new LinkedHashMap<String, WardrobeSlotData>();
+        slots.put("base", slot("base", true, true, "Base"));
+        var snapshot = new WardrobeSnapshot("alpha", "base", 3, slots);
+        cache(snapshot);
+        assertFalse(WardrobeService.listedSkin(player).replaced(), "Without a Masked skin the current skin is safe");
+        slots.put("masked", slot("masked", true, true, "Masked"));
+        var listed = WardrobeService.listedSkin(player);
+        assertTrue(listed.replaced());
+        assertEquals("base-value", listed.textures().getValue());
+        assertEquals("base-signature", listed.textures().getSignature());
+        snapshot.setActiveSlot(null);
+        var unknown = WardrobeService.listedSkin(player); assertTrue(unknown.replaced()); assertNull(unknown.textures(), "No account skin captured yet: show none");
+        WardrobeCache.captureAccountSkinIfNeeded(player);
+        assertEquals("account-value", WardrobeService.listedSkin(player).textures().getValue());
+        active.set(otherCharacter("beta"));
+        assertFalse(WardrobeService.listedSkin(player).replaced(), "A stale cache wears the account skin");
+        active.set(null);
+        assertFalse(WardrobeService.listedSkin(player).replaced());
+        players.when(() -> PlayerManager.get(player)).thenReturn(null);
+        assertFalse(WardrobeService.listedSkin(player).replaced());
+        assertNull(WardrobeService.unmaskedSkin(snapshot, new SkinTextures("value", null)).textures());
+    }
     @Test void directApplyCannotUseThePreviousCharactersCachedSkin() {
         cache(snapshot());active.set(otherCharacter("beta"));WardrobeService.applyFor(player);assertEquals("account-value",SkinApplyHelper.readTextures(player).getValue());
     }

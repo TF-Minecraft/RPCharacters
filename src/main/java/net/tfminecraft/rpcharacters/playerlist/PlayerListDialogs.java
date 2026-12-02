@@ -34,6 +34,8 @@ import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.identity.DisplayIdentityService;
 import net.tfminecraft.rpcharacters.profile.ProfileManager;
+import net.tfminecraft.rpcharacters.wardrobe.SkinTextures;
+import net.tfminecraft.rpcharacters.wardrobe.WardrobeService;
 
 /**
  * The online player list and character sheet dialogs. Names are the safe
@@ -46,6 +48,7 @@ public final class PlayerListDialogs {
 	/** Custom click id sent by the Quick Actions menu button. */
 	public static final Key OPEN_ACTION = Key.key("rpcharacters", "player_list");
 
+	private static final Key DEFAULT_FACE = Key.key("minecraft", "entity/player/wide/steve");
 	private static final int SCREEN_BUDGET = 460;
 	private static final int BODY_WIDTH = 420;
 	private static final ClickCallback.Options CALLBACKS = ClickCallback.Options.builder()
@@ -103,7 +106,7 @@ public final class PlayerListDialogs {
 		card.add("");
 		card.add((tag.isEmpty() ? "" : tag + " ") + "§r§7" + target.getName());
 
-		SkinPortrait.SkinTexture texture = Cache.playerList.portrait() ? SkinPortrait.texture(target) : null;
+		SkinPortrait.SkinTexture texture = Cache.playerList.portrait() ? portraitTexture(target) : null;
 		CompletableFuture<BufferedImage> skin = SkinPortrait.fetch(texture);
 		UUID targetId = target.getUniqueId();
 		skin.thenAccept(image -> Bukkit.getScheduler().runTask(RPCharacters.plugin, () -> {
@@ -115,6 +118,15 @@ public final class PlayerListDialogs {
 			BufferedImage front = image == null ? null : SkinPortrait.front(image, texture.slim());
 			viewer.showDialog(sheet(current, card, front));
 		}));
+	}
+
+	/** The portrait skin, never the Masked one: the sheet names masked players. */
+	static SkinPortrait.SkinTexture portraitTexture(Player target) {
+		WardrobeService.ListedSkin listed = WardrobeService.listedSkin(target);
+		if (!listed.replaced()) {
+			return SkinPortrait.texture(target);
+		}
+		return listed.textures() == null ? null : SkinPortrait.parseTextures(listed.textures().getValue());
 	}
 
 	static List<Component> sheetSections(List<String> card, BufferedImage front) {
@@ -211,8 +223,21 @@ public final class PlayerListDialogs {
 		return tooltip.build();
 	}
 
-	/** The player's face as an inline text sprite, from their profile textures. */
-	private static Component face(Player player) {
+	/** The player's face as an inline text sprite, from the skin they show with any mask off. */
+	static Component face(Player player) {
+		WardrobeService.ListedSkin listed = WardrobeService.listedSkin(player);
+		if (listed.replaced()) {
+			SkinTextures textures = listed.textures();
+			if (textures == null) {
+				// Without a known unmasked skin, a plain head reveals nothing.
+				return Component.object(ObjectContents.playerHead().texture(DEFAULT_FACE).hat(true).build());
+			}
+			return Component.object(ObjectContents.playerHead()
+					.id(player.getUniqueId()).name(player.getName()).hat(true)
+					.profileProperty(PlayerHeadObjectContents.property(
+							"textures", textures.getValue(), textures.getSignature()))
+					.build());
+		}
 		PlayerHeadObjectContents.Builder head = ObjectContents.playerHead()
 				.id(player.getUniqueId()).name(player.getName()).hat(true);
 		for (ProfileProperty property : player.getPlayerProfile().getProperties()) {
