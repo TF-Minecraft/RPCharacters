@@ -3,11 +3,14 @@
 # wardrobe-skin-slots: swappable skins per character, 1 to 5 (base + Skin 2 … Skin 5).
 # TFMCWebBridge's player-meta.rpc ladder sends the website the same character and wardrobe
 # numbers: keep both files in step.
+# chat-colours: 1 lets the rank use & and hex colour codes in chat channels that set a
+# color-code-perm (chat.yml). Holding that permission directly is the staff override.
 defaults:
   name-colour-stops: 0
   character-switch-cooldown-days: 4
   max-alive-characters: 3
   wardrobe-skin-slots: 1
+  chat-colours: 0
 
 groups:
   noble:
@@ -34,6 +37,7 @@ groups:
     character-switch-cooldown-days: 1
     max-alive-characters: 5
     wardrobe-skin-slots: 5
+    chat-colours: 1
   legacy:
     tier: 4
     permission: rpchar.group.legacy
@@ -42,6 +46,7 @@ groups:
     character-switch-cooldown-days: 1
     max-alive-characters: 5
     wardrobe-skin-slots: 5
+    chat-colours: 1
   # Staff and helpers: hidden, so never named on locked slots or wardrobe frames.
   # Grant rpchar.group.staff to the base LuckPerms group of every staff and helper
   # track (staff_player, helper_player, helper+_player) so it holds on and off duty.

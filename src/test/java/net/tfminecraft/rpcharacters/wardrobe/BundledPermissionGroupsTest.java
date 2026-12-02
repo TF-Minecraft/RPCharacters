@@ -70,6 +70,15 @@ class BundledPermissionGroupsTest {
 		}
 	}
 
+	@Test void onlyAscendedAndLegacyCanColourTheirChat() {
+		assertFalse(PermissionGroupService.canUseChatColours(holding()));
+		assertFalse(PermissionGroupService.canUseChatColours(holding("rpchar.group.noble")));
+		assertFalse(PermissionGroupService.canUseChatColours(holding("rpchar.group.gilded")));
+		assertFalse(PermissionGroupService.canUseChatColours(holding("rpchar.group.staff")));
+		assertTrue(PermissionGroupService.canUseChatColours(holding("rpchar.group.ascended")));
+		assertTrue(PermissionGroupService.canUseChatColours(holding("rpchar.group.legacy")));
+	}
+
 	@Test void wardrobeLocksNameTheLowestVisibleRankAndNeverStaff() {
 		Map<String, String> expected = Map.of("extra_1", "noble", "extra_2", "gilded", "extra_3", "ascended",
 				"extra_4", "ascended");

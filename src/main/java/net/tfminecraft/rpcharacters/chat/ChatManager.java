@@ -18,6 +18,7 @@ import net.tfminecraft.rpcharacters.managers.CreationManager;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
+import net.tfminecraft.rpcharacters.persona.PermissionGroupService;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
@@ -200,8 +201,11 @@ public final class ChatManager implements Listener {
 		if (trimmed.isEmpty()) {
 			return "";
 		}
+		// A channel takes colour codes only when it names a color-code-perm. The rank's
+		// chat-colours perk (permission-groups.yml) unlocks them; the permission stays a staff override.
 		String colorPerm = channel.getColorCodePermission();
-		if (colorPerm != null && !colorPerm.isBlank() && player.hasPermission(colorPerm)) {
+		if (colorPerm != null && !colorPerm.isBlank()
+				&& (player.hasPermission(colorPerm) || PermissionGroupService.canUseChatColours(player))) {
 			return trimmed;
 		}
 		return ClueFormatter.stripColor(RPTexts.formatGui(trimmed));

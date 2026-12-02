@@ -78,6 +78,24 @@ class ChatManagerTest {
     @Test void formattingOnlyTextIsDiscardedBeforeEventAndCooldown(){dispatch(channel("rp","cooldown",30),"§a§l");assertTrue(events.isEmpty());assertTrue(text(sender).isEmpty());assertFalse(ChatCooldownManager.get().isOnCooldown(sender,"rp",30));dispatch(channels.get("rp"),"\u0000");assertTrue(events.isEmpty());}
     @Test void colorPermissionStripsEverySyntaxThatTheRendererRecognises(){var c=channel("rp","color-code-perm","color");dispatch(c," &aGreen #abcdefHex §cRed ");assertEquals("Green Hex Red",events.getFirst().getMessage(),"Ampersand and hex formatting must not bypass the channel color permission");assertEquals("Aria: Green Hex Red",text(near));}
     @Test void authorisedColorCodesAndMaskedIdentityReachTheSameEventAndChat(){var c=channel("rp","color-code-perm","color","masked",true);permissions.get(sender).add("color");masks.when(()->MaskService.isMasked(sender)).thenReturn(true);ChatManager.dispatch(sender,c," &aGreen ",true);assertTrue(events.getFirst().isMasked());assertTrue(events.getFirst().wasCommand());assertEquals("&aGreen",events.getFirst().getMessage());assertEquals("Masked",events.getFirst().getDisplayName());assertEquals("Masked: §aGreen",text(near));}
+    @Test void theChatColoursRankPerkUnlocksColourCodesOnlyInChannelsThatAllowThem(){
+        var groups=Cache.permissionGroups;var defaults=Cache.permissionGroupDefaults;
+        try{
+            Cache.permissionGroupDefaults=new HashMap<>(Map.of("chat-colours",0));
+            Cache.permissionGroups=new ArrayList<>(List.of(
+                new net.tfminecraft.rpcharacters.objects.PermissionGroupDefinition("noble","rank.noble","Noble",1,true,Map.of()),
+                new net.tfminecraft.rpcharacters.objects.PermissionGroupDefinition("ascended","rank.ascended","Ascended",3,true,Map.of("chat-colours",1))));
+            permissions.get(sender).add("rank.noble");
+            dispatch(channel("rp","color-code-perm","color")," &aGreen ");
+            assertEquals("Green",events.getLast().getMessage(),"A rank without chat-colours must not colour chat");
+            permissions.get(sender).add("rank.ascended");
+            dispatch(channel("rp","color-code-perm","color")," &aGreen ");
+            assertEquals("&aGreen",events.getLast().getMessage());
+            assertTrue(text(near).endsWith("Aria: §aGreen"));
+            dispatch(channel("rp")," &aPlain ");
+            assertEquals("Plain",events.getLast().getMessage(),"Channels without a color-code-perm never take colour codes");
+        }finally{Cache.permissionGroups=groups;Cache.permissionGroupDefaults=defaults;}
+    }
     @Test void otherPluginsCanCancelOrRewriteTheRealEventBeforeDelivery(){var c=channel("rp","cooldown",30);eventHook=e->e.setCancelled(true);dispatch(c,"cancel");assertTrue(text(near).isEmpty());assertFalse(ChatCooldownManager.get().isOnCooldown(sender,"rp",30));eventHook=e->{e.setMessage("edited");e.setDisplayName("Edited");e.setChannel("rp");e.setRecipients(new HashSet<>(Arrays.asList(near,hidden,far,null)));when(far.isOnline()).thenReturn(false);ChatChannelPreferenceManager.get().toggleChannelVisibility(hidden,"rp");};dispatch(c,"original");assertEquals("Edited: edited",text(near));assertTrue(text(hidden).isEmpty());assertTrue(text(far).isEmpty());assertEquals(CharacterChatEvent.getHandlerList(),events.getLast().getHandlers());assertThrows(UnsupportedOperationException.class,()->events.getLast().getRecipients().clear());}
     @Test void emptyRecipientAndFormatResultsDoNotConsumeCooldown(){var c=channel("rp","cooldown",30);eventHook=e->e.setRecipients(null);dispatch(c,"nobody");assertTrue(text(sender).contains("No one can hear"));assertFalse(ChatCooldownManager.get().isOnCooldown(sender,"rp",30));eventHook=e->{};dispatch(channel("rp","cooldown",30,"format",""),"no format");assertFalse(ChatCooldownManager.get().isOnCooldown(sender,"rp",30));}
     @Test void deliveryCooldownIsPerChannelAndBypassDoesNotCreateAnEntry(){var c=channel("rp","cooldown",30);dispatch(c,"first");dispatch(c,"second");assertEquals(1,events.size());assertTrue(text(sender).contains("Wait"));assertTrue(ChatCooldownManager.get().getRemainingSeconds(sender,"rp")>0);dispatch(channels.get("ooc"),"elsewhere");assertEquals(2,events.size());ChatCooldownManager.get().clear(sender);permissions.get(sender).add("chat.bypass");dispatch(c,"bypass");dispatch(c,"again");assertEquals(4,events.size());assertFalse(ChatCooldownManager.get().isOnCooldown(sender,"rp",30));}

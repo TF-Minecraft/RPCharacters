@@ -45,6 +45,11 @@ public final class PermissionGroupService {
 		return resolvePerk(player, PermissionGroupDefinition.KEY_WARDROBE_SKIN_SLOTS, Aggregation.MAX);
 	}
 
+	/** Whether the player's rank lets them use colour codes in chat channels that allow them. */
+	public static boolean canUseChatColours(Player player) {
+		return resolvePerk(player, PermissionGroupDefinition.KEY_CHAT_COLOURS, Aggregation.MAX) > 0;
+	}
+
 	public static boolean canUseNameColour(Player player) {
 		return getNameColourStops(player) > 0;
 	}
