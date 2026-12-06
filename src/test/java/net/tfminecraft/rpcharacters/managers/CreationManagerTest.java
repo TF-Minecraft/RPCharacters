@@ -292,7 +292,12 @@ class CreationManagerTest {
         locks.when(() -> StageEditLock.canEdit(player, stage, character)).thenReturn(false);
         CreationManager.initiateEditEntry(player, "race");
         message("That choice is locked and can no longer be edited.");
+        locks.when(() -> StageEditLock.isSealed(stage, character)).thenReturn(true);
         paid.when(() -> PaidChangeService.canPayToOpen(stage)).thenReturn(true);
+        CreationManager.initiateEditEntry(player, "race");
+        texts.verify(() -> RPTexts.send(player, StageEditLock.SEALED_MESSAGE));
+        verify(creation, never()).jumpToStageForEdit("race_stage");
+        locks.when(() -> StageEditLock.isSealed(stage, character)).thenReturn(false);
         CreationManager.initiateEditEntry(player, "race");
         verify(creation).jumpToStageForEdit("race_stage");
         assertFalse(CreationManager.activeCreators.containsKey(player), "Failed payment/open must release the empty session");
@@ -674,7 +679,12 @@ class CreationManagerTest {
         manager.selectionClick(summary("edit:race"));
         message("That choice is locked and can no longer be edited.");
         verify(creation, never()).jumpToStageForEdit(anyString());
+        locks.when(() -> StageEditLock.isSealed(stage, character)).thenReturn(true);
         paid.when(() -> PaidChangeService.canPayToOpen(stage)).thenReturn(true);
+        manager.selectionClick(summary("edit:race"));
+        texts.verify(() -> RPTexts.send(player, StageEditLock.SEALED_MESSAGE));
+        verify(creation, never()).jumpToStageForEdit(anyString());
+        locks.when(() -> StageEditLock.isSealed(stage, character)).thenReturn(false);
         manager.selectionClick(summary("edit:race"));
         verify(creation).jumpToStageForEdit("race");
         manager.selectionClick(summary("unknown"));

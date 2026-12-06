@@ -156,6 +156,9 @@ class InventoryManagerViewsTest extends InventoryFixture {
         manager.creationSummaryView(player,creation,summary); assertNull(tag(top().getItem(10),"summary_action")); assertTrue(lore(top().getItem(10)).contains("Locked")); assertEquals("Done",name(top().getItem(53)));
         paid.when(() -> PaidChangeService.canPayToOpen(nameStage)).thenReturn(true); paid.when(() -> PaidChangeService.summaryLore(nameStage,character,true)).thenReturn(List.of("Pay 100 denars"));
         manager.creationSummaryView(player,creation,summary); assertEquals("edit:name-stage",tag(top().getItem(10),"summary_action")); assertTrue(lore(top().getItem(10)).contains("Pay 100"));
+        locks.when(() -> StageEditLock.isSealed(nameStage,character)).thenReturn(true); locks.when(() -> StageEditLock.lockLore(nameStage,character)).thenReturn("Locked");
+        manager.creationSummaryView(player,creation,summary); assertTrue(lore(top().getItem(10)).contains("Locked")); assertFalse(lore(top().getItem(10)).contains("Pay 100"));
+        locks.when(() -> StageEditLock.isSealed(nameStage,character)).thenReturn(false);
         locks.when(() -> StageEditLock.canEdit(player,nameStage,character)).thenReturn(true); locks.when(() -> StageEditLock.lockLore(nameStage,character)).thenReturn("Reusable tomorrow");
         manager.creationSummaryView(player,creation,summary); assertTrue(lore(top().getItem(10)).contains("Reusable tomorrow")); assertEquals("clues",tag(top().getItem(11),"summary_action"));
     }

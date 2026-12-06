@@ -161,6 +161,52 @@ class ArcanumRollTest {
 	}
 
 	@Test
+	void configuringNothingRestoresTheDefaults() {
+		ArcanumRoll.configure(null);
+		assertEquals(ArcanumRoll.Settings.DEFAULT, ArcanumRoll.settings());
+	}
+
+	@Test
+	void missingPlayersCharactersOrArcanumTraitSkipTheRoll() {
+		ArcanumRoll.configure(new ArcanumRoll.Settings(true, "arcanum", 1, 3600));
+		RPCharacter character = character(3600, osenis);
+		ArcanumRoll.check(null, character);
+		ArcanumRoll.check(player, null);
+		RPCharacter fresh = character(60, osenis);
+		ArcanumRoll.check(player, fresh);
+		assertFalse(fresh.isArcanumRolled());
+		ArcanumRoll.configure(new ArcanumRoll.Settings(true, "not_loaded", 1, 3600));
+		ArcanumRoll.check(player, character);
+		assertFalse(character.isArcanumRolled());
+		assertEquals(List.of(osenis), character.getTraits());
+		verify(manager, never()).savePlayer(any());
+	}
+
+	@Test
+	void anArcanumWithoutAKeyReplacesNothingAndSealsNothing() {
+		SelectionStage celestial = selection("celestial");
+		YamlConfiguration yaml = new YamlConfiguration();
+		yaml.set("name", "Keyless");
+		Trait keyless = new Trait("keyless", yaml);
+		TraitLoader.oList.add(keyless);
+		ArcanumRoll.configure(new ArcanumRoll.Settings(true, "keyless", 1, 3600));
+		RPCharacter character = character(0, osenis, keyless);
+		assertEquals(List.of(), ArcanumRoll.replacedBy(character, keyless));
+		assertFalse(StageEditLock.isSealed(celestial, character));
+		assertFalse(StageEditLock.isSealed(mock(Stage.class), character));
+		assertFalse(StageEditLock.isSealed(celestial, null));
+	}
+
+	@Test
+	void anInactiveCharacterSwapsWithoutReapplyingAttributes() {
+		RPCharacter character = character(3600, osenis);
+		character.setActiveState(false);
+		net.tfminecraft.rpcharacters.utils.TraitChangeService.replaceTraits(player, character, List.of(osenis), arcanum);
+		assertEquals(List.of(arcanum), character.getTraits());
+		verify(manager).savePlayer(player);
+	}
+
+	@Test
 	void aCharacterRollsOnceWhenItReachesThePlaytime() {
 		RPCharacter character = character(3540, osenis);
 		assertEquals(ArcanumRoll.Outcome.NOT_DUE, ArcanumRoll.roll(character, arcanum, ONE_IN_150, rolls(0)));

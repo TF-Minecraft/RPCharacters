@@ -295,6 +295,12 @@ class CharacterCreationTest {
         assertFalse(creation.isEditingFromSummary());
         texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + "Your last refund hasn't gone through yet. Try again after you rejoin."));
         when(character.getPendingPaidChange()).thenReturn(null);
+        locks.when(() -> StageEditLock.isSealed(template, character)).thenReturn(true);
+        creation.jumpToStageForEdit("choice");
+        texts.verify(() -> RPTexts.send(player, StageEditLock.SEALED_MESSAGE));
+        payments.verify(() -> PaidChangeService.payToOpen(any(), any(), any()), never());
+        assertNull(creation.getEditStage());
+        locks.when(() -> StageEditLock.isSealed(template, character)).thenReturn(false);
         locks.when(() -> StageEditLock.canEdit(player, template, character)).thenReturn(false);
         creation.jumpToStageForEdit("choice");
         payments.verify(() -> PaidChangeService.payToOpen(player, creation, template));
@@ -302,7 +308,7 @@ class CharacterCreationTest {
         payments.when(() -> PaidChangeService.payToOpen(player, creation, template)).thenReturn(true);
         creation.jumpToStageForEdit("choice");
         assertNull(creation.getEditStage());
-        payments.verify(() -> PaidChangeService.settle(creation), times(4));
+        payments.verify(() -> PaidChangeService.settle(creation), times(5));
     }
 
     @Test
