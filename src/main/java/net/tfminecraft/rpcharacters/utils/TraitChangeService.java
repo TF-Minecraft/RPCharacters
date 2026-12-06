@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.utils;
 
+import java.util.List;
 import java.util.Map;
 
 import org.bukkit.entity.Player;
@@ -41,6 +42,23 @@ public final class TraitChangeService {
 		} else {
 			character.removeTrait(trait);
 			character.update();
+		}
+
+		RPCharacters.getPlayerManager().savePlayer(player);
+		RPCharacters.getPlayerManager().reevaluateFreeze(player);
+	}
+
+	/** Removes {@code removed} and adds {@code added} as one change: one reapply, one save. */
+	public static void replaceTraits(Player player, RPCharacter character, List<Trait> removed, Trait added) {
+		Map<String, Integer> before = character.isActive() ? Integrator.snapshot(character) : null;
+		for (Trait trait : removed) {
+			character.removeTrait(trait);
+		}
+		character.addTrait(added);
+		character.update();
+		if (before != null) {
+			new Integrator().reapply(player, before, character);
+			AttributePointService.refreshAfterCreationLayerChange(player, character);
 		}
 
 		RPCharacters.getPlayerManager().savePlayer(player);

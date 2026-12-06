@@ -169,6 +169,10 @@ public class CreationManager implements Listener{
 			RPTexts.send(p, RPTexts.ERROR + "Your class is bound to your character and can't be changed.");
 			return;
 		}
+		if (StageEditLock.isSealed(stage, pd.getActiveCharacter())) {
+			RPTexts.send(p, StageEditLock.SEALED_MESSAGE);
+			return;
+		}
 		if (stage != null && !StageEditLock.canEdit(p, stage, pd.getActiveCharacter())
 				&& !PaidChangeService.canPayToOpen(stage)) {
 			RPTexts.send(p, RPTexts.ERROR + "That choice is locked and can no longer be edited.");
@@ -560,6 +564,10 @@ public class CreationManager implements Listener{
 				// Class picks are priced by the class picker, not the stage's lock and paid changes.
 				cc.closeEditSession();
 				ClassPickGui.open(p);
+				return;
+			}
+			if (StageEditLock.isSealed(stage, cc.getCharacter())) {
+				RPTexts.send(p, StageEditLock.SEALED_MESSAGE);
 				return;
 			}
 			if (stage != null && !StageEditLock.canEdit(p, stage, cc.getCharacter())

@@ -557,6 +557,14 @@ public class CharacterCreation {
 
 		}
 
+		if (StageEditLock.isSealed(template, character)) {
+
+			RPTexts.send(p, StageEditLock.SEALED_MESSAGE);
+
+			return;
+
+		}
+
 		if (!StageEditLock.canEdit(p, template, character) && !PaidChangeService.payToOpen(p, this, template)) {
 
 			return;

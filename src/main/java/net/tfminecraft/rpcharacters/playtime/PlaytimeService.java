@@ -11,6 +11,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import net.tfminecraft.rpcharacters.aspect.ArcanumRoll;
 import net.tfminecraft.rpcharacters.database.PlaytimeIndexDatabase;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
@@ -89,6 +90,12 @@ public final class PlaytimeService {
 		RPCharacter active = activeCharacter(p);
 		if (active != null) {
 			active.addOnlinePlaytimeSeconds(TICK_SECONDS);
+			try {
+				ArcanumRoll.check(p, active);
+			} catch (RuntimeException e) {
+				Bukkit.getLogger().log(java.util.logging.Level.WARNING,
+						"[RPCharacters] Arcanum roll failed for " + p.getName(), e);
+			}
 		}
 		publish(p, active);
 	}
