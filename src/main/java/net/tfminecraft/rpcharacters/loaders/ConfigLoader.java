@@ -54,6 +54,8 @@ public class ConfigLoader implements LoaderInterface{
         Cache.skillPointsAdminDebugMessages = config.getBoolean("skill-points-admin-debug-messages", false);
         Cache.attributePointsAdminDebugMessages = config.getBoolean("attribute-points-admin-debug-messages", false);
         Cache.startingProfessionFactor = config.getInt("base-profession-factor", -15);
+        net.tfminecraft.rpcharacters.aspect.ArcanumRoll.configure(
+        		net.tfminecraft.rpcharacters.aspect.ArcanumRoll.Settings.from(config.getConfigurationSection("arcanum-roll")));
 
         Cache.defaultCluesRequired = config.getInt("default-clues-required",
         		config.getInt("required-clues", 2));

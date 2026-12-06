@@ -315,6 +315,7 @@ public class InventoryManager {
 		Stage editedStage = editing && !"clues".equalsIgnoreCase(stageId) ? StageLoader.getById(stageId) : null;
 		List<String> paidLore = CreationManager.isClassStage(editedStage) && ClassPickService.isEnabled()
 				? ClassPickService.pricingLore(character, RPTexts.MUTED + "Click to open the class picker")
+				: StageEditLock.isSealed(editedStage, character) ? null
 				: PaidChangeService.summaryLore(editedStage, character, locked);
 		if (paidLore != null) {
 			for (String line : paidLore) {

@@ -64,6 +64,8 @@ public class RPCharacter {
 	private int createdAtEpochSeconds;
 	/** Real time this character has spent online. Not wall-clock age; see getAgeSeconds. */
 	private int onlinePlaytimeSeconds;
+	/** True once this character has had its one Arcanum roll; see ArcanumRoll. */
+	private boolean arcanumRolled;
 	private Map<String, Integer> conversationCounts = new HashMap<>();
 	private Map<String, Long> conversationLastAtMs = new HashMap<>();
 
@@ -1008,6 +1010,14 @@ public class RPCharacter {
 		}
 		long sum = (long) onlinePlaytimeSeconds + seconds;
 		this.onlinePlaytimeSeconds = (int) Math.min(Integer.MAX_VALUE, sum);
+	}
+
+	public boolean isArcanumRolled() {
+		return arcanumRolled;
+	}
+
+	public void setArcanumRolled(boolean arcanumRolled) {
+		this.arcanumRolled = arcanumRolled;
 	}
 
 	public Map<String, Integer> getConversationCounts() {

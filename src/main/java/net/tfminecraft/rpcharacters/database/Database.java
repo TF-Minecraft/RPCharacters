@@ -405,6 +405,7 @@ public class Database {
 			if (json.containsKey("online-playtime-seconds")) {
 				c.setOnlinePlaytimeSeconds(((Number) json.get("online-playtime-seconds")).intValue());
 			}
+			c.setArcanumRolled(Boolean.TRUE.equals(json.get("arcanum-rolled")));
 			if (json.containsKey("last-played-at-ms")) {
 				c.setLastPlayedAt(java.time.Instant.ofEpochMilli(((Number) json.get("last-played-at-ms")).longValue()));
 			}
@@ -591,6 +592,9 @@ public class Database {
 			// Distinct from the legacy "playtime-seconds" key, which DurationParser reads as a
 			// created-at fallback. Reusing that name would corrupt character ages.
 			defaults.put("online-playtime-seconds", c.getOnlinePlaytimeSeconds());
+			if (c.isArcanumRolled()) {
+				defaults.put("arcanum-rolled", true);
+			}
 			if (c.getLastPlayedAt() != null) {
 				defaults.put("last-played-at-ms", c.getLastPlayedAt().toEpochMilli());
 			}

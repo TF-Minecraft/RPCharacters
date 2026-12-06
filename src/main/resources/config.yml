@@ -35,6 +35,16 @@ editable-trait-types:
 
 base-profession-factor: -10
 
+# Each character gets one roll for the Aspect of Arcanum after this much online playtime.
+# A win replaces the character's chosen aspect, shows the player a title, and locks the
+# celestial stage while the character has Arcanum. Characters already past the threshold
+# roll on their next playtime tick. Leave this out to use these defaults.
+arcanum-roll:
+  enabled: true
+  trait: aspect7
+  one-in: 150
+  after-hours: 1
+
 require-character: true
 
 # Verbose RPCharacters feedback when /mmocore admin skill-points give|set runs (sync breakdown, stripped skills).
