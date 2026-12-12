@@ -7,15 +7,27 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import net.kyori.adventure.text.Component;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.body.CharacterBodies;
+import net.tfminecraft.rpcharacters.enums.Status;
+import net.tfminecraft.rpcharacters.lifecycle.CharacterTransitions;
+import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.permadeath.PermakillCause;
+import net.tfminecraft.simplefactions.api.SimpleFactionsApi;
+import net.tfminecraft.simplefactions.guild.Guild;
+import net.tfminecraft.simplefactions.managers.FactionManager;
+import net.tfminecraft.simplefactions.objects.Faction;
 
 class PvePermakillGravesTest extends GraveRuntimeFixture {
 
@@ -230,6 +242,103 @@ class PvePermakillGravesTest extends GraveRuntimeFixture {
 			assertNull(grave.getOwnerFactionId());
 			assertNull(grave.getOwnerGuildId());
 			assertFalse(GraveLootRules.canRecover(server.addPlayer("Other"), grave));
+		}
+	}
+
+	@Test
+	void simpleFactionsLookupAndEdgeCases() {
+		UUID charId = UUID.randomUUID();
+		assertEquals(PvePermakillGraves.Affiliation.NONE, PvePermakillGraves.simpleFactionsForCharacter(null));
+		assertEquals(PvePermakillGraves.Affiliation.NONE, PvePermakillGraves.simpleFactionsForPlayer(null));
+		assertEquals(PvePermakillGraves.Affiliation.NONE, PvePermakillGraves.simpleFactionsForCharacter(charId));
+		assertEquals(PvePermakillGraves.Affiliation.NONE, PvePermakillGraves.simpleFactionsForPlayer(player));
+
+		PluginManager pm = mock(PluginManager.class);
+		when(pm.isPluginEnabled("SimpleFactions")).thenReturn(true);
+		Faction faction = mock(Faction.class);
+		when(faction.getId()).thenReturn("  valoria  ");
+		Guild guild = mock(Guild.class);
+		when(guild.getId()).thenReturn("  ");
+		when(guild.getFaction()).thenReturn(faction);
+
+		try (var bukkit = mockStatic(Bukkit.class);
+				var api = mockStatic(SimpleFactionsApi.class);
+				var fm = mockStatic(FactionManager.class)) {
+			bukkit.when(Bukkit::getServer).thenReturn(server);
+			bukkit.when(Bukkit::getPluginManager).thenReturn(pm);
+
+			api.when(SimpleFactionsApi::ready).thenReturn(false);
+			assertEquals(PvePermakillGraves.Affiliation.NONE, PvePermakillGraves.simpleFactionsForCharacter(charId));
+			assertEquals(PvePermakillGraves.Affiliation.NONE, PvePermakillGraves.simpleFactionsForPlayer(player));
+
+			api.when(SimpleFactionsApi::ready).thenReturn(true);
+			fm.when(() -> FactionManager.getByMember(charId)).thenReturn(null);
+			fm.when(() -> FactionManager.getGuildByMember(charId)).thenReturn(guild);
+			PvePermakillGraves.Affiliation byChar = PvePermakillGraves.simpleFactionsForCharacter(charId);
+			assertEquals("valoria", byChar.factionId());
+			assertNull(byChar.guildId());
+
+			when(guild.getId()).thenReturn("iron_smiths");
+			when(faction.getId()).thenReturn(null);
+			fm.when(() -> FactionManager.getByMember(player)).thenReturn(faction);
+			fm.when(() -> FactionManager.getGuildByMember(player)).thenReturn(guild);
+			PvePermakillGraves.Affiliation byPlayer = PvePermakillGraves.simpleFactionsForPlayer(player);
+			assertNull(byPlayer.factionId());
+			assertEquals("iron_smiths", byPlayer.guildId());
+
+			fm.when(() -> FactionManager.getByMember(charId)).thenThrow(new RuntimeException("boom"));
+			fm.when(() -> FactionManager.getByMember(player)).thenThrow(new RuntimeException("boom"));
+			assertEquals(PvePermakillGraves.Affiliation.NONE, PvePermakillGraves.simpleFactionsForCharacter(charId));
+			assertEquals(PvePermakillGraves.Affiliation.NONE, PvePermakillGraves.simpleFactionsForPlayer(player));
+		}
+	}
+
+	@Test
+	void guardsQuitAndPvpDeathCleanupAndNonUuidCharacterId() {
+		assertFalse(PvePermakillGraves.applyPending(null, null));
+		PvePermakillGraves.forget(null);
+
+		UUID charA = UUID.randomUUID();
+		UUID charB = UUID.randomUUID();
+		PvePermakillGraves.playerAffiliation = viewer -> null;
+		PvePermakillGraves.onPermakill(player, null, PermakillCause.OTHER, null, true);
+		Grave unbound = new Grave(UUID.randomUUID(), player.getUniqueId(), world.getBlockAt(6, 64, 1).getLocation());
+		assertTrue(PvePermakillGraves.applyPending(player.getUniqueId(), unbound));
+		assertTrue(unbound.isPvePermakill());
+		assertNull(unbound.getOwnerFactionId());
+
+		Grave mismatch = new Grave(UUID.randomUUID(), player.getUniqueId(), world.getBlockAt(5, 64, 1).getLocation());
+		mismatch.setCharacterOwner(charB);
+		PvePermakillGraves.forget(player.getUniqueId());
+		PvePermakillGraves.characterAffiliation = id -> new PvePermakillGraves.Affiliation("valoria", null);
+		PvePermakillGraves.onPermakill(player, charA, PermakillCause.SACRIFICE, null, true);
+		assertFalse(PvePermakillGraves.applyPending(player.getUniqueId(), mismatch));
+
+		// Quit clears pending state.
+		PvePermakillGraves.onPermakill(player, charA, PermakillCause.SACRIFICE, null, true);
+		GraveDeathListener listener = new GraveDeathListener();
+		listener.onPlayerQuit(new PlayerQuitEvent(player, Component.empty(), PlayerQuitEvent.QuitReason.DISCONNECTED));
+		assertFalse(PvePermakillGraves.applyPending(player.getUniqueId(), mismatch));
+
+		// Non-strike PvP death clears pending state and does not mark grave.
+		Player killer = server.addPlayer("PvpKiller");
+		player.setKiller(killer);
+		player.getInventory().setItem(0, new ItemStack(Material.DIAMOND, 1));
+		PvePermakillGraves.onPermakill(player, charA, PermakillCause.SACRIFICE, null, true);
+		PlayerDeathEvent deathEvent = new PlayerDeathEvent(player, org.bukkit.damage.DamageSource.builder(
+				org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(killer).build(),
+				new java.util.ArrayList<>(List.of(new ItemStack(Material.DIAMOND, 1))), 5, "");
+		listener.onPlayerDeath(deathEvent);
+		assertFalse(PvePermakillGraves.applyPending(player.getUniqueId(), mismatch));
+
+		// Non-UUID character id in CharacterTransitions.kill does not throw.
+		RPCharacter badIdChar = mock(RPCharacter.class);
+		when(badIdChar.getStatus()).thenReturn(Status.ALIVE);
+		when(badIdChar.getId()).thenReturn("not-a-uuid");
+		when(badIdChar.isActive()).thenReturn(false);
+		try (var runtime = mockStatic(RPCharacters.class)) {
+			runtime.when(RPCharacters::getCharacterTransitions).thenReturn(null);
+			assertTrue(CharacterTransitions.kill(player, badIdChar, PermakillCause.OTHER, null).killed());
 		}
 	}
 }

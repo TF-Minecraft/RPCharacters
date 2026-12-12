@@ -22,10 +22,6 @@ public final class PvePermakillGraves {
 	record Affiliation(String factionId, String guildId) {
 		static final Affiliation NONE = new Affiliation(null, null);
 
-		boolean isEmpty() {
-			return isBlank(factionId) && isBlank(guildId);
-		}
-
 		boolean matches(String otherFactionId, String otherGuildId) {
 			return (!isBlank(factionId) && factionId.equalsIgnoreCase(otherFactionId))
 					|| (!isBlank(guildId) && guildId.equalsIgnoreCase(otherGuildId));
@@ -197,33 +193,29 @@ public final class PvePermakillGraves {
 	}
 
 	/** Keeps SimpleFactions types isolated so grave rules load without SimpleFactions installed. */
-	private static final class SimpleFactionsLookup {
+	static final class SimpleFactionsLookup {
 		private SimpleFactionsLookup() {}
 
 		static Affiliation forCharacter(UUID characterId) {
 			if (!net.tfminecraft.simplefactions.api.SimpleFactionsApi.ready()) {
 				return Affiliation.NONE;
 			}
-			net.tfminecraft.simplefactions.objects.Faction faction =
-					net.tfminecraft.simplefactions.managers.FactionManager.getByMember(characterId);
-			net.tfminecraft.simplefactions.guild.Guild guild =
-					net.tfminecraft.simplefactions.managers.FactionManager.getGuildByMember(characterId);
-			if (faction == null && guild != null) {
-				faction = guild.getFaction();
-			}
-			return new Affiliation(
-					faction != null ? normalize(faction.getId()) : null,
-					guild != null ? normalize(guild.getId()) : null);
+			return toAffiliation(
+					net.tfminecraft.simplefactions.managers.FactionManager.getByMember(characterId),
+					net.tfminecraft.simplefactions.managers.FactionManager.getGuildByMember(characterId));
 		}
 
 		static Affiliation forPlayer(Player player) {
 			if (!net.tfminecraft.simplefactions.api.SimpleFactionsApi.ready()) {
 				return Affiliation.NONE;
 			}
-			net.tfminecraft.simplefactions.objects.Faction faction =
-					net.tfminecraft.simplefactions.managers.FactionManager.getByMember(player);
-			net.tfminecraft.simplefactions.guild.Guild guild =
-					net.tfminecraft.simplefactions.managers.FactionManager.getGuildByMember(player);
+			return toAffiliation(
+					net.tfminecraft.simplefactions.managers.FactionManager.getByMember(player),
+					net.tfminecraft.simplefactions.managers.FactionManager.getGuildByMember(player));
+		}
+
+		private static Affiliation toAffiliation(net.tfminecraft.simplefactions.objects.Faction faction,
+				net.tfminecraft.simplefactions.guild.Guild guild) {
 			if (faction == null && guild != null) {
 				faction = guild.getFaction();
 			}

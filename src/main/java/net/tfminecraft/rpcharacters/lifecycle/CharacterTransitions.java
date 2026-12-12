@@ -359,7 +359,7 @@ public final class CharacterTransitions {
         }
     }
 
-    private static UUID parseCharacterId(String raw) {
+    static UUID parseCharacterId(String raw) {
         if (raw == null || raw.isBlank()) return null;
         try {
             return UUID.fromString(raw);
