@@ -145,9 +145,7 @@ public final class PvePermakillGraves {
 	private static Affiliation lookupCharacter(UUID characterId, Player player) {
 		if (characterId != null) {
 			Affiliation byCharacter = characterAffiliation.apply(characterId);
-			if (byCharacter != null && !byCharacter.isEmpty()) {
-				return byCharacter;
-			}
+			return byCharacter != null ? byCharacter : Affiliation.NONE;
 		}
 		if (player != null) {
 			Affiliation byPlayer = playerAffiliation.apply(player);

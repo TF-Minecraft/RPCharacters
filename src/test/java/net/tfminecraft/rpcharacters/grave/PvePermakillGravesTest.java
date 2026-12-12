@@ -208,4 +208,28 @@ class PvePermakillGravesTest extends GraveRuntimeFixture {
 		assertFalse(PvePermakillGraves.applyPending(player.getUniqueId(), grave));
 		assertFalse(grave.isPvePermakill());
 	}
+
+	@Test
+	void unaffiliatedCharacterDoesNotFallbackToPlayerLookup() {
+		UUID deadChar = UUID.randomUUID();
+		CharacterBodies bodies = mock(CharacterBodies.class);
+		when(bodies.liveCharacter(player)).thenReturn(deadChar);
+		PvePermakillGraves.characterAffiliation = id -> PvePermakillGraves.Affiliation.NONE;
+		PvePermakillGraves.playerAffiliation = viewer -> new PvePermakillGraves.Affiliation("wrong_faction", "wrong_guild");
+
+		try (var runtime = mockStatic(RPCharacters.class)) {
+			runtime.when(RPCharacters::getCharacterBodies).thenReturn(bodies);
+			Grave grave = manager.spawn(player, world.getBlockAt(4, 64, 1), null, null, 1, true,
+					new ItemStack[] { new ItemStack(Material.STICK, 1) }, null, null, List.of());
+			assertNotNull(grave);
+			PvePermakillGraves.rememberPveGrave(player.getUniqueId(), grave.getId());
+
+			PvePermakillGraves.onPermakill(player, deadChar, PermakillCause.PERMADEATH_ZONE, null, true);
+
+			assertTrue(grave.isPvePermakill());
+			assertNull(grave.getOwnerFactionId());
+			assertNull(grave.getOwnerGuildId());
+			assertFalse(GraveLootRules.canRecover(server.addPlayer("Other"), grave));
+		}
+	}
 }
