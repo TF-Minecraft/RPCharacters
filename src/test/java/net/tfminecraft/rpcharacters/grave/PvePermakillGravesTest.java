@@ -300,6 +300,12 @@ class PvePermakillGravesTest extends GraveRuntimeFixture {
 
 		UUID charA = UUID.randomUUID();
 		UUID charB = UUID.randomUUID();
+		PvePermakillGraves.playerAffiliation = viewer -> new PvePermakillGraves.Affiliation("valoria", null);
+		PvePermakillGraves.onPermakill(player, null, PermakillCause.OTHER, null, true);
+		Grave unboundWithPlayerAff = new Grave(UUID.randomUUID(), player.getUniqueId(), world.getBlockAt(7, 64, 1).getLocation());
+		assertTrue(PvePermakillGraves.applyPending(player.getUniqueId(), unboundWithPlayerAff));
+		assertEquals("valoria", unboundWithPlayerAff.getOwnerFactionId());
+
 		PvePermakillGraves.playerAffiliation = viewer -> null;
 		PvePermakillGraves.onPermakill(player, null, PermakillCause.OTHER, null, true);
 		Grave unbound = new Grave(UUID.randomUUID(), player.getUniqueId(), world.getBlockAt(6, 64, 1).getLocation());
