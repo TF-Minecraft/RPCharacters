@@ -16,6 +16,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -104,10 +105,18 @@ public final class GraveDeathListener implements Listener {
 			grave.setKillerOnly(true);
 			grave.flush();
 			KillerOnlyGraves.remember(victim.getUniqueId(), grave.getId());
+			PvePermakillGraves.forget(victim.getUniqueId());
 		} else if (unlocked) {
 			// Evil RP victims killed in a PvP start leave their items for anyone to take.
 			grave.setLocked(false);
 			grave.flush();
+			PvePermakillGraves.forget(victim.getUniqueId());
+		} else if (!killedByOther) {
+			if (!PvePermakillGraves.applyPending(victim.getUniqueId(), grave)) {
+				PvePermakillGraves.rememberPveGrave(victim.getUniqueId(), grave.getId());
+			}
+		} else {
+			PvePermakillGraves.forget(victim.getUniqueId());
 		}
 
 		// Loose tickets stay unbound and come back at respawn rather than tying up a grave its owner can't open.
@@ -147,6 +156,7 @@ public final class GraveDeathListener implements Listener {
 	public void onPlayerRespawn(PlayerRespawnEvent event) {
 		Player player = event.getPlayer();
 		KillerOnlyGraves.forget(player.getUniqueId());
+		PvePermakillGraves.forget(player.getUniqueId());
 		Map<Integer, ItemStack> stashed = excludedStash.remove(player.getUniqueId());
 		if (stashed != null && !stashed.isEmpty()) {
 			PlayerInventory inventory = player.getInventory();
@@ -172,6 +182,13 @@ public final class GraveDeathListener implements Listener {
 				}
 			}
 		}
+	}
+
+	@EventHandler
+	public void onPlayerQuit(PlayerQuitEvent event) {
+		UUID playerId = event.getPlayer().getUniqueId();
+		KillerOnlyGraves.forget(playerId);
+		PvePermakillGraves.forget(playerId);
 	}
 
 	private static void removeStashedDrops(List<ItemStack> drops, java.util.Collection<ItemStack> kept) {

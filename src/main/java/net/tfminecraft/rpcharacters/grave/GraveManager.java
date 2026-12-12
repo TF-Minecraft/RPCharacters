@@ -592,6 +592,9 @@ public final class GraveManager {
 		record.protect = grave.isProtected();
 		record.locked = grave.isLocked();
 		record.killerOnly = grave.isKillerOnly() ? Boolean.TRUE : null;
+		record.pvePermakill = grave.isPvePermakill() ? Boolean.TRUE : null;
+		record.ownerFactionId = grave.getOwnerFactionId();
+		record.ownerGuildId = grave.getOwnerGuildId();
 		record.created = grave.getCreated();
 		record.experience = grave.getExperience();
 		record.hologramUuid = null;
@@ -635,6 +638,9 @@ public final class GraveManager {
 				parseUuid(record.hologramUuid),
 				block);
 		grave.setKillerOnly(Boolean.TRUE.equals(record.killerOnly));
+		grave.setPvePermakill(Boolean.TRUE.equals(record.pvePermakill));
+		grave.setOwnerFactionId(record.ownerFactionId);
+		grave.setOwnerGuildId(record.ownerGuildId);
 		return grave;
 	}
 
@@ -723,6 +729,9 @@ public final class GraveManager {
 		boolean protect;
 		Boolean locked;
 		Boolean killerOnly;
+		Boolean pvePermakill;
+		String ownerFactionId;
+		String ownerGuildId;
 		long created;
 		int experience;
 		String hologramUuid;

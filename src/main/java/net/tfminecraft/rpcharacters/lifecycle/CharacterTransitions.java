@@ -24,6 +24,7 @@ import net.tfminecraft.rpcharacters.mail.MailRecipientDirectory;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
+import net.tfminecraft.rpcharacters.grave.PvePermakillGraves;
 import net.tfminecraft.rpcharacters.permadeath.CharacterPermakillEvent;
 import net.tfminecraft.rpcharacters.permadeath.PermakillCause;
 import net.tfminecraft.rpcharacters.persona.CharacterSlotService;
@@ -318,12 +319,15 @@ public final class CharacterTransitions {
                     suspend(player, "Permanent death was not saved for " + character.getId());
                     return new DeathResult(false, false, null);
                 }
+                PvePermakillGraves.onPermakill(player, parseCharacterId(character.getId()), cause, killer, wasActive);
                 UUID killerAccount = killer == null ? null : killer.getUniqueId();
                 EstateHooks estates = EstateLink.current();
                 if (estates != null) estates.died(data.getUniqueId(), character, wasActive, cause.name(), killerAccount, killerRef);
                 Bukkit.getPluginManager().callEvent(new CharacterDeathEvent(
                         CharacterDirectory.snapshot(data.getUniqueId(), character).ref(), character.getDeathId(),
                         character.getDiedAt(), killerAccount, killerRef, cause.name()));
+            } else {
+                PvePermakillGraves.onPermakill(player, parseCharacterId(character.getId()), cause, killer, wasActive);
             }
             if (runtime != null && !player.isOnline()) return new DeathResult(true, wasActive, null);
             String replacementName = null;
@@ -352,6 +356,15 @@ public final class CharacterTransitions {
             return new DeathResult(true, wasActive, replacementName);
         } finally {
             if (runtime != null) runtime.changing.remove(player.getUniqueId());
+        }
+    }
+
+    private static UUID parseCharacterId(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        try {
+            return UUID.fromString(raw);
+        } catch (IllegalArgumentException ignored) {
+            return null;
         }
     }
 }
