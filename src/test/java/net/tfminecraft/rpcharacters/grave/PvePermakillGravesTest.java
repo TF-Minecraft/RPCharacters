@@ -150,6 +150,10 @@ class PvePermakillGravesTest extends GraveRuntimeFixture {
 			assertNotNull(grave);
 			PvePermakillGraves.rememberPveGrave(player.getUniqueId(), grave.getId());
 
+			// Permakilling a different character on the same account must not consume the awaiting grave.
+			PvePermakillGraves.onPermakill(player, UUID.randomUUID(), PermakillCause.COMMAND, null, false);
+			assertFalse(grave.isPvePermakill());
+
 			PvePermakillGraves.onPermakill(player, deadChar, PermakillCause.PERMADEATH_ZONE, null, true);
 
 			assertTrue(grave.isPvePermakill());
@@ -235,6 +239,10 @@ class PvePermakillGravesTest extends GraveRuntimeFixture {
 					new ItemStack[] { new ItemStack(Material.STICK, 1) }, null, null, List.of());
 			assertNotNull(grave);
 			PvePermakillGraves.rememberPveGrave(player.getUniqueId(), grave.getId());
+
+			// Permakilling a different character on the same account must not consume the awaiting grave.
+			PvePermakillGraves.onPermakill(player, UUID.randomUUID(), PermakillCause.COMMAND, null, false);
+			assertFalse(grave.isPvePermakill());
 
 			PvePermakillGraves.onPermakill(player, deadChar, PermakillCause.PERMADEATH_ZONE, null, true);
 

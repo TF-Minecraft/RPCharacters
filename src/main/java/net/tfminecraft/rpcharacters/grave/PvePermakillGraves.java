@@ -76,11 +76,12 @@ public final class PvePermakillGraves {
 		}
 		UUID playerId = player.getUniqueId();
 		Affiliation affiliation = lookupCharacter(characterId, player);
-		UUID graveId = awaitingDeathOutcome.remove(playerId);
+		UUID graveId = awaitingDeathOutcome.get(playerId);
 		if (graveId != null) {
 			Grave grave = GraveManager.get().getById(graveId);
 			if (grave != null && !grave.isKillerOnly() && grave.getKiller() == null
 					&& matchesCharacter(grave, characterId)) {
+				awaitingDeathOutcome.remove(playerId, graveId);
 				mark(grave, affiliation);
 				grave.flush();
 			}
