@@ -32,6 +32,10 @@ public final class Grave {
 	private boolean locked;
 	/** Left by a character a strike killed: only the killer (or an admin) may open it. */
 	private boolean killerOnly;
+	/** Left by a character who permadied in PvE: their faction or guild may recover it. */
+	private boolean pvePermakill;
+	private String ownerFactionId;
+	private String ownerGuildId;
 	private final long created;
 	private int experience;
 	private final ItemStack[] storage;
@@ -161,6 +165,38 @@ public final class Grave {
 
 	public void setKillerOnly(boolean killerOnly) {
 		this.killerOnly = killerOnly;
+	}
+
+	public boolean isPvePermakill() {
+		return pvePermakill;
+	}
+
+	public void setPvePermakill(boolean pvePermakill) {
+		this.pvePermakill = pvePermakill;
+	}
+
+	public String getOwnerFactionId() {
+		return ownerFactionId;
+	}
+
+	public void setOwnerFactionId(String ownerFactionId) {
+		this.ownerFactionId = normalizeId(ownerFactionId);
+	}
+
+	public String getOwnerGuildId() {
+		return ownerGuildId;
+	}
+
+	public void setOwnerGuildId(String ownerGuildId) {
+		this.ownerGuildId = normalizeId(ownerGuildId);
+	}
+
+	private static String normalizeId(String id) {
+		if (id == null) {
+			return null;
+		}
+		String trimmed = id.trim();
+		return trimmed.isEmpty() ? null : trimmed;
 	}
 
 	public long getCreated() {

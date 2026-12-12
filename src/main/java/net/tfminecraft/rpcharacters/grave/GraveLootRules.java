@@ -24,7 +24,10 @@ public final class GraveLootRules {
 		if (grave.isKillerOnly()) {
 			return player.getUniqueId().equals(grave.getKiller());
 		}
-		return grave.isOwner(player.getUniqueId()) || !grave.isLocked();
+		if (grave.isOwner(player.getUniqueId()) || !grave.isLocked()) {
+			return true;
+		}
+		return PvePermakillGraves.isAlly(player, grave);
 	}
 
 	/** Whether this player could take items from a grave they had just made by killing someone. */
