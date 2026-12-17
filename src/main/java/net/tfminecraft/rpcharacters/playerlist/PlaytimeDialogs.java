@@ -27,7 +27,7 @@ import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.enums.Status;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /** Per-character playtime, including inactive and deceased characters. */
 public final class PlaytimeDialogs {
@@ -55,7 +55,7 @@ public final class PlaytimeDialogs {
 
 	private static boolean allowed(Player viewer) {
 		if (viewer.hasPermission(Cache.playerList.permission())) return true;
-		RPTexts.send(viewer, RPTexts.ERROR + "You do not have permission to view the player list.");
+		Texts.error(viewer, "player-list.not-permission-view-player");
 		return false;
 	}
 
@@ -64,17 +64,16 @@ public final class PlaytimeDialogs {
 		int pages = Math.max(1, (players.size() + PAGE_SIZE - 1) / PAGE_SIZE);
 		int page = Math.max(0, Math.min(requestedPage, pages - 1));
 		List<DialogBody> body = new ArrayList<>();
-		body.add(DialogBody.plainMessage(Component.text("Character playtime", NamedTextColor.GRAY)
-				.append(Component.newline()).append(Component.text(players.size()
-						+ " characters • Page " + (page + 1) + "/" + pages, NamedTextColor.DARK_GRAY))
-				.append(Component.newline()).append(Component.text("Hover a character for player details", NamedTextColor.GRAY)), 420));
+		body.add(DialogBody.plainMessage(Texts.part("playtime.heading")
+				.append(Component.newline()).append(Texts.part("playtime.characters-page", "count", players.size(), "page", (page + 1), "pages", pages))
+				.append(Component.newline()).append(Texts.part("playtime.hover-character-player-details")), 420));
 		if (players.isEmpty()) {
-			body.add(DialogBody.plainMessage(Component.text("No characters recorded yet."), 420));
+			body.add(DialogBody.plainMessage(Texts.part("playtime.no-characters-recorded-yet"), 420));
 		}
 		Component rows = GuiText.padded("§7#", 32)
 				.append(GuiText.padded("", 14))
-				.append(GuiText.padded("§7Character", 150))
-				.append(GuiText.padded("§7Playtime", 112));
+				.append(GuiText.padded(Texts.line("playtime.column-character"), 150))
+				.append(GuiText.padded(Texts.line("playtime.column-playtime"), 112));
 		int position = page * PAGE_SIZE;
 		// Entries include saved offline characters; no character files are read here.
 		for (Entry player : pagePlayers(players, page)) {
@@ -95,20 +94,20 @@ public final class PlaytimeDialogs {
 		}
 		if (!players.isEmpty()) body.add(DialogBody.plainMessage(rows, 420));
 		List<ActionButton> buttons = new ArrayList<>();
-		if (page > 0) buttons.add(pageButton("Previous", players, page - 1));
-		if (page + 1 < pages) buttons.add(pageButton("Next", players, page + 1));
-		buttons.add(ActionButton.builder(Component.text("Who's online")).width(130)
+		if (page > 0) buttons.add(pageButton(Texts.plain("playtime.previous"), players, page - 1));
+		if (page + 1 < pages) buttons.add(pageButton(Texts.plain("playtime.next"), players, page + 1));
+		buttons.add(ActionButton.builder(Texts.part("playtime.whos-online")).width(130)
 				.action(DialogAction.customClick((response, audience) -> {
 					if (audience instanceof Player clicker && allowed(clicker)) {
 						PlayerListDialogs.openList(clicker);
 					}
 				}, CALLBACKS)).build());
 		viewer.showDialog(Dialog.create(builder -> builder.empty()
-				.base(DialogBase.builder(Component.text("Playtime leaderboard", NamedTextColor.GOLD)
+				.base(DialogBase.builder(Texts.part("playtime.title")
 						.decorate(TextDecoration.BOLD))
 						.canCloseWithEscape(true).body(body).build())
 				.type(DialogType.multiAction(buttons,
-						ActionButton.builder(Component.text("Close")).width(130).build(), 3))));
+						ActionButton.builder(Texts.part("playtime.close")).width(130).build(), 3))));
 	}
 
 	static List<Entry> pagePlayers(List<Entry> players, int page) {
@@ -154,14 +153,13 @@ public final class PlaytimeDialogs {
 		String playerName = Bukkit.getOfflinePlayer(entry.ownerId()).getName();
 		if (playerName == null || playerName.isBlank()) playerName = entry.ownerId().toString();
 		String status = switch (entry.status()) {
-			case ALIVE -> "Alive";
-			case DEAD -> "Deceased";
-			case MISSING -> "Missing";
+			case ALIVE -> Texts.plain("playtime.alive");
+			case DEAD -> Texts.plain("playtime.deceased");
+			case MISSING -> Texts.plain("playtime.missing");
 		};
 		return Component.text(entry.name(), NamedTextColor.WHITE)
-				.append(Component.newline()).append(Component.text("Player: " + playerName, NamedTextColor.GRAY))
-				.append(Component.newline()).append(Component.text("Character playtime: "
-						+ formatSeconds(entry.seconds()) + " " + (entry.seconds() % 60) + "s", NamedTextColor.GRAY))
-				.append(Component.newline()).append(Component.text("Character status: " + status, NamedTextColor.GRAY));
+				.append(Component.newline()).append(Texts.part("playtime.player", "player", playerName))
+				.append(Component.newline()).append(Texts.part("playtime.character-time", "time", formatSeconds(entry.seconds()), "seconds", (entry.seconds() % 60)))
+				.append(Component.newline()).append(Texts.part("playtime.character-status", "status", status));
 	}
 }

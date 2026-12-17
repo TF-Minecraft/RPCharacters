@@ -50,6 +50,7 @@ import net.tfminecraft.rpcharacters.utils.AgeFormatter;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.utils.ClueProgressFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.utils.TraitStateFormat;
 import net.tfminecraft.rpcharacters.identity.DisplayIdentityService;
 import net.tfminecraft.rpcharacters.identity.PersonaService;
@@ -78,7 +79,7 @@ public class InventoryManager {
 	@SuppressWarnings("deprecation")
 	public void characterView(Player p, RPCharacter c) {
 		PlayerData pd = PlayerManager.get(c.getOwner());
-		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(c.getOwner()), 27, t(RPTexts.MUTED + "Character Info"));
+		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(c.getOwner(), RPCHolder.Menu.CHARACTER_INFO), 27, Texts.menuTitle("menu.character-info"));
 		i.setItem(10, getCharacterItem(c, false));
 		i.setItem(12, getDescriptionItem(c));
 		i.setItem(14, getTraitsItem(c, p));
@@ -129,8 +130,8 @@ public class InventoryManager {
 		String title = ClueProgressFormatter.guiTitle(c);
 		RPCHolder holder = context == CreationGuiContext.CREATION_SUMMARY
 				|| context == CreationGuiContext.EDIT_SUMMARY
-				? new RPCHolder(c.getOwner(), creation, context)
-				: new RPCHolder(c.getOwner());
+				? new RPCHolder(c.getOwner(), RPCHolder.Menu.CLUES, creation, context)
+				: new RPCHolder(c.getOwner(), RPCHolder.Menu.CLUES);
 		Inventory i = RPCharacters.plugin.getServer().createInventory(holder, rows * 9, title);
 
 		NamespacedKey characterKey = new NamespacedKey(RPCharacters.plugin, CHARACTER_ID_KEY);
@@ -143,11 +144,11 @@ public class InventoryManager {
 			if (slot >= i.getSize() - 9) break;
 			ItemStack paper = new ItemStack(Material.PAPER, 1);
 			ItemMeta meta = paper.getItemMeta();
-			meta.setDisplayName(t(RPTexts.MUTED + "Clue #" + (index + 1)));
+			meta.setDisplayName(Texts.line("menu.clue", "number", (index + 1)));
 			List<String> lore = new ArrayList<>();
 			lore.add(clues.get(index));
 			lore.add(RPTexts.spacer());
-			lore.add(t(RPTexts.ERROR + "Click to remove"));
+			lore.add(Texts.line("menu.click-remove"));
 			meta.setLore(lore);
 			meta.getPersistentDataContainer().set(characterKey, PersistentDataType.STRING, c.getId());
 			meta.getPersistentDataContainer().set(clueIndexKey, PersistentDataType.INTEGER, index);
@@ -159,11 +160,11 @@ public class InventoryManager {
 		if (c.canAddClue() && c.getOwner().equals(viewer)) {
 			ItemStack add = new ItemStack(Material.LIME_DYE, 1);
 			ItemMeta addMeta = add.getItemMeta();
-			addMeta.setDisplayName(t(RPTexts.GUI_SUCCESS + "Add Clue"));
+			addMeta.setDisplayName(Texts.line("menu.add-clue"));
 			List<String> addLore = new ArrayList<>();
-			addLore.add(t(RPTexts.MUTED + "Click to type a new clue in chat"));
+			addLore.add(Texts.line("menu.click-type-new-clue"));
 			if (c.hasEnoughClues()) {
-				addLore.add(t(RPTexts.MUTED + "Minimum met. Extra clues optional up to " + RPTexts.GUI_WARN + Cache.maxClues));
+				addLore.add(Texts.line("menu.clue-minimum-met", "max", Cache.maxClues));
 			}
 			addMeta.setLore(addLore);
 			addMeta.getPersistentDataContainer().set(characterKey, PersistentDataType.STRING, c.getId());
@@ -172,9 +173,9 @@ public class InventoryManager {
 		} else if (!c.canAddClue() && c.getOwner().equals(viewer)) {
 			ItemStack max = new ItemStack(Material.GRAY_DYE, 1);
 			ItemMeta maxMeta = max.getItemMeta();
-			maxMeta.setDisplayName(t(RPTexts.MUTED + "Clue limit reached"));
+			maxMeta.setDisplayName(Texts.line("menu.clue-limit-reached"));
 			List<String> maxLore = new ArrayList<>();
-			maxLore.add(t(RPTexts.MUTED + "You cannot have more than " + RPTexts.GUI_WARN + Cache.maxClues + " " + RPTexts.MUTED + "clues."));
+			maxLore.add(Texts.line("menu.cannot-more-than-clues", "max", Cache.maxClues));
 			maxMeta.setLore(maxLore);
 			max.setItemMeta(maxMeta);
 			i.setItem(8, max);
@@ -199,9 +200,9 @@ public class InventoryManager {
 	@SuppressWarnings("deprecation")
 	public void creationSummaryView(Player player, CharacterCreation creation, SummaryStage summary) {
 		boolean editing = creation.isEditing();
-		String title = editing ? t(RPTexts.MUTED + "Edit Character") : t(RPTexts.MUTED + "Creation Summary");
+		String title = Texts.menuTitle(editing ? "menu.edit-character" : "menu.creation-summary");
 		Inventory inventory = RPCharacters.plugin.getServer().createInventory(
-				new RPCHolder(player, summary, creation, CreationGuiContext.NONE),
+				new RPCHolder(player, RPCHolder.Menu.CREATION_SUMMARY, summary, creation),
 				54,
 				title);
 		RPCharacter character = creation.getCharacter();
@@ -238,15 +239,15 @@ public class InventoryManager {
 		ItemMeta confirmMeta = confirm.getItemMeta();
 		if (confirmMeta != null) {
 			if (editing) {
-				confirmMeta.setDisplayName(t(RPTexts.GUI_SUCCESS + "Done"));
-				confirmMeta.setLore(List.of(t(RPTexts.MUTED + "Close the editor.")));
+				confirmMeta.setDisplayName(Texts.line("menu.done"));
+				confirmMeta.setLore(List.of(Texts.line("menu.close-editor")));
 			} else {
-				confirmMeta.setDisplayName(t(canConfirm ? RPTexts.GUI_SUCCESS + "Confirm Character" : RPTexts.ERROR + "Cannot Confirm Yet"));
+				confirmMeta.setDisplayName(Texts.line(canConfirm ? "menu.confirm-character" : "menu.cannot-confirm-yet"));
 				List<String> confirmLore = new ArrayList<>();
 				if (!canConfirm) {
-					confirmLore.add(t(RPTexts.MUTED + "Complete all required choices and clues first."));
+					confirmLore.add(Texts.line("menu.complete-all-required-choices"));
 				} else {
-					confirmLore.add(t(RPTexts.MUTED + "Click to create your character."));
+					confirmLore.add(Texts.line("menu.click-create-character"));
 				}
 				confirmMeta.setLore(confirmLore);
 			}
@@ -310,11 +311,12 @@ public class InventoryManager {
 	private ItemStack buildSummaryEntryItem(Player player, RPCharacter character, String entryKey, String stageId,
 			boolean editing) {
 		String label = WordUtils.capitalize(entryKey.replace('_', ' '));
+		String clickToChange = summaryValue(Texts.line("menu.click-change"));
 		List<String> lore = new ArrayList<>();
 		boolean locked = editing && isSummaryEntryLocked(player, character, stageId);
 		Stage editedStage = editing && !"clues".equalsIgnoreCase(stageId) ? StageLoader.getById(stageId) : null;
 		List<String> paidLore = CreationManager.isClassStage(editedStage) && ClassPickService.isEnabled()
-				? ClassPickService.pricingLore(character, RPTexts.MUTED + "Click to open the class picker")
+				? ClassPickService.pricingLore(character, Texts.line("menu.click-open-class-picker"))
 				: StageEditLock.isSealed(editedStage, character) ? null
 				: PaidChangeService.summaryLore(editedStage, character, locked);
 		if (paidLore != null) {
@@ -323,9 +325,9 @@ public class InventoryManager {
 			}
 		} else {
 			if (locked) {
-				lore.add(summaryValue(RPTexts.ERROR + "Locked"));
+				lore.add(summaryValue(Texts.errorText("menu.locked")));
 			} else {
-				lore.add(summaryValue(RPTexts.MUTED + "Click to change"));
+				lore.add(clickToChange);
 			}
 			String lockLore = StageEditLock.lockLore(editedStage, character);
 			if (lockLore != null && !locked) {
@@ -340,7 +342,7 @@ public class InventoryManager {
 				if (character.getName() != null && !character.getName().isBlank()) {
 					lore.add(0, summaryValue(RPTexts.WHITE + character.getName()));
 				} else {
-					lore.add(0, summaryValue(RPTexts.MUTED + "Not set"));
+					lore.add(0, summaryValue(Texts.line("menu.not-set")));
 				}
 			}
 			case "class" -> {
@@ -356,7 +358,7 @@ public class InventoryManager {
 						: character.getMMOClass();
 					lore.add(0, summaryValue(RPTexts.WHITE + className));
 				} else {
-					lore.add(0, summaryValue(RPTexts.MUTED + "Not selected"));
+					lore.add(0, summaryValue(Texts.line("menu.not-selected")));
 				}
 			}
 			case "race" -> {
@@ -364,21 +366,19 @@ public class InventoryManager {
 				if (character.getRace() != null) {
 					lore.add(0, summaryValue(RPTexts.WHITE + character.getRace().getName()));
 				} else {
-					lore.add(0, summaryValue(RPTexts.MUTED + "Not selected"));
+					lore.add(0, summaryValue(Texts.line("menu.not-selected")));
 				}
 			}
 			case "age" -> {
 				item = new ItemStack(Material.CLOCK, 1);
-				lore.add(0, summaryValue(RPTexts.MUTED + "Age: " + RPTexts.GUI_WARN
-					+ PersonaService.resolveAge(character)));
-				lore.add(1, summaryValue(RPTexts.MUTED + "Birthday: " + RPTexts.GUI_WARN
-					+ PersonaService.resolveBirthday(character)));
+				lore.add(0, summaryValue(Texts.line("menu.age", "age", PersonaService.resolveAge(character))));
+				lore.add(1, summaryValue(Texts.line("menu.birthday", "birthday", PersonaService.resolveBirthday(character))));
 			}
 			case "description" -> {
 				item = new ItemStack(Material.WRITABLE_BOOK, 1);
 				String description = character.getPersonaDescription();
 				if (description == null || description.isBlank()) {
-					lore.add(0, summaryValue(RPTexts.MUTED + "Not set"));
+					lore.add(0, summaryValue(Texts.line("menu.not-set")));
 				} else {
 					lore.addAll(0, wrapSummaryText(description, 40));
 				}
@@ -387,14 +387,14 @@ public class InventoryManager {
 				item = new ItemStack(Material.BOOK, 1);
 				lore.add(0, summaryValue(RPTexts.WHITE
 					+ character.getPlayerClues().size() + "/" + character.getCluesNeeded()));
-				lore.add(1, summaryValue(RPTexts.GUI_COMMAND + "/rpcharacter clues"));
-				lore.removeIf(line -> line != null && line.contains("Click to change"));
+				lore.add(1, summaryValue(Texts.line("menu.rpcharacter-clues")));
+				lore.removeAll(List.of(clickToChange, summaryValue(Texts.line("paid-change.click-change"))));
 			}
 			case "attributes" -> {
 				item = new ItemStack(Material.PAPER, 1);
 				List<String> attrLines = buildAttributeSummaryLines(character);
 				if (attrLines.isEmpty()) {
-					lore.add(0, summaryValue(RPTexts.MUTED + "Not selected"));
+					lore.add(0, summaryValue(Texts.line("menu.not-selected")));
 				} else {
 					lore.addAll(0, attrLines);
 				}
@@ -413,7 +413,7 @@ public class InventoryManager {
 				}
 				item = new ItemStack(Material.PAPER, 1);
 				if (traitNames.isEmpty()) {
-					lore.add(0, summaryValue(RPTexts.MUTED + "Not selected"));
+					lore.add(0, summaryValue(Texts.line("menu.not-selected")));
 				} else {
 					int insertAt = 0;
 					for (String traitName : traitNames) {
@@ -519,13 +519,13 @@ public class InventoryManager {
 	public ItemStack getCluesPreviewItem(RPCharacter c) {
 		ItemStack i = new ItemStack(Material.BOOK, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.MUTED + "Character Clues"));
+		meta.setDisplayName(Texts.line("menu.character-clues"));
 		List<String> lore = new ArrayList<>();
 		lore.add(t(RPTexts.MUTED + "------------------------"));
-		lore.add(t(RPTexts.GUI_WARN + "Clues (" + c.getPlayerClues().size() + "/" + c.getCluesNeeded() + "):"));
+		lore.add(Texts.line("menu.clues", "count", c.getPlayerClues().size(), "needed", c.getCluesNeeded()));
 		lore.add(RPTexts.spacer());
 		if (c.getPlayerClues().isEmpty()) {
-			lore.add(t(RPTexts.MUTED + "No clues yet."));
+			lore.add(Texts.line("menu.no-clues-yet"));
 		} else {
 			for (String clue : c.getPlayerClues()) {
 				lore.add(clue);
@@ -533,7 +533,7 @@ public class InventoryManager {
 		}
 		lore.add(RPTexts.spacer());
 		lore.add(t(RPTexts.MUTED + "------------------------"));
-		lore.add(t(RPTexts.GUI_COMMAND + "/rpcharacter clues"));
+		lore.add(Texts.line("menu.rpcharacter-clues"));
 		meta.setLore(lore);
 		NamespacedKey characterKey = new NamespacedKey(RPCharacters.plugin, CHARACTER_ID_KEY);
 		NamespacedKey openKey = new NamespacedKey(RPCharacters.plugin, OPEN_CLUES_GUI_KEY);
@@ -552,7 +552,7 @@ public class InventoryManager {
 			visibleTraitCount++;
 		}
 		int rows = Math.max(3, Math.min(6, ((visibleTraitCount + 1) + 8) / 9));
-		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(c.getOwner()), rows * 9, t(RPTexts.MUTED + "Trait List"));
+		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(c.getOwner(), RPCHolder.Menu.TRAITS), rows * 9, Texts.menuTitle("menu.trait-list"));
 
 		int slot = 0;
 		for(Trait t : c.getTraits()) {
@@ -579,7 +579,7 @@ public class InventoryManager {
 	// Keep the existing legacy text representation, formatting, and exact-string comparisons.
 	@SuppressWarnings("deprecation")
 	public void deadView(Player p, Player t) {
-		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(t), 27, t(RPTexts.MUTED + "Dead Characters"));
+		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(t, RPCHolder.Menu.DEAD_CHARACTERS), 27, Texts.menuTitle("menu.dead-characters"));
 		PlayerData pd = PlayerManager.get(t);
 		for(int x = 0; x<i.getSize()-1; x++) {
 			List<RPCharacter> chars = pd.getCharacters(Status.DEAD);
@@ -604,7 +604,7 @@ public class InventoryManager {
 	// Keep the existing legacy text representation, formatting, and exact-string comparisons.
 	@SuppressWarnings("deprecation")
 	public void profileView(Player p, Player t) {
-		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(t), 27, t(RPTexts.MUTED + "Character Menu"));
+		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(t, RPCHolder.Menu.CHARACTERS), 27, Texts.menuTitle("menu.character-menu"));
 		i.setItem(0, getPlayerHead(t));
 		PlayerData pd = PlayerManager.get(t);
 		List<RPCharacter> aliveChars = pd.getCharacters(Status.ALIVE);
@@ -637,10 +637,10 @@ public class InventoryManager {
 	public void selectionView(Player player, SelectionStage s, CharacterCreation cc) {
 		String label = s.getKey();
 		if (label == null || label.isBlank()) {
-			label = s.getTarget() != null ? s.getTarget() : "Selection";
+			label = s.getTarget() != null ? s.getTarget() : Texts.plain("menu.unnamed-stage");
 		}
 		@SuppressWarnings("deprecation")
-		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(player, s), s.getSize(), t(RPTexts.MUTED + WordUtils.capitalize(label) + " Selection"));
+		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(player, s), s.getSize(), Texts.menuTitle("menu.selection", "label", WordUtils.capitalize(label)));
 		for(int x = 0; x<s.getSlots().size(); x++) {
 			if(x >= s.getOptions().size()) break;
 			i.setItem(s.getSlots().get(x), getSelectableItem(player, s, s.getOptions().get(x), cc));
@@ -683,7 +683,7 @@ public class InventoryManager {
 		Inventory i = RPCharacters.plugin.getServer().createInventory(
 			new RPCHolder(player, s),
 			s.getSize(),
-			t(RPTexts.MUTED + "Attributes")
+			Texts.menuTitle("menu.attributes")
 		);
 		attributesUpdate(i, player, s, cc);
 		player.openInventory(i);
@@ -719,12 +719,11 @@ public class InventoryManager {
 	public ItemStack getAttributePointsHeader(AttributesStage s) {
 		ItemStack i = new ItemStack(Material.EXPERIENCE_BOTTLE, Math.max(1, Math.min(64, s.getRemaining())));
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.RESET + RPTexts.WARN + "Points remaining: "
-			+ s.getRemaining() + " / " + s.getPool()));
+		meta.setDisplayName(Texts.line("menu.points-remaining", "remaining", s.getRemaining(), "pool", s.getPool()));
 		List<String> lore = new ArrayList<>();
-		lore.add(t(RPTexts.RESET + RPTexts.MUTED + "Spend exactly " + s.getPool() + " points."));
-		lore.add(t(RPTexts.RESET + RPTexts.MUTED + "Max +" + s.getMaxRank() + " per attribute."));
-		lore.add(t(RPTexts.RESET + RPTexts.MUTED + "Cost: 1 → 2 → 4 → 8 per rank."));
+		lore.add(Texts.line("menu.spend-exactly-points", "pool", s.getPool()));
+		lore.add(Texts.line("menu.max-per-attribute", "max", s.getMaxRank()));
+		lore.add(Texts.line("menu.cost-1-2-4"));
 		meta.setLore(lore);
 		i.setItemMeta(meta);
 		return i;
@@ -738,10 +737,9 @@ public class InventoryManager {
 		}
 		ItemStack i = new ItemStack(Material.GRAY_DYE, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.RESET + RPTexts.ERROR + "CONFIRM"));
+		meta.setDisplayName(Texts.line("menu.confirm-blocked"));
 		List<String> lore = new ArrayList<>();
-		lore.add(t(RPTexts.RESET + RPTexts.MUTED + "Spend all points first ("
-			+ s.getRemaining() + " left)."));
+		lore.add(Texts.line("menu.spend-all-points-first", "remaining", s.getRemaining()));
 		meta.setLore(lore);
 		i.setItemMeta(meta);
 		return i;
@@ -784,10 +782,9 @@ public class InventoryManager {
 		String label = MmoCoreAttributeHelper.displayName(attr);
 		List<String> lore = new ArrayList<>();
 		if (rank <= 0) {
-			lore.add(t(RPTexts.RESET + RPTexts.MUTED + "Already at 0."));
+			lore.add(Texts.line("menu.already-0"));
 		} else {
-			lore.add(t(RPTexts.RESET + RPTexts.MUTED + "Refund "
-				+ AttributesStage.costForRank(rank) + " point(s)."));
+			lore.add(Texts.line("menu.refund-point-s", "amount", AttributesStage.costForRank(rank)));
 		}
 		boolean can = rank > 0;
 		ItemStack base = can
@@ -795,7 +792,7 @@ public class InventoryManager {
 			: itemsAdderOrFallback("mcicons:icon_down_gray", Material.GRAY_CONCRETE);
 		return attributeActionItem(
 			base,
-			t(RPTexts.RESET + RPTexts.ERROR + "Decrease " + label),
+			Texts.line("menu.decrease", "label", label),
 			lore,
 			attr,
 			"minus"
@@ -807,12 +804,12 @@ public class InventoryManager {
 		String label = MmoCoreAttributeHelper.displayName(attr);
 		List<String> lore = new ArrayList<>();
 		if (rank >= s.getMaxRank()) {
-			lore.add(t(RPTexts.RESET + RPTexts.MUTED + "Max rank reached."));
+			lore.add(Texts.line("menu.max-rank-reached"));
 		} else {
 			int cost = AttributesStage.costForRank(rank + 1);
-			lore.add(t(RPTexts.RESET + RPTexts.MUTED + "Next rank costs " + cost + "."));
+			lore.add(Texts.line("menu.next-rank-costs", "cost", cost));
 			if (s.getRemaining() < cost) {
-				lore.add(t(RPTexts.RESET + RPTexts.ERROR + "Not enough points."));
+				lore.add(Texts.line("menu.not-enough-points"));
 			}
 		}
 		boolean can = rank < s.getMaxRank()
@@ -822,7 +819,7 @@ public class InventoryManager {
 			: itemsAdderOrFallback("mcicons:icon_up_gray", Material.GRAY_CONCRETE);
 		return attributeActionItem(
 			base,
-			t(RPTexts.RESET + RPTexts.SUCCESS + "Increase " + label),
+			Texts.line("menu.increase", "label", label),
 			lore,
 			attr,
 			"plus"
@@ -838,13 +835,11 @@ public class InventoryManager {
 		ItemMeta meta = i.getItemMeta();
 		meta.setDisplayName(t(RPTexts.RESET + RPTexts.WARN + label + " +" + rank));
 		List<String> lore = new ArrayList<>();
-		lore.add(t(RPTexts.RESET + RPTexts.MUTED + "Current rank: +" + rank
-			+ " / +" + s.getMaxRank()));
+		lore.add(Texts.line("menu.current-rank", "rank", rank, "max", s.getMaxRank()));
 		if (rank < s.getMaxRank()) {
-			lore.add(t(RPTexts.RESET + RPTexts.MUTED + "Next costs "
-				+ AttributesStage.costForRank(rank + 1) + "."));
+			lore.add(Texts.line("menu.next-costs", "amount", AttributesStage.costForRank(rank + 1)));
 		}
-		lore.add(t(RPTexts.RESET + RPTexts.MUTED + "Points left: " + s.getRemaining()));
+		lore.add(Texts.line("menu.points-left", "remaining", s.getRemaining()));
 		NamespacedKey attrKey = new NamespacedKey(RPCharacters.plugin, "attr_id");
 		meta.getPersistentDataContainer().set(attrKey, PersistentDataType.STRING, attr);
 		meta.setLore(lore);
@@ -856,10 +851,10 @@ public class InventoryManager {
 	@SuppressWarnings("deprecation")
 	/** Confirm or Cancel, with the action and the character it applies to shown between them. */
 	public void confirmView(Player player, ConfirmType type, RPCharacter character) {
-		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(player), 27, t(RPTexts.MUTED + "Confirm Action"));
-		i.setItem(11, createItemStack(Material.GREEN_CONCRETE, t(RPTexts.GUI_SUCCESS + "Confirm")));
+		Inventory i = RPCharacters.plugin.getServer().createInventory(new RPCHolder(player, RPCHolder.Menu.CONFIRM), 27, Texts.menuTitle("menu.confirm-action"));
+		i.setItem(11, createItemStack(Material.GREEN_CONCRETE, Texts.button("confirm")));
 		i.setItem(13, getConfirmSubject(type, character));
-		i.setItem(15, createItemStack(Material.RED_CONCRETE, t(RPTexts.ERROR + "Cancel")));
+		i.setItem(15, createItemStack(Material.RED_CONCRETE, Texts.button("cancel")));
 		Integer slot = 0;
 		while(slot < i.getSize()) {
 			if(i.getItem(slot) == null) {
@@ -900,20 +895,20 @@ public class InventoryManager {
 	@SuppressWarnings("deprecation")
 	public ItemStack getConfirmSubject(ConfirmType type, RPCharacter character) {
 		String name = character == null || character.getName() == null || character.getName().isBlank()
-				? "this character" : ClueFormatter.stripColor(character.getName());
+				? Texts.plain("menu.this-character") : ClueFormatter.stripColor(character.getName());
 		ItemStack i;
 		List<String> lore = new ArrayList<>();
 		switch (type) {
 			case KILL -> {
-				i = createItemStack(Material.IRON_AXE, t(RPTexts.ERROR + "Kill " + name + "?"));
-				lore.add(t(RPTexts.MUTED + "This cannot be undone"));
-				lore.add(t(RPTexts.MUTED + "Only staff can reverse this"));
+				i = createItemStack(Material.IRON_AXE, Texts.line("menu.kill", "name", name));
+				lore.add(Texts.line("menu.cannot-undone"));
+				lore.add(Texts.line("menu.kill-staff-only"));
 			}
 			case SWITCH -> {
-				i = createItemStack(Material.EMERALD, t(RPTexts.GUI_SUCCESS + "Switch to " + name + "?"));
-				lore.add(t(RPTexts.MUTED + "You will be put on cooldown from switching again"));
+				i = createItemStack(Material.EMERALD, Texts.line("menu.switch", "name", name));
+				lore.add(Texts.line("menu.put-cooldown-switching-again"));
 			}
-			default -> i = createItemStack(Material.TOTEM_OF_UNDYING, t(RPTexts.GUI_SUCCESS + "Revive " + name + "?"));
+			default -> i = createItemStack(Material.TOTEM_OF_UNDYING, Texts.line("menu.revive", "name", name));
 		}
 		ItemMeta meta = i.getItemMeta();
 		meta.setLore(lore);
@@ -935,7 +930,7 @@ public class InventoryManager {
 	public ItemStack getBackButton() {
 		ItemStack i = new ItemStack(Material.BARRIER, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.ERROR + "Back"));
+		meta.setDisplayName(Texts.button("back"));
 		i.setItemMeta(meta);
 		return i;
 	}
@@ -955,21 +950,20 @@ public class InventoryManager {
 		List<String> lore = new ArrayList<>();
 		net.tfminecraft.rpcharacters.paidchange.PendingPaidChange pending = cc != null ? cc.getPendingPaidChange() : null;
 		if (pending != null) {
-			meta.setDisplayName(t(RPTexts.ERROR + "Cancel"));
-			lore.add(t(RPTexts.MUTED + "Keep your " + pending.label()));
+			meta.setDisplayName(Texts.button("cancel"));
+			lore.add(Texts.line("menu.keep-choice", "label", pending.label()));
 			if (pending.cents() > 0) {
-				lore.add(t(RPTexts.MUTED + "and get " + RPTexts.GUI_WARN + PaidChangeService.formatCents(pending.cents())
-						+ RPTexts.MUTED + " back"));
+				lore.add(Texts.line("menu.keep-refund", "amount", PaidChangeService.formatCents(pending.cents())));
 			}
 		} else if(cc != null) {
-			meta.setDisplayName(t(RPTexts.ERROR + "Cancel Creation"));
+			meta.setDisplayName(Texts.line("menu.cancel-creation"));
 		
-			lore.add(t(RPTexts.MUTED + "Cancel the current character creation"));
-			lore.add(t(RPTexts.ERROR + "This is not reversible!"));
+			lore.add(Texts.line("menu.cancel-current-character-creation"));
+			lore.add(Texts.line("menu.not-reversible"));
 		} else{ 
-			meta.setDisplayName(t(RPTexts.ERROR + "Cancel"));
+			meta.setDisplayName(Texts.button("cancel"));
 		
-			lore.add(t(RPTexts.MUTED + "Cancel the edit"));
+			lore.add(Texts.line("menu.cancel-edit"));
 		}
 		
 		meta.setLore(lore);
@@ -981,11 +975,11 @@ public class InventoryManager {
 	public ItemStack getKillItem() {
 		ItemStack i = new ItemStack(Material.IRON_AXE, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.ERROR + "Kill Character"));
+		meta.setDisplayName(Texts.line("menu.kill-character"));
 		List<String> lore = new ArrayList<String>();
-		lore.add(t(RPTexts.MUTED + "This will kill the character"));
-		lore.add(t(RPTexts.MUTED + "and add it to the list of dead characters"));
-		lore.add(t(RPTexts.MUTED + "Only staff can reverse this"));
+		lore.add(Texts.line("menu.kill-explained"));
+		lore.add(Texts.line("menu.kill-memorial"));
+		lore.add(Texts.line("menu.kill-staff-only"));
 		meta.setLore(lore);
 		i.setItemMeta(meta);
 		return i;
@@ -995,11 +989,11 @@ public class InventoryManager {
 	public ItemStack getClassPickItem(RPCharacter c) {
 		ItemStack item = new ItemStack(Material.NETHERITE_SWORD, 1);
 		ItemMeta meta = item.getItemMeta();
-		meta.setDisplayName(t(RPTexts.GUI_WARN + "Class"));
+		meta.setDisplayName(Texts.line("menu.class"));
 		PlayerClass playerClass = c.hasMMOClass() ? MMOCore.plugin.classManager.get(c.getMMOClass()) : null;
 		List<String> lore = new ArrayList<>();
-		lore.add(summaryValue(playerClass == null ? RPTexts.MUTED + "Not selected" : ClassPickService.className(playerClass)));
-		lore.add(summaryValue(RPTexts.MUTED + "Click to choose your class or subclass"));
+		lore.add(summaryValue(playerClass == null ? Texts.line("menu.not-selected") : ClassPickService.className(playerClass)));
+		lore.add(summaryValue(Texts.line("menu.click-choose-class-subclass")));
 		meta.setLore(lore);
 		meta.getPersistentDataContainer().set(new NamespacedKey(RPCharacters.plugin, OPEN_CLASS_PICK_KEY),
 				PersistentDataType.BYTE, (byte) 1);
@@ -1013,10 +1007,10 @@ public class InventoryManager {
 	public ItemStack getWillItem(RPCharacter c) {
 		ItemStack i = new ItemStack(Material.PAPER, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.GUI_WARN + "Will"));
+		meta.setDisplayName(Texts.line("menu.will"));
 		List<String> lore = new ArrayList<String>();
-		lore.add(t(RPTexts.MUTED + (c.getWill().named() ? "An heir is named" : "No heir is named")));
-		lore.add(t(RPTexts.MUTED + "Click to name or change your heir"));
+		lore.add(Texts.line(c.getWill().named() ? "menu.heir-named" : "menu.no-heir-named"));
+		lore.add(Texts.line("menu.will-hint"));
 		meta.setLore(lore);
 		i.setItemMeta(meta);
 		return i;
@@ -1027,10 +1021,10 @@ public class InventoryManager {
 	public ItemStack getSwitchItem() {
 		ItemStack i = new ItemStack(Material.EMERALD, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.GUI_SUCCESS + "Switch to Character"));
+		meta.setDisplayName(Texts.line("menu.switch-character"));
 		List<String> lore = new ArrayList<String>();
-		lore.add(t(RPTexts.MUTED + "This will switch you to this character"));
-		lore.add(t(RPTexts.MUTED + "You will be put on cooldown from switching again"));
+		lore.add(Texts.line("menu.switch-explained"));
+		lore.add(Texts.line("menu.put-cooldown-switching-again"));
 		meta.setLore(lore);
 		i.setItemMeta(meta);
 		return i;
@@ -1040,10 +1034,10 @@ public class InventoryManager {
 	public ItemStack getDescriptionItem(RPCharacter c) {
 		ItemStack i = new ItemStack(Material.WRITABLE_BOOK, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.MUTED + "Character Background"));
+		meta.setDisplayName(Texts.line("menu.character-background"));
 		List<String> lore = new ArrayList<String>();
 		lore.add(t(RPTexts.MUTED + "------------------------"));
-		lore.add(t(RPTexts.GUI_WARN + "Background:"));
+		lore.add(Texts.line("menu.background"));
 		lore.add(RPTexts.spacer());
 		for(String s : c.getDescription()) {
 			lore.add(t(s.startsWith("§") || s.contains("#") ? s : RPTexts.MUTED + s));
@@ -1100,17 +1094,17 @@ public class InventoryManager {
 	public ItemStack getTraitsItem(RPCharacter c, Player viewer) {
 		ItemStack i = new ItemStack(Material.GOLDEN_APPLE, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.MUTED + "Character Traits"));
+		meta.setDisplayName(Texts.line("menu.character-traits"));
 		List<String> lore = new ArrayList<String>();
 		lore.add(t(RPTexts.MUTED + "------------------------"));
-		lore.add(t(RPTexts.WARN + "Traits:"));
+		lore.add(Texts.line("menu.traits"));
 		lore.add(RPTexts.spacer());
 		lore.addAll(traitLines(c, viewer));
 		if (c.getStatus().equals(Status.ALIVE)) {
 			lore.addAll(PermadeathService.computeRisk(c).toLoreLines());
 		}
 		lore.add(t(RPTexts.MUTED + "------------------------"));
-		lore.add(t(RPTexts.WARN + "Profession EXP:"));
+		lore.add(Texts.line("menu.profession-exp"));
 		for(ExperienceModifier m : c.getAttributeData().getExperienceModifiers()) {
 			int amount = m.getModifier();
 			if(amount > 0) {
@@ -1122,7 +1116,7 @@ public class InventoryManager {
 			}
 		}
 		lore.add(t(RPTexts.MUTED + "------------------------"));
-		lore.add(t(RPTexts.MUTED + "Click for trait details"));
+		lore.add(Texts.line("menu.click-trait-details"));
 		meta.setLore(lore);
 		NamespacedKey key = new NamespacedKey(RPCharacters.plugin, CHARACTER_ID_KEY);
 		meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, c.getId());
@@ -1139,13 +1133,13 @@ public class InventoryManager {
 			lore.add(d);
 		}
 		if (t.hasDuration() && c.getDurationRemainingMs(t.getId()) >= 0L) {
-			lore.add(t(RPTexts.MUTED + "Time remaining: " + TraitStateFormat.formatRemaining(c.getDurationRemainingMs(t.getId()))));
+			lore.add(Texts.line("menu.time-remaining", "time", TraitStateFormat.formatRemaining(c.getDurationRemainingMs(t.getId()))));
 		}
 		if (t.hasFuelTemplate() && c.getFuel(t.getId()) >= 0D) {
-			lore.add(t(RPTexts.MUTED + "Fuel: " + TraitStateFormat.formatFuel(c.getFuel(t.getId()), t.getFuelCapacity())));
+			lore.add(Texts.line("menu.fuel", "fuel", TraitStateFormat.formatFuel(c.getFuel(t.getId()), t.getFuelCapacity())));
 		}
 		lore.add(RPTexts.spacer());
-		lore.add(t(RPTexts.GUI_WARN + "Effects:"));
+		lore.add(Texts.line("menu.effects"));
 
 		boolean hasEffects = false;
 		AttributeData data = TraitEffectResolver.resolveAttributeData(c, t);
@@ -1173,11 +1167,10 @@ public class InventoryManager {
 		}
 		for(PotionData potion : TraitEffectResolver.resolvePotionEffects(c, t)) {
 			hasEffects = true;
-			lore.add(t(RPTexts.MUTED + WordUtils.capitalize(potion.getId().replace("_", " ")) + ": "
-					+ (potion.getAmplifier() + 1) + " " + RPTexts.MUTED + "(3s)"));
+			lore.add(Texts.line("menu.3s", "replace", WordUtils.capitalize(potion.getId().replace("_", " ")), "amplifier", (potion.getAmplifier() + 1)));
 		}
 		if(!hasEffects) {
-			lore.add(t(RPTexts.MUTED + "No direct effects"));
+			lore.add(Texts.line("menu.no-direct-effects"));
 		}
 
 		NamespacedKey key = new NamespacedKey(RPCharacters.plugin, CHARACTER_ID_KEY);
@@ -1196,41 +1189,41 @@ public class InventoryManager {
 		PlayerData pd = PlayerManager.get(c.getOwner());
 		ItemStack i = new ItemStack(Material.ENDER_PEARL, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.GUI_WARN + "Character: " + RPTexts.MUTED + c.getName()));
+		meta.setDisplayName(Texts.line("menu.character", "name", c.getName()));
 		List<String> lore = new ArrayList<String>();
 		lore.add(RPTexts.spacer());
 		if (!click) {
 			String display = DisplayIdentityService.resolveDisplayTab(c);
 			if (display != null && !display.isBlank()) {
-				lore.add(t(RPTexts.MUTED + "Display: " + display));
+				lore.add(Texts.line("menu.display", "display", display));
 			}
 			if (c.getAlias() != null && !c.getAlias().isBlank()) {
-				lore.add(t(RPTexts.MUTED + "Name: " + RPTexts.GUI_WARN + c.getName()));
+				lore.add(Texts.line("menu.name", "name", c.getName()));
 			}
 		}
 		lore.add(RPTexts.labeled("Race: ", c.getRace().getName()));
 		if (!click) {
-			lore.add(t(RPTexts.MUTED + "Gender: " + PersonaService.resolveGender(c)));
-			lore.add(t(RPTexts.MUTED + "Age: " + PersonaService.resolveAge(c)));
-			lore.add(t(RPTexts.MUTED + "Birthday: " + PersonaService.resolveBirthday(c)));
+			lore.add(Texts.line("menu.gender", "gender", PersonaService.resolveGender(c)));
+			lore.add(Texts.line("menu.age", "age", PersonaService.resolveAge(c)));
+			lore.add(Texts.line("menu.birthday", "birthday", PersonaService.resolveBirthday(c)));
 		}
-		lore.add(t(RPTexts.MUTED + "Status: " + c.getStatus().toString()));
+		lore.add(Texts.line("menu.status", "status", c.getStatus().toString()));
 		if (!click) {
-			lore.add(t(RPTexts.MUTED + "Created: " + AgeFormatter.formatAge(c.getAgeSeconds())));
+			lore.add(Texts.line("menu.created", "time", AgeFormatter.formatAge(c.getAgeSeconds())));
 		}
 		if (!click && c.getOwner() != null && c.getOwner().hasPermission(Cache.personaCharacterHiddenPermission)) {
 			if (c.getSlug() != null && !c.getSlug().isBlank()) {
-				lore.add(t(RPTexts.MUTED + "Id: " + RPTexts.MUTED + c.getSlug()));
+				lore.add(Texts.line("menu.id", "id", c.getSlug()));
 			}
 			if (c.isHidden()) {
-				lore.add(t(RPTexts.MUTED + "Hidden from TAB/list"));
+				lore.add(Texts.line("menu.hidden-tab-list"));
 			}
 		}
 		if (!click) {
 			String description = PersonaService.resolveDescription(c);
 			if (description != null && !description.isBlank()) {
 				lore.add(RPTexts.spacer());
-				lore.add(t(RPTexts.GUI_WARN + "Description:"));
+				lore.add(Texts.line("menu.description"));
 				for (String line : ClueFormatter.wrapLore(RPTexts.MUTED + description)) {
 					lore.add(t(line));
 				}
@@ -1238,9 +1231,9 @@ public class InventoryManager {
 		}
 		lore.add(RPTexts.spacer());
 		if(click) {
-			lore.add(t(RPTexts.MUTED + "Click for details"));
+			lore.add(Texts.line("menu.click-details"));
 			if (overLimit) {
-				lore.add(t(RPTexts.ERROR + "Over slot limit."));
+				lore.add(Texts.line("menu.over-slot-limit"));
 			}
 			if(c.isActive()) {
 				meta.addEnchant(Enchantment.UNBREAKING, 1, true);
@@ -1249,7 +1242,7 @@ public class InventoryManager {
 		}
 		lore.add(RPTexts.spacer());
 		if(PermissionGroupService.hasCharacterSwitchCooldown(c.getOwner(), pd)) {
-			lore.add(t(RPTexts.GUI_WARN + "You are on Cooldown: " + formatTime(PermissionGroupService.getRemainingCooldownMinutes(c.getOwner(), pd))));
+			lore.add(Texts.line("menu.cooldown", "time", formatTime(PermissionGroupService.getRemainingCooldownMinutes(c.getOwner(), pd))));
 		}
 		NamespacedKey key = new NamespacedKey(RPCharacters.plugin, "character_id");
 		meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, c.getId());
@@ -1265,9 +1258,9 @@ public class InventoryManager {
 		ItemStack i = new ItemStack(Material.SKELETON_SKULL, 1);
 		int count = pd.getCharacters(Status.DEAD).size();
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.MUTED + "Dead Characters: " + count));
+		meta.setDisplayName(Texts.line("menu.dead-characters-count", "count", count));
 		List<String> lore = new ArrayList<String>();
-		lore.add(t(RPTexts.MUTED + "Click to view dead characters"));
+		lore.add(Texts.line("menu.click-view-dead-characters"));
 		meta.setLore(lore);
 		NamespacedKey oKey = new NamespacedKey(RPCharacters.plugin, "owner");
 		meta.getPersistentDataContainer().set(oKey, PersistentDataType.STRING, pd.getPlayer().getName());
@@ -1279,12 +1272,12 @@ public class InventoryManager {
 	public ItemStack getEmptyCharacterItem(PlayerData pd) {
 		ItemStack i = new ItemStack(Material.YELLOW_CONCRETE, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.GUI_WARN + "Empty Slot"));
+		meta.setDisplayName(Texts.line("menu.empty-slot"));
 		List<String> lore = new ArrayList<String>();
-		lore.add(t(RPTexts.MUTED + "Click to create a new character"));
+		lore.add(Texts.line("menu.click-create-new-character"));
 		if(PermissionGroupService.hasCharacterSwitchCooldown(pd.getPlayer(), pd)) {
 			lore.add(RPTexts.spacer());
-			lore.add(t(RPTexts.GUI_WARN + "You are on Cooldown: " + formatTime(PermissionGroupService.getRemainingCooldownMinutes(pd.getPlayer(), pd))));
+			lore.add(Texts.line("menu.cooldown", "time", formatTime(PermissionGroupService.getRemainingCooldownMinutes(pd.getPlayer(), pd))));
 		}
 		meta.setLore(lore);
 		i.setItemMeta(meta);
@@ -1296,7 +1289,7 @@ public class InventoryManager {
 	public ItemStack getLockedCharacterItem(Player player, int slotIndex) {
 		ItemStack i = new ItemStack(Material.BARRIER, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.ERROR + "LOCKED"));
+		meta.setDisplayName(Texts.line("menu.slot-locked"));
 		List<String> lore = new ArrayList<>();
 		lore.add(CharacterSlotService.getUnlockRequirementLore(slotIndex));
 		meta.setLore(lore);
@@ -1309,14 +1302,14 @@ public class InventoryManager {
 	public ItemStack getReviveItem(boolean canRevive, int aliveCount, int maxSlots) {
 		ItemStack i = new ItemStack(canRevive ? Material.TOTEM_OF_UNDYING : Material.GRAY_DYE, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(canRevive ? RPTexts.GUI_SUCCESS + "Revive Character" : RPTexts.MUTED + "Cannot Revive"));
+		meta.setDisplayName(Texts.line(canRevive ? "menu.revive-character" : "menu.cannot-revive"));
 		List<String> lore = new ArrayList<>();
 		if (canRevive) {
-			lore.add(t(RPTexts.MUTED + "Restore this character to alive status"));
-			lore.add(t(RPTexts.MUTED + "Owner slots: " + RPTexts.GUI_WARN + aliveCount + RPTexts.MUTED + "/" + RPTexts.GUI_WARN + maxSlots));
+			lore.add(Texts.line("menu.restore-character-alive-status"));
+			lore.add(Texts.line("menu.owner-slots", "alive", aliveCount, "max", maxSlots));
 		} else {
-			lore.add(t(RPTexts.MUTED + "Owner has no free character slots"));
-			lore.add(t(RPTexts.MUTED + "Slots: " + RPTexts.GUI_WARN + aliveCount + RPTexts.MUTED + "/" + RPTexts.GUI_WARN + maxSlots));
+			lore.add(Texts.line("menu.owner-no-free-character"));
+			lore.add(Texts.line("menu.slots", "alive", aliveCount, "max", maxSlots));
 		}
 		meta.setLore(lore);
 		i.setItemMeta(meta);
@@ -1331,15 +1324,15 @@ public class InventoryManager {
 		}
 		m.setDisplayName(t(RPTexts.MUTED + p.getName()));
 		List<String> lore = new ArrayList<String>();
-		lore.add(t(RPTexts.GUI_WARN + "Character profile of " + p.getName()));
+		lore.add(Texts.line("menu.character-profile", "player", p.getName()));
 		PlayerData pd = PlayerManager.get(p);
 		if (pd != null) {
-			lore.add(t(RPTexts.MUTED + "Member for: " + AgeFormatter.formatAge(pd.getAgeSeconds())));
+			lore.add(Texts.line("menu.member", "time", AgeFormatter.formatAge(pd.getAgeSeconds())));
 		}
 		if (pd != null && pd.isEighteen()) {
-			lore.add(t(RPTexts.MUTED + "Real Age: " + RPTexts.GUI_WARN + "18+"));
+			lore.add(Texts.line("menu.real-age-18"));
 		} else {
-			lore.add(t(RPTexts.MUTED + "Real Age: " + RPTexts.MUTED + "below 18"));
+			lore.add(Texts.line("menu.real-age-below-18"));
 		}
 		m.setLore(lore);
 		i.setItemMeta(m);
@@ -1351,7 +1344,7 @@ public class InventoryManager {
 	public ItemStack getConfirmItem() {
 		ItemStack i = new ItemStack(Material.LIME_DYE, 1);
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.RESET + RPTexts.GUI_SUCCESS + "CONFIRM"));
+		meta.setDisplayName(Texts.line("menu.confirm-2"));
 		i.setItemMeta(meta);
 		return i;
 	}
@@ -1395,9 +1388,9 @@ public class InventoryManager {
 				Dependency d = t.getTraitData().getDependency();
 				lore.add(t(RPTexts.MUTED + "------------------------"));
 				if("all".equalsIgnoreCase(d.getMode())) {
-					lore.add(t(RPTexts.GUI_WARN + "Requires all of these:"));
+					lore.add(Texts.line("menu.requires-all-these"));
 				} else if("one-or-more".equalsIgnoreCase(d.getMode())) {
-					lore.add(t(RPTexts.GUI_WARN + "Requires at least one of these:"));
+					lore.add(Texts.line("menu.requires-least-one-these"));
 				}
 				for(String dep : d.getDependencies()) {
 					lore.add(RPTexts.lore(WordUtils.capitalize(dep)));
@@ -1406,7 +1399,7 @@ public class InventoryManager {
 			}
 			if(t.getTraitData().hasExclusives()) {
 				lore.add(t(RPTexts.MUTED + "------------------------"));
-				lore.add(t(RPTexts.GUI_WARN + "Mutually Exclusive with:"));
+				lore.add(Texts.line("menu.mutually-exclusive"));
 				for(String e : t.getTraitData().getExclusive()) {
 					lore.add(RPTexts.lore(WordUtils.capitalize(e)));
 				}
@@ -1419,15 +1412,15 @@ public class InventoryManager {
 				lore.add(RPTexts.spacer());
 			}
 			if(t.getTraitData().hasCost()) {
-				lore.add(t(RPTexts.GUI_WARN + "Cost: " + RPTexts.MUTED + t.getTraitData().getCost()));
+				lore.add(Texts.line("menu.cost", "cost", t.getTraitData().getCost()));
 				lore.add(RPTexts.spacer());
 			}
 			if (t.hasFuelTemplate()) {
-				lore.add(t(RPTexts.GUI_WARN + "Requires arcane fuel to stay powered."));
+				lore.add(Texts.line("menu.requires-arcane-fuel-stay"));
 				lore.add(RPTexts.spacer());
 			}
 			if(stage != null && stage.hasPoints()) {
-				lore.add(t(RPTexts.GUI_WARN + "Unspent Points: " + RPTexts.MUTED + stage.getPoints()));
+				lore.add(Texts.line("menu.unspent-points", "points", stage.getPoints()));
 			}
 			meta.setLore(lore);
 		} else if(s.getType().equalsIgnoreCase("class")) {
@@ -1445,7 +1438,7 @@ public class InventoryManager {
 				}
 				if (s.isSelected()) {
 					lore.add(RPTexts.spacer());
-					lore.add(t(RPTexts.RESET + RPTexts.GUI_SUCCESS + "Selected"));
+					lore.add(Texts.line("menu.selected"));
 				}
 				classMeta.setLore(lore);
 				i.setItemMeta(classMeta);

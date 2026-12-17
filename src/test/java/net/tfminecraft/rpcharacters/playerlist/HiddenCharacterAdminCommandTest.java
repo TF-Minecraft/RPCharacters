@@ -95,7 +95,7 @@ class HiddenCharacterAdminCommandTest {
 
 	@Test
 	void onlyHiddenPermissionOrAdminCanUseIt() {
-		assertTrue(run(staff, "Wren", "on").contains("do not have permission"));
+		assertTrue(run(staff, "Wren", "on").contains("have permission"));
 		assertFalse(hidden);
 		when(staff.hasPermission("rpcharacters.admin")).thenReturn(true);
 		assertTrue(HiddenCharacterAdminCommand.canUse(staff));
@@ -135,15 +135,15 @@ class HiddenCharacterAdminCommandTest {
 	@Test
 	void badInputIsRefusedWithoutChanges() {
 		when(staff.hasPermission(HIDDEN)).thenReturn(true);
-		assertTrue(run(staff).contains(HiddenCharacterAdminCommand.USAGE));
-		assertTrue(run(staff, "Wren", "on", "extra").contains(HiddenCharacterAdminCommand.USAGE));
-		assertTrue(run(staff, "Wren", "maybe").contains(HiddenCharacterAdminCommand.USAGE));
+		assertTrue(run(staff).contains("Usage: /rpcharacter admin hide"));
+		assertTrue(run(staff, "Wren", "on", "extra").contains("Usage: /rpcharacter admin hide"));
+		assertTrue(run(staff, "Wren", "maybe").contains("Usage: /rpcharacter admin hide"));
 		assertTrue(run(staff, "Nobody", "on").contains("No online player called Nobody."));
 		players.when(() -> PlayerManager.get(target)).thenReturn(null);
-		assertTrue(run(staff, "Wren", "on").contains("No active character for Wren."));
+		assertTrue(run(staff, "Wren", "on").contains("Wren has no active character."));
 		players.when(() -> PlayerManager.get(target)).thenReturn(data);
 		when(data.getActiveCharacter()).thenReturn(null);
-		assertTrue(run(staff, "Wren", "on").contains("No active character for Wren."));
+		assertTrue(run(staff, "Wren", "on").contains("Wren has no active character."));
 		assertFalse(hidden);
 		verify(manager, never()).savePlayer(target);
 		listing.verifyNoInteractions();

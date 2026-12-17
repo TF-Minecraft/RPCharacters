@@ -9,6 +9,7 @@ import net.tfminecraft.rpcharacters.persona.DescriptionValidator;
 import net.tfminecraft.rpcharacters.persona.PersonaCooldownManager;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Wardrobe skin descriptions: what others read while a skin is worn, in place of the
@@ -28,31 +29,30 @@ public final class WardrobeDescriptions {
 	/** Whether the player may set a description on this skin; tells them why not. */
 	static boolean canDescribe(Player player, String slotId) {
 		if (!player.hasPermission(Cache.personaSetPermission)) {
-			RPTexts.send(player, RPTexts.ERROR + "You do not have permission to change your description.");
+			Texts.error(player, "wardrobe.not-permission-change-description");
 			return false;
 		}
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()) {
-			RPTexts.send(player, RPTexts.ERROR + "You need an active character.");
+			Texts.error(player, "wardrobe.need-active-character");
 			return false;
 		}
 		WardrobeSnapshot snapshot = WardrobeCache.get(player);
 		if (snapshot == null || !pd.getActiveCharacter().getId().equalsIgnoreCase(snapshot.getCharacterId())) {
-			RPTexts.send(player, RPTexts.WARN + "Wardrobe is still loading. Try again in a moment.");
+			Texts.info(player, "wardrobe.wardrobe-still-loading-try");
 			return false;
 		}
 		if (!snapshot.supportsDescriptions()) {
-			RPTexts.send(player, RPTexts.ERROR + "Skin descriptions are not available yet.");
+			Texts.error(player, "wardrobe.skin-descriptions-not-available");
 			return false;
 		}
 		if (WardrobeSnapshot.SLOT_BASE.equals(slotId)) {
-			RPTexts.send(player, RPTexts.WARN + "Base uses your character description. Change it with "
-				+ DESCRIPTION_COMMAND + ".");
+			Texts.info(player, "wardrobe.base-uses-character-description", "command", DESCRIPTION_COMMAND);
 			return false;
 		}
 		WardrobeSlotData data = snapshot.getSlot(slotId);
 		if (data == null || !data.isUnlocked() || !data.isFilled()) {
-			RPTexts.send(player, RPTexts.ERROR + "That skin slot is empty or locked.");
+			Texts.error(player, "wardrobe.skin-slot-empty-locked");
 			return false;
 		}
 		return true;
@@ -81,7 +81,7 @@ public final class WardrobeDescriptions {
 				return false;
 			}
 			if (text.length() > MAX_RAW_LENGTH) {
-				RPTexts.send(player, RPTexts.ERROR + "That description is too long with its colour codes.");
+				Texts.error(player, "wardrobe.description-too-long-its");
 				return false;
 			}
 			// Applied before the website call, like /rpcharacter description, so repeats wait.
@@ -91,16 +91,14 @@ public final class WardrobeDescriptions {
 		boolean clearing = text == null;
 		WardrobeService.setDescription(player, slotId, text, error -> {
 			if (error != null) {
-				RPTexts.send(player, RPTexts.ERROR + error);
+				RPTexts.send(player, error);
 				return;
 			}
 			if (clearing) {
-				RPTexts.send(player, RPTexts.SUCCESS + "Others now read your character description while you wear "
-					+ RPTexts.WARN + label + RPTexts.SUCCESS + ".");
+				Texts.success(player, "wardrobe.others-now-read-character", "label", label);
 				return;
 			}
-			RPTexts.send(player, RPTexts.SUCCESS + "Description saved. Others read it while you wear "
-				+ RPTexts.WARN + label + RPTexts.SUCCESS + ".");
+			Texts.success(player, "wardrobe.description-saved-others-read", "label", label);
 		});
 		return true;
 	}
@@ -114,10 +112,9 @@ public final class WardrobeDescriptions {
 		}
 		WardrobeSlotData data = snapshot.getSlot(slotId);
 		if (data != null && data.getDescription() != null) {
-			RPTexts.send(player, RPTexts.MUTED + "Others now read this skin's own description.");
+			Texts.info(player, "wardrobe.others-now-read-skins");
 		} else {
-			RPTexts.send(player, RPTexts.MUTED + "Tip: shift-click a skin in " + WARDROBE_COMMAND
-				+ " to give it its own description.");
+			Texts.tip(player, "wardrobe.shift-click-skin-give", "command", WARDROBE_COMMAND);
 		}
 	}
 
@@ -129,12 +126,9 @@ public final class WardrobeDescriptions {
 		}
 		String label = WardrobeService.labelForSlot(WardrobeCache.get(player), worn.getSlot());
 		if (worn.getDescription() != null) {
-			RPTexts.send(player, RPTexts.WARN + "While you wear " + label
-				+ ", others read that skin's own description instead. Shift-click it in "
-				+ WARDROBE_COMMAND + " to change it.");
+			Texts.info(player, "wardrobe.while-wear-others-read", "label", label, "command", WARDROBE_COMMAND);
 		} else {
-			RPTexts.send(player, RPTexts.MUTED + "This is your main description. To set one only for "
-				+ label + ", shift-click it in " + WARDROBE_COMMAND + ".");
+			Texts.tip(player, "wardrobe.main-description-set-one", "label", label, "command", WARDROBE_COMMAND);
 		}
 	}
 
@@ -147,7 +141,7 @@ public final class WardrobeDescriptions {
 			return false;
 		}
 		int remaining = cooldowns.getRemainingSeconds(player, COOLDOWN_FIELD);
-		RPTexts.send(player, RPTexts.ERROR + "Wait " + RPTexts.WARN + remaining + RPTexts.ERROR + "s.");
+		Texts.error(player, "wardrobe.wait-s", "remaining", remaining);
 		return true;
 	}
 

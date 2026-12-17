@@ -19,11 +19,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.clues.discovery.ClueAdminModeService;
 import net.tfminecraft.rpcharacters.enums.Status;
@@ -39,6 +34,7 @@ import net.tfminecraft.rpcharacters.objects.trait.Trait;
 import net.tfminecraft.rpcharacters.permadeath.PermadeathBattleExemption;
 import net.tfminecraft.rpcharacters.permadeath.PermadeathService;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.utils.TraitChangeService;
 
 /**
@@ -149,7 +145,7 @@ public final class PvpStrikeService {
 			it.remove();
 			Player victim = Bukkit.getPlayer(entry.getKey());
 			if (victim != null) {
-				RPTexts.send(victim, RPTexts.SUCCESS + "You were spared. " + RPTexts.MUTED + "They logged out before choosing.");
+				Texts.success(victim, "strike.were-spared-logged-out");
 			}
 		}
 	}
@@ -200,8 +196,7 @@ public final class PvpStrikeService {
 		}
 		long now = System.currentTimeMillis();
 		if (!onCooldown(character, killer.getUniqueId(), now)) {
-			RPTexts.send(victim, PvpLoader.getAutoStrikeVictim()
-					.replace("{killer}", RPTexts.formatGui(DisplayIdentityService.resolveDisplay(killer))));
+			Texts.warning(victim, "pvp.auto-strike-victim", "killer", shownName(killer));
 		}
 		Decision strike = new Decision(character.getId(), killer.getUniqueId(), EvilRpService.isInSession(character),
 				true, false, now, StrikeChoice.STRIKE);
@@ -215,20 +210,20 @@ public final class PvpStrikeService {
 	public static boolean choose(Player killer, UUID victimId, StrikeChoice choice) {
 		Decision decision = victimId != null ? pending.get(victimId) : null;
 		if (decision == null || !decision.killerId.equals(killer.getUniqueId())) {
-			RPTexts.send(killer, RPTexts.ERROR + "There's no one waiting on your decision right now.");
+			Texts.error(killer, "strike.theres-no-one-waiting");
 			return false;
 		}
 		Player victim = Bukkit.getPlayer(victimId);
 		if (System.currentTimeMillis() >= decision.expiresAtMs) {
 			pending.remove(victimId, decision);
-			RPTexts.send(killer, RPTexts.MUTED + "You didn't choose in time, so they were spared.");
+			Texts.info(killer, "strike.didnt-choose-time-so");
 			if (victim != null) {
-				RPTexts.send(victim, RPTexts.SUCCESS + "You were spared.");
+				Texts.success(victim, "strike.were-spared");
 			}
 			return false;
 		}
 		if (!choice.isOffered(decision.strikeKills)) {
-			RPTexts.send(killer, RPTexts.ERROR + "You can only wound or maim someone whose next strike would kill them.");
+			Texts.error(killer, "strike.only-wound-maim-someone");
 			return false;
 		}
 		decision = decision.withChoice(choice);
@@ -238,8 +233,7 @@ public final class PvpStrikeService {
 			RPCharacter character = characterById(data, decision.characterId);
 			// Keep the decision open when there's no injury left to give, so they can pick again.
 			if (character != null && !injure(victim, character, choice == StrikeChoice.MAIM, killer)) {
-				RPTexts.send(killer, RPTexts.ERROR + "They have no " + (choice == StrikeChoice.MAIM ? "permanent" : "healing")
-						+ " injuries left to give. Choose another option.");
+				Texts.error(killer, choice == StrikeChoice.MAIM ? "strike.no-permanent-left" : "strike.no-healing-left");
 				return false;
 			}
 			pending.remove(victimId);
@@ -247,9 +241,9 @@ public final class PvpStrikeService {
 		}
 		if (choice == StrikeChoice.SPARE) {
 			pending.remove(victimId);
-			RPTexts.send(killer, RPTexts.SUCCESS + "You spared them.");
+			Texts.success(killer, "strike.spared-them");
 			if (victim != null) {
-				RPTexts.send(victim, RPTexts.SUCCESS + "You were spared.");
+				Texts.success(victim, "strike.were-spared");
 			}
 			return true;
 		}
@@ -258,11 +252,11 @@ public final class PvpStrikeService {
 			if (!saveVerdicts()) {
 				if (previous == null) verdicts.remove(victimId, decision);
 				else verdicts.put(victimId, previous);
-				RPTexts.send(killer, RPTexts.ERROR + "Could not save that decision. Please try again.");
+				Texts.error(killer, "strike.could-not-save-decision");
 				return false;
 			}
 			pending.remove(victimId);
-			RPTexts.send(killer, RPTexts.WARN + "They're offline. It lands when they return.");
+			Texts.info(killer, "strike.theyre-offline-lands-when");
 			return true;
 		}
 		pending.remove(victimId);
@@ -324,10 +318,8 @@ public final class PvpStrikeService {
 		pending.put(victim.getUniqueId(), decision);
 
 		String time = formatDuration(PvpLoader.getDecisionSeconds());
-		RPTexts.send(victim, RPTexts.ERROR + "You're at " + RPTexts.formatGui(DisplayIdentityService.resolveDisplay(killer))
-				+ RPTexts.ERROR + "'s mercy. " + RPTexts.MUTED + "They have " + time + " to "
-				+ (kills ? "spare, wound, maim or kill you." : "spare or strike you.")
-				+ (died ? "" : " Until then you stay down: you can talk, but you can't fight."));
+		Texts.warning(victim, kills ? (died ? "strike.mercy-kill" : "strike.mercy-kill-down")
+				: (died ? "strike.mercy-strike" : "strike.mercy-strike-down"), "killer", shownName(killer), "time", time);
 		sendPrompt(killer, victim, character, evil, kills, time);
 		return true;
 	}
@@ -340,7 +332,7 @@ public final class PvpStrikeService {
 		if (decision.choice == StrikeChoice.WOUND || decision.choice == StrikeChoice.MAIM) {
 			// Chosen while they were offline; if nothing is left to give by now, they get off.
 			if (!injure(victim, character, decision.choice == StrikeChoice.MAIM, killer)) {
-				RPTexts.send(victim, RPTexts.SUCCESS + "You were spared: there were no injuries left to give.");
+				Texts.success(victim, "strike.were-spared-there-were");
 			}
 			return;
 		}
@@ -376,8 +368,7 @@ public final class PvpStrikeService {
 			executions.remove(victim.getUniqueId());
 		}
 		if (killer != null && killer.isOnline()) {
-			String outcome = killed ? "You killed " : kills ? "You couldn't kill " : "You struck ";
-			RPTexts.send(killer, RPTexts.ERROR + outcome + RPTexts.WARN + victimName + RPTexts.ERROR + ".");
+			Texts.info(killer, killed ? "strike.killed" : kills ? "strike.not-killed" : "strike.struck", "character", victimName);
 		}
 	}
 
@@ -396,12 +387,10 @@ public final class PvpStrikeService {
 				killerId, nowMs, PvpLoader.getSameTargetCooldownMs()));
 		String name = character.getName() != null ? character.getName() : "them";
 		if (killer != null && killer.isOnline()) {
-			RPTexts.send(killer, RPTexts.ERROR + "You already struck " + RPTexts.WARN + name + RPTexts.ERROR
-					+ ". " + RPTexts.MUTED + "You can strike them again in " + time + ".");
+			Texts.error(killer, "strike.already-struck-strike-them", "name", name, "time", time);
 		}
 		if (victim != null && victim.isOnline()) {
-			RPTexts.send(victim, RPTexts.SUCCESS + "You were spared. " + RPTexts.MUTED
-					+ "They can strike you again in " + time + ".");
+			Texts.success(victim, "strike.were-spared-strike-again", "time", time);
 		}
 		String killerName = killer != null ? killer.getName() : String.valueOf(killerId);
 		String victimName = victim != null ? victim.getName() : "offline";
@@ -422,14 +411,11 @@ public final class PvpStrikeService {
 		}
 		character.setEvilRpSessionEndsAtMs(0L);
 		RPCharacters.getPlayerManager().savePlayer(victim);
-		String verb = maim ? "maimed" : "wounded";
-		RPTexts.longTitle(victim, RPTexts.ERROR + (maim ? "Maimed" : "Wounded"),
+		RPTexts.longTitle(victim, Texts.errorText(maim ? "strike.maimed-title" : "strike.wounded-title"),
 				TraitChangeService.resolveGainedMessage(injury));
-		RPTexts.send(victim, RPTexts.ERROR + "You were " + verb + " instead of killed. " + RPTexts.MUTED
-				+ (maim ? "You got a permanent injury." : "You got a healing injury."));
+		Texts.warning(victim, maim ? "strike.maimed" : "strike.wounded");
 		if (killer != null && killer.isOnline()) {
-			RPTexts.send(killer, RPTexts.ERROR + "You " + verb + " " + RPTexts.WARN + character.getName()
-					+ RPTexts.ERROR + ".");
+			Texts.info(killer, maim ? "strike.you-maimed" : "strike.you-wounded", "character", character.getName());
 		}
 		return true;
 	}
@@ -445,11 +431,11 @@ public final class PvpStrikeService {
 			it.remove();
 			Player killer = Bukkit.getPlayer(entry.getValue().killerId);
 			if (killer != null) {
-				RPTexts.send(killer, RPTexts.MUTED + "You didn't choose in time, so they were spared.");
+				Texts.info(killer, "strike.didnt-choose-time-so");
 			}
 			Player victim = Bukkit.getPlayer(entry.getKey());
 			if (victim != null) {
-				RPTexts.send(victim, RPTexts.SUCCESS + "You were spared.");
+				Texts.success(victim, "strike.were-spared");
 			}
 		}
 		executions.values().removeIf(execution -> now >= execution.expiresAtMs);
@@ -459,51 +445,30 @@ public final class PvpStrikeService {
 	static String formatDuration(int totalSeconds) {
 		int minutes = totalSeconds / 60;
 		int seconds = totalSeconds % 60;
-		String secondsText = seconds + (seconds == 1 ? " second" : " seconds");
+		String secondsText = seconds == 1 ? Texts.plain("pvp.second") : Texts.plain("pvp.seconds", "count", seconds);
 		if (minutes == 0) {
 			return secondsText;
 		}
-		String minutesText = minutes + (minutes == 1 ? " minute" : " minutes");
+		String minutesText = minutes == 1 ? Texts.plain("pvp.minute") : Texts.plain("pvp.minutes", "count", minutes);
 		return seconds == 0 ? minutesText : minutesText + " " + secondsText;
 	}
 
 	private static void sendPrompt(Player killer, Player victim, RPCharacter character, boolean evil, boolean kills,
 			String time) {
-		String victimName = RPTexts.formatGui(DisplayIdentityService.resolveDisplay(victim));
-		String command = "/rpcharacter %s " + victim.getUniqueId();
-		int next = character.getEvilRpStrikes() + 1;
-		Component buttons = button("[Spare]", NamedTextColor.GREEN, String.format(command, "spare"),
-				"Let them go with no strike");
+		Component choices;
 		if (kills) {
-			buttons = buttons
-					.append(Component.space())
-					.append(button("[Wound]", NamedTextColor.YELLOW, String.format(command, "wound"),
-							"They get a healing injury, no strike"))
-					.append(Component.space())
-					.append(button("[Maim]", NamedTextColor.GOLD, String.format(command, "maim"),
-							"They get a permanent injury, no strike"))
-					.append(Component.space())
-					.append(button("[Kill]", NamedTextColor.RED, String.format(command, "kill"), "Their character dies"));
+			choices = Texts.part("strike.choices-kill", "id", victim.getUniqueId());
 		} else {
-			buttons = buttons
-					.append(Component.space())
-					.append(button("[Strike " + next + "/" + StrikeOutcome.MAX_STRIKES + "]", NamedTextColor.RED,
-							String.format(command, "strike"),
-							next == 2 ? "They get a permanent injury" : "They get a healing injury"));
+			int next = character.getEvilRpStrikes() + 1;
+			choices = Texts.part(next == 2 ? "strike.choices-strike-permanent" : "strike.choices-strike-healing",
+					"id", victim.getUniqueId(), "strike", next, "max", StrikeOutcome.MAX_STRIKES);
 		}
-		String reason = evil ? " was in an evil RP session, so any strike kills them." : " is at your mercy.";
-		killer.sendMessage(Component.empty()
-				.append(LegacyComponentSerializer.legacySection().deserialize(victimName))
-				.append(Component.text(reason + " If you don't choose in " + time + ", they're spared. ",
-						NamedTextColor.GRAY))
-				.append(buttons));
+		Texts.confirm(killer, evil ? "strike.prompt-evil-rp" : "strike.prompt",
+				"victim", shownName(victim), "time", time, "choices", choices);
 	}
 
-	private static Component button(String label, NamedTextColor color, String command, String hover) {
-		return Component.text(label, color)
-				.decorate(TextDecoration.BOLD)
-				.clickEvent(ClickEvent.runCommand(command))
-				.hoverEvent(HoverEvent.showText(Component.text(hover, NamedTextColor.GRAY)));
+	private static String shownName(Player player) {
+		return RPTexts.formatGui(DisplayIdentityService.resolveDisplay(player));
 	}
 
 	private static RPCharacter activeCharacter(Player player) {

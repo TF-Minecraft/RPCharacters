@@ -11,6 +11,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 
@@ -27,7 +28,7 @@ public final class WardrobeCommand {
 
 	public static boolean handle(CommandSender sender, String label, String[] args) {
 		if (!(sender instanceof Player)) {
-			sender.sendMessage("Players only.");
+			Texts.playersOnly(sender);
 			return true;
 		}
 		Player player = (Player) sender;
@@ -35,7 +36,7 @@ public final class WardrobeCommand {
 		WardrobeDescriptionInput.cancel(player);
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()) {
-			RPTexts.send(player, RPTexts.ERROR + "You need an active character.");
+			Texts.error(player, "wardrobe.need-active-character");
 			return true;
 		}
 
@@ -47,10 +48,7 @@ public final class WardrobeCommand {
 
 		WardrobeSnapshot snapshot = WardrobeCache.get(player);
 		if (snapshot == null) {
-			RPTexts.send(
-				player,
-				RPTexts.WARN + "Loading wardrobe… Try again in a moment."
-			);
+			Texts.info(player, "wardrobe.loading-wardrobe-try-again");
 			WardrobeService.refreshActiveAsync(player);
 			return true;
 		}
@@ -61,36 +59,22 @@ public final class WardrobeCommand {
 
 		String slot = resolveSlotArg(snapshot, args[1]);
 		if (slot == null) {
-			RPTexts.send(
-				player,
-				RPTexts.ERROR + "Usage: /" + label + " wardrobe [base|extra_1-extra_"
-					+ (WardrobeSlots.MAX_SWAPPABLE - 1) + "|1-" + WardrobeSlots.MAX_SWAPPABLE + "|name]"
-			);
+			Texts.usage(player, "wardrobe.usage-wardrobe-base-extra", "label", label, "max", (WardrobeSlots.MAX_SWAPPABLE - 1), "count", WardrobeSlots.MAX_SWAPPABLE);
 			return true;
 		}
 
 		String active = snapshot.getActiveSlot();
 		if (active != null && active.equalsIgnoreCase(slot)) {
-			RPTexts.send(
-				player,
-				RPTexts.SUCCESS + "Already using "
-					+ RPTexts.WARN + WardrobeService.labelForSlot(snapshot, slot)
-					+ RPTexts.SUCCESS + "."
-			);
+			Texts.success(player, "wardrobe.already-using", "skin", WardrobeService.labelForSlot(snapshot, slot));
 			return true;
 		}
 
 		WardrobeService.setActiveAndApply(player, slot, error -> {
 			if (error != null) {
-				RPTexts.send(player, RPTexts.ERROR + error);
+				RPTexts.send(player, error);
 				return;
 			}
-			RPTexts.send(
-				player,
-				RPTexts.SUCCESS + "Equipped "
-					+ RPTexts.WARN + WardrobeService.labelForSlot(snapshot, slot)
-					+ RPTexts.SUCCESS + "."
-			);
+			Texts.success(player, "wardrobe.equipped", "skin", WardrobeService.labelForSlot(snapshot, slot));
 			WardrobeDescriptions.sendEquipHint(player, slot);
 		});
 		return true;
@@ -98,15 +82,14 @@ public final class WardrobeCommand {
 
 	private static boolean handleDescribe(Player player, String label, WardrobeSnapshot snapshot, String[] args) {
 		if (args.length < 3) {
-			RPTexts.send(player, RPTexts.WARN + "Usage: /" + label + " wardrobe describe <skin> [text...|clear]");
+			Texts.usage(player, "wardrobe.usage-wardrobe-describe-skin", "label", label);
 			return true;
 		}
 		String slot = WardrobeSnapshot.SLOT_MASKED.equalsIgnoreCase(args[2])
 			? WardrobeSnapshot.SLOT_MASKED
 			: resolveSlotArg(snapshot, args[2]);
 		if (slot == null) {
-			RPTexts.send(player, RPTexts.ERROR + "Unknown skin. Use a skin number from 2 to "
-				+ WardrobeSlots.MAX_SWAPPABLE + ", its name, or masked.");
+			Texts.error(player, "wardrobe.unknown-skin-skin-number", "max", WardrobeSlots.MAX_SWAPPABLE);
 			return true;
 		}
 		if (args.length == 3) {

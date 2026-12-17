@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.progress;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import java.io.IOException;
@@ -309,9 +310,9 @@ class CharacterProgressServiceTest extends ProgressFixture {
     @Test void leaderboardUsesReadyCharacterNamesAndProfessionEventsCannotCreditTheRoom() throws Exception {
         var a=character();enable();service.prepare(account);bukkit.when(Bukkit::getOnlinePlayers).thenReturn(List.of(player));
         try(var texts=mockStatic(net.tfminecraft.rpcharacters.utils.RPTexts.class)) {
-            ProfessionTopService.showTop(player,"mining");texts.verify(()->net.tfminecraft.rpcharacters.utils.RPTexts.send(eq(player),contains("characters")));texts.verify(()->net.tfminecraft.rpcharacters.utils.RPTexts.send(eq(player),contains("Aria")),never());
+            ProfessionTopService.showTop(player,"mining");Said.part(player,"characters");Said.parts(0,player,"Aria");
             var event=mock(net.Indyuce.mmocore.api.event.PlayerLevelChangeEvent.class);when(event.getPlayer()).thenReturn(player);when(event.getReason()).thenReturn(net.Indyuce.mmocore.api.event.PlayerLevelChangeEvent.Reason.LEVEL_UP);when(event.getProfession()).thenReturn(profession);when(event.getOldLevel()).thenReturn(1);when(event.getNewLevel()).thenReturn(2);ProfessionPointService.onProfessionLevelUp(event);assertEquals(8,a.getProgress().getProfessionPoints("mining"));
-            play(a);ProfessionTopService.showTop(player,"mining");texts.verify(()->net.tfminecraft.rpcharacters.utils.RPTexts.send(eq(player),contains("Aria")));
+            play(a);ProfessionTopService.showTop(player,"mining");Said.part(player,"Aria");
         }
         var missing=mock(ProfessionDefinition.class);when(missing.getId()).thenReturn("removed");ProfessionRegistry.setProfessions(List.of(missing));ProfessionPointService.resetLifetimePoints(player);assertTrue(a.getProgress().getProfessionPointsMap().isEmpty());
     }

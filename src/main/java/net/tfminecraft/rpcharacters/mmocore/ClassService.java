@@ -26,7 +26,7 @@ import net.Indyuce.mmocore.skill.ClassSkill;
 import net.Indyuce.mmocore.skill.binding.BoundSkillInfo;
 import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.classpick.ClassPickService;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.progress.CharacterProgress;
 import net.tfminecraft.rpcharacters.progress.CharacterProgressService;
@@ -310,16 +310,11 @@ public final class ClassService {
 			int afterTotal = after != null ? after.total() : pools.getSkillPointsTotal();
 			int unspent = mmoPd.getSkillPoints();
 			spent = mmoPd.countSkillPointsSpent();
-			RPTexts.sendPrefixed(sender, RPTexts.WARN + player.getName()
-					+ " skill points: " + (after != null ? "class" : pools.holder()) + " total " + RPTexts.SUCCESS + beforeTotal + " → " + afterTotal
-					+ RPTexts.WARN + ", unspent now " + RPTexts.SUCCESS + unspent
-					+ RPTexts.WARN + " (spent on class: " + RPTexts.SUCCESS + spent
-					+ RPTexts.WARN + ", mmo pool: " + RPTexts.SUCCESS + mmoPool + RPTexts.WARN + ")");
-			RPTexts.sendPrefixed(sender, RPTexts.WARN + "Class " + mmoPd.getProfess().getId()
-					+ RPTexts.WARN + " skill spend: " + RPTexts.MUTED + formatSkillPointsSpentBreakdown(mmoPd));
+			Texts.staff(sender, "class-admin.skill-points", "player", player.getName(), "pool", after != null ? "class" : pools.holder(),
+					"before", beforeTotal, "after", afterTotal, "unspent", unspent, "spent", spent, "mmo_pool", mmoPool);
+			Texts.staff(sender, "class-admin.class-skill-spend", "id", mmoPd.getProfess().getId(), "breakdown", formatSkillPointsSpentBreakdown(mmoPd));
 			if (!stripped.isEmpty()) {
-				RPTexts.sendPrefixed(sender, RPTexts.WARN + "Stripped foreign skills: " + RPTexts.MUTED
-						+ String.join(", ", stripped));
+				Texts.staff(sender, "class-admin.stripped-foreign-skills", "options", String.join(", ", stripped));
 			}
 		}
 	}

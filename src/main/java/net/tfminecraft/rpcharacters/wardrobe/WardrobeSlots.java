@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Swappable wardrobe slots: {@code base}, then {@code extra_1} … {@code extra_4}.
@@ -48,18 +49,18 @@ public final class WardrobeSlots {
 	/** Default label: Base, Skin 2 … Skin 5, Masked; other ids unchanged. */
 	public static String label(String slot) {
 		if (slot == null) {
-			return "Skin";
+			return Texts.plain("wardrobe-menu.skin");
 		}
 		String key = slot.trim().toLowerCase(Locale.ROOT);
 		if (WardrobeSnapshot.SLOT_MASKED.equals(key)) {
-			return "Masked";
+			return Texts.plain("wardrobe-menu.masked");
 		}
 		int index = SWAPPABLE.indexOf(key);
 		if (index == 0) {
-			return "Base";
+			return Texts.plain("wardrobe-menu.base");
 		}
 		if (index > 0) {
-			return "Skin " + (index + 1);
+			return Texts.plain("wardrobe-menu.skin-number", "number", index + 1);
 		}
 		return slot;
 	}

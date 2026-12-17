@@ -20,7 +20,7 @@ import net.tfminecraft.rpcharacters.managers.InventoryManager;
 import net.tfminecraft.rpcharacters.objects.attributes.AttributeData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.objects.trait.Trait;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.mmocore.MmoCoreAttributeHelper;
 
 /**
@@ -323,8 +323,7 @@ public class AttributesStage extends Stage {
 
 	public void confirm(Player p, CharacterCreation cc) {
 		if (remaining != 0) {
-			CreationWizard.sendError(p, cc, RPTexts.ERROR + "Spend all " + pool + " attribute points ("
-				+ remaining + " left).");
+			CreationWizard.sendError(p, cc, Texts.errorText("creation.spend-all-attribute-points", "pool", pool, "remaining", remaining));
 			return;
 		}
 		List<Trait> replacements = new ArrayList<>();
@@ -333,8 +332,7 @@ public class AttributesStage extends Stage {
 				for (int n = 1; n <= getRank(attr); n++) {
 					Trait trait = TraitLoader.getByString(traitId(attr, n));
 					if (trait == null) {
-						CreationWizard.sendError(p, cc, RPTexts.ERROR + "Missing attribute trait "
-								+ traitId(attr, n) + " — check attributes-traits.yml");
+						CreationWizard.sendError(p, cc, Texts.errorText("creation.missing-attribute-trait-check", "trait", traitId(attr, n)));
 						return;
 					}
 					replacements.add(trait);
@@ -363,7 +361,7 @@ public class AttributesStage extends Stage {
 			contribution.mergeFrom(trait.getTraitData().getAttributeData());
 		}
 		cc.setAttributeStageContribution(key, contribution);
-		if (cc.getWizard() == null) RPTexts.send(p, RPTexts.SUCCESS + "Attributes set.");
+		if (cc.getWizard() == null) Texts.success(p, "creation.attributes-set");
 		if (cc.getWizard() != null) {
 			cc.getWizard().advance(this);
 			return;

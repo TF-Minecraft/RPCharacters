@@ -20,6 +20,7 @@ import org.bukkit.inventory.PlayerInventory;
 import com.google.common.hash.Hashing;
 
 import net.tfminecraft.tlibs.character.estate.EstateState;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Hands stripped bodies to their recipients, one batch of free storage slots per collect. The remaining
@@ -66,33 +67,33 @@ final class EstateCollections {
             if ((record.state == EstateState.OPEN || record.state == EstateState.HELD) && characterId.equals(record.willHeir)
                     && account.equals(record.testator.ownerId())) {
                 if (record.state == EstateState.HELD) {
-                    return "Staff are holding the estate of " + record.name + ". It passes to you once they release it.";
+                    return Texts.plain("estate.held", "name", record.name);
                 }
                 if (now.isBefore(record.dueAt)) {
-                    return "The estate of " + record.name + " falls due " + in(Duration.between(now, record.dueAt))
-                            + ". Try again then.";
+                    return Texts.plain("estate.not-due", "name", record.name, "time", in(Duration.between(now, record.dueAt)));
                 }
-                return "The estate of " + record.name + " is due and passes to you once it can be decided. Try again later.";
+                return Texts.plain("estate.due", "name", record.name);
             }
             if (record.settling() && record.decision.property().recipient().character()
                     .filter(ref -> ref.characterId().equals(characterId)).isPresent()) {
                 EstateRecord.Report body = record.participants.get(BodyEstate.ID);
                 if (body == null || body.settles(record.decision.revision())) continue;
                 return body.outcome().equals("BLOCKED")
-                        ? "The estate of " + record.name + " needs staff before it can be handed over. Contact staff."
-                        : "The estate of " + record.name + " is being handed over to you. Try again later.";
+                        ? Texts.plain("estate.needs-staff", "name", record.name)
+                        : Texts.plain("estate.in-progress", "name", record.name);
             }
         }
-        return "You have no inheritance to collect.";
+        return Texts.plain("estate.no-inheritance-collect");
     }
 
     /** "in 40 minutes", "in about 17 hours", "in about 3 days". */
     static String in(Duration left) {
         long minutes = Math.max(1, (left.toSeconds() + 59) / 60);
-        if (minutes < 90) return "in " + minutes + (minutes == 1 ? " minute" : " minutes");
+        if (minutes == 1) return Texts.plain("estate.in-minute");
+        if (minutes < 90) return Texts.plain("estate.in-minutes", "count", minutes);
         long hours = Math.round(minutes / 60.0);
-        if (hours < 48) return "in about " + hours + " hours";
-        return "in about " + Math.round(hours / 24.0) + " days";
+        if (hours < 48) return Texts.plain("estate.in-hours", "count", hours);
+        return Texts.plain("estate.in-days", "count", Math.round(hours / 24.0));
     }
 
     /**
@@ -101,10 +102,10 @@ final class EstateCollections {
      */
     String collectAsStaff(Player staff, EstateRecord record, boolean stranded) {
         if (record.body == null || !record.body.collectable() || record.body.stacks.isEmpty()) {
-            return "That estate has nothing to collect.";
+            return Texts.plain("estate.nothing-to-collect");
         }
         if (record.body.addressedTo != null && !stranded) {
-            return "That collection belongs to " + record.body.addressedTo.name() + "; they collect it themselves.";
+            return Texts.plain("estate.collection-belongs-collect-themselves", "name", record.body.addressedTo.name());
         }
         return deliver(staff, record, "staff " + staff.getName());
     }
@@ -116,7 +117,7 @@ final class EstateCollections {
         for (int slot = 0; slot < storage.length; slot++) {
             if (storage[slot] == null || storage[slot].isEmpty()) free.add(slot);
         }
-        if (free.isEmpty()) return "Make room in your inventory, then collect again.";
+        if (free.isEmpty()) return Texts.plain("estate.make-room-inventory-then");
         int count = Math.min(free.size(), record.body.stacks.size());
         List<String> batch = record.body.stacks.subList(0, count);
         List<ItemStack> items = new ArrayList<>();
@@ -129,7 +130,7 @@ final class EstateCollections {
             }
         } catch (RuntimeException error) {
             logger.log(Level.SEVERE, "Estate collection " + record.deathId + " holds an unreadable stack", error);
-            return "This inheritance needs staff attention. Nothing was handed over.";
+            return Texts.plain("estate.inheritance-needs-staff-attention");
         }
         try {
             EstateRecord next = EstateBook.edit(record);
@@ -138,14 +139,15 @@ final class EstateCollections {
             book.save(next);
         } catch (IOException error) {
             logger.log(Level.SEVERE, "Estate collection " + record.deathId + " was not saved; nothing handed over", error);
-            return "Your inheritance could not be saved, so nothing was handed over. Try again or contact staff.";
+            return Texts.plain("estate.inheritance-could-not-saved");
         }
         for (int i = 0; i < count; i++) inventory.setItem(free.get(i), items.get(i));
         player.saveData();
         book.log("collections.log", record.deathId + " " + by + " to " + player.getUniqueId() + " " + hashes);
         rosterPush.accept(record.testator.ownerId());
         int left = record.body.stacks.size() - count;
-        return "You collected " + count + (count == 1 ? " stack" : " stacks") + " from the estate of " + record.name
-                + (left == 0 ? "." : "; " + left + " more wait for room. Collect again when you have space.");
+        String stacks = count == 1 ? Texts.plain("estate.stack") : Texts.plain("estate.stacks", "count", count);
+        return left == 0 ? Texts.plain("estate.collected", "stacks", stacks, "name", record.name)
+                : Texts.plain("estate.collected-part", "stacks", stacks, "name", record.name, "left", left);
     }
 }

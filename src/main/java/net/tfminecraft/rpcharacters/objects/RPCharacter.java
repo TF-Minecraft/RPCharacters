@@ -25,7 +25,7 @@ import net.Indyuce.mmocore.api.player.profess.PlayerClass;
 import net.tfminecraft.rpcharacters.mmocore.AttributePointService;
 import net.tfminecraft.rpcharacters.mmocore.ClassService;
 import net.tfminecraft.rpcharacters.professions.ProfessionIntegrator;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.professions.ProfessionRegistry;
 import net.tfminecraft.rpcharacters.professions.ProfessionUpgradeDefinition;
 import net.tfminecraft.rpcharacters.Cache;
@@ -540,7 +540,7 @@ public class RPCharacter {
 		boolean alreadyOnClass = ClassService.isOnClass(owner, mmoClass);
 		boolean applied = ClassService.applyClass(owner, mmoClass);
 		if (applied && notifyOnChange && !alreadyOnClass) {
-			RPTexts.send(owner, RPTexts.WARN + "Your class was changed to " + playerClass.getName());
+			Texts.info(owner, "character.class-changed", "class", playerClass.getName());
 		}
 		return applied;
 	}
@@ -969,12 +969,12 @@ public class RPCharacter {
 	public String getClueAddErrorMessage(ClueAddResult result) {
 		switch (result) {
 			case AT_MAX:
-				return RPTexts.formatDisplay(RPTexts.ERROR + "You cannot have more than " + Cache.maxClues + " clues.");
+				return Texts.errorText("character.cannot-more-than-clues", "max", Cache.maxClues);
 			case TOO_SHORT:
 			case TOO_LONG:
 				return ClueFormatter.lengthRangeMessage();
 			case DUPLICATE:
-				return RPTexts.formatDisplay(RPTexts.ERROR + "You already have a clue like that.");
+				return Texts.errorText("character.already-clue-like");
 			default:
 				return null;
 		}

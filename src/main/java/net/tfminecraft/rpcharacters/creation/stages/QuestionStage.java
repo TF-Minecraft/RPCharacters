@@ -17,6 +17,7 @@ import net.tfminecraft.rpcharacters.creation.Stage;
 import net.tfminecraft.rpcharacters.managers.CreationManager;
 import net.tfminecraft.rpcharacters.objects.Question;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public class QuestionStage extends Stage{
 	private List<Question> base = new ArrayList<>();
@@ -94,14 +95,14 @@ public class QuestionStage extends Stage{
 		}
 		awaitingNextQuestion = false;
 		Question q = questions.get(currentQuestion);
-		RPTexts.title(p, RPTexts.SUCCESS + "Question " + (currentQuestion + 1),
+		RPTexts.title(p, Texts.successText("creation.question", "number", (currentQuestion + 1)),
 				RPTexts.formatGui(q.getQuestion()), 5, 60, 5);
 	}
 	
 	public void checkAnswer(String m, Player p, CharacterCreation cc) {
 		if (cc.isCancelled() || cc.getActiveStage() != this) return;
 		if (awaitingNextQuestion) {
-			RPTexts.send(p, RPTexts.MUTED + "Answer saved. Wait for the next prompt.");
+			Texts.info(p, "creation.answer-saved-wait-next");
 			return;
 		}
 		if(currentQuestion >= questions.size()) {
@@ -109,7 +110,7 @@ public class QuestionStage extends Stage{
 		}
 		Question q = questions.get(currentQuestion);
 		if(q.isCorrect(m)) {
-			RPTexts.title(p, RPTexts.SUCCESS + "Correct!", " ", 2, 16, 2);
+			RPTexts.title(p, Texts.successText("creation.correct"), " ", 2, 16, 2);
 			currentQuestion++;
 			awaitingNextQuestion = true;
 			questionTask = new BukkitRunnable()
@@ -122,7 +123,7 @@ public class QuestionStage extends Stage{
 				}
 			}.runTaskLater(RPCharacters.plugin, 20L);
 		} else {
-			RPTexts.send(p, RPTexts.ERROR + "Wrong answer.");
+			Texts.error(p, "creation.wrong-answer");
 		}
 	}
 }

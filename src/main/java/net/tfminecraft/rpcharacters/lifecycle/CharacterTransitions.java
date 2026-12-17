@@ -29,6 +29,7 @@ import net.tfminecraft.rpcharacters.permadeath.CharacterPermakillEvent;
 import net.tfminecraft.rpcharacters.permadeath.PermakillCause;
 import net.tfminecraft.rpcharacters.persona.CharacterSlotService;
 import net.tfminecraft.rpcharacters.utils.ProstheticTraitRules;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.tlibs.character.CharacterDeathEvent;
 import net.tfminecraft.tlibs.character.CharacterRef;
 import net.tfminecraft.tlibs.character.CharacterSession;
@@ -39,7 +40,6 @@ import net.tfminecraft.tlibs.character.CharacterSessionStartEvent;
 /** Owns session boundaries; end listeners always run before outgoing state is saved or removed. */
 public final class CharacterTransitions {
     private static final AtomicLong NEXT_SESSION = new AtomicLong();
-    private static final String SUSPENDED = "Your character could not be saved. Please contact staff.";
     private final Map<UUID, CharacterSession> sessions = new HashMap<>();
     private final Set<UUID> changing = new HashSet<>();
     private final Set<PlayerData> joining = new HashSet<>();
@@ -157,7 +157,7 @@ public final class CharacterTransitions {
 
     private static void suspend(Player player, String message) {
         RPCharacters.plugin.getLogger().severe(message);
-        if (player != null && player.isOnline()) player.kickPlayer(SUSPENDED);
+        if (player != null && player.isOnline()) player.kickPlayer(Texts.errorText("kick.not-saved"));
     }
 
     /**
@@ -175,7 +175,7 @@ public final class CharacterTransitions {
 
     private static void abandon(Player player, String message, RuntimeException error) {
         RPCharacters.plugin.getLogger().log(Level.SEVERE, message, error);
-        if (player != null && player.isOnline()) player.kickPlayer(SUSPENDED);
+        if (player != null && player.isOnline()) player.kickPlayer(Texts.errorText("kick.not-saved"));
     }
 
     public static void switchCharacter(PlayerData data, RPCharacter next, RPCharacter ended) {

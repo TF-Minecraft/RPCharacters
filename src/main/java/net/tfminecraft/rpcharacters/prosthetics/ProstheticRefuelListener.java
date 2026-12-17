@@ -23,7 +23,7 @@ import net.tfminecraft.rpcharacters.enums.Status;
 import net.tfminecraft.rpcharacters.objects.trait.Trait;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.utils.Integrator;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.utils.TraitStateFormat;
 
 public final class ProstheticRefuelListener implements Listener {
@@ -54,18 +54,18 @@ public final class ProstheticRefuelListener implements Listener {
 		item = held;
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()) {
-			RPTexts.send(player, RPTexts.ERROR + "You need an active character to refuel prosthetics.");
+			Texts.denied(player, "prosthetic.need-active-character-refuel");
 			return;
 		}
 
 		RPCharacter character = pd.getActiveCharacter();
 		if (character.getStatus() != Status.ALIVE) {
-			RPTexts.send(player, RPTexts.ERROR + "You need a living character to refuel prosthetics.");
+			Texts.denied(player, "prosthetic.need-living-character-refuel");
 			return;
 		}
 		List<Trait> fueledProsthetics = findFueledProsthetics(character, template.getId());
 		if (fueledProsthetics.isEmpty()) {
-			RPTexts.send(player, RPTexts.MUTED + "You do not have a prosthetic that uses that fuel.");
+			Texts.denied(player, "prosthetic.not-prosthetic-uses-fuel");
 			return;
 		}
 
@@ -93,7 +93,7 @@ public final class ProstheticRefuelListener implements Listener {
 		}
 
 		if (!refueled) {
-			RPTexts.send(player, RPTexts.MUTED + "Your prosthetic fuel is already full.");
+			Texts.denied(player, "prosthetic.prosthetic-fuel-already-full");
 			return;
 		}
 
@@ -109,7 +109,7 @@ public final class ProstheticRefuelListener implements Listener {
 		RPCharacters.getPlayerManager().savePlayer(player);
 
 		if (lastFuelDisplay != null) {
-			RPTexts.send(player, RPTexts.SUCCESS + "Fuel: " + RPTexts.MUTED + lastFuelDisplay);
+			Texts.success(player, "prosthetic.fuel", "fuel", lastFuelDisplay);
 		}
 		player.playSound(player.getLocation(), Sound.ITEM_BUCKET_FILL, 0.8f, 1.2f);
 

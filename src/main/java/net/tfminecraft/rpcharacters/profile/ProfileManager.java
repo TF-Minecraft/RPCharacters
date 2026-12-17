@@ -17,6 +17,7 @@ import net.tfminecraft.rpcharacters.identity.DisplayIdentityService;
 import net.tfminecraft.rpcharacters.identity.MaskService;
 import net.tfminecraft.rpcharacters.playerlist.PlayerListDialogs;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class ProfileManager implements Listener {
 
@@ -78,20 +79,20 @@ public final class ProfileManager implements Listener {
 		}
 
 		if (!viewer.hasPermission(Cache.profilePermission)) {
-			RPTexts.send(viewer, RPTexts.ERROR + "You do not have permission to view character profiles.");
+			Texts.error(viewer, "profile.not-permission-view-character");
 			event.setCancelled(true);
 			return;
 		}
 
 		if (event.getTargetCharacter() == null) {
-			RPTexts.send(viewer, RPTexts.ERROR + "That player has no active character.");
+			Texts.denied(viewer, "profile.player-no-active-character");
 			event.setCancelled(true);
 			return;
 		}
 
 		// The player list is out of character: refusing masked players there would reveal who is masked.
 		if (event.isMasked() && event.getPresentation() != CharacterProfileViewEvent.Presentation.SHEET) {
-			RPTexts.send(viewer, RPTexts.ERROR + "That player's identity is concealed.");
+			Texts.denied(viewer, "profile.players-identity-concealed");
 			event.setCancelled(true);
 			return;
 		}
@@ -112,7 +113,7 @@ public final class ProfileManager implements Listener {
 
 		if (ProfileViewCooldownManager.get().isOnCooldown(viewer, Cache.profileViewCooldownSeconds)) {
 			int remaining = ProfileViewCooldownManager.get().getRemainingSeconds(viewer);
-			RPTexts.send(viewer, RPTexts.ERROR + "Wait " + RPTexts.WARN + remaining + RPTexts.ERROR + "s.");
+			Texts.denied(viewer, "profile.wait-s", "remaining", remaining);
 			event.setCancelled(true);
 		}
 	}

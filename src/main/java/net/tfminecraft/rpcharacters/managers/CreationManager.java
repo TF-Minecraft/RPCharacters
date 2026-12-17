@@ -46,6 +46,7 @@ import net.tfminecraft.rpcharacters.paidchange.PaidChangeService;
 import net.tfminecraft.rpcharacters.utils.PlaytimeGate;
 import net.tfminecraft.rpcharacters.utils.ProstheticTraitRules;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.enums.CreationGuiContext;
 import net.tfminecraft.rpcharacters.persona.CharacterSlotService;
 import net.tfminecraft.rpcharacters.persona.PermissionGroupService;
@@ -59,13 +60,13 @@ public class CreationManager implements Listener{
 		if (activeCreators.containsKey(p)) {
 			CharacterCreation session = activeCreators.get(p);
 			if (session.getWizard() != null) session.getWizard().resume();
-			else creationFeedback(p, RPTexts.ERROR + "You already have an active character session.");
+			else creationFeedback(p, Texts.errorText("creation.already-active-character-session"));
 			return;
 		}
 		PlayerData pd = PlayerManager.get(p);
 		var bodies = RPCharacters.getCharacterBodies();
         if (bodies != null && bodies.isSelecting(p) && !bodies.isReadyToChoose(p)) {
-            creationFeedback(p, RPTexts.ERROR + "Wait for character selection to finish loading.");
+            creationFeedback(p, Texts.errorText("creation.wait-character-selection-finish"));
             return;
         }
 		if (bodies != null && bodies.hasLiveBody(p)) {
@@ -73,7 +74,7 @@ public class CreationManager implements Listener{
 			return;
 		}
 		if (!CharacterSlotService.hasFreeSlot(p, pd)) {
-			creationFeedback(p, RPTexts.ERROR + "You don't have a free character slot!");
+			creationFeedback(p, Texts.errorText("creation.dont-free-character-slot"));
 			p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 			return;
 		}
@@ -82,12 +83,12 @@ public class CreationManager implements Listener{
 			net.tfminecraft.rpcharacters.RPCharacters.plugin, p.getUniqueId()
 		);
 		if(PermissionGroupService.hasCharacterSwitchCooldown(p, pd) && pd.getCharacters(Status.ALIVE).size() > 0 && !p.hasPermission("rpcharacters.no_cooldown")) {
-			creationFeedback(p, RPTexts.ERROR + "You are on cooldown from switching characters");
+			creationFeedback(p, Texts.errorText("creation.cooldown-switching-characters"));
 			p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 			return;
 		}
 		if (!Permissions.isAdmin(p) && net.tfminecraft.rpcharacters.evilrp.EvilRpService.blocksCharacterSwitch(p)) {
-			creationFeedback(p, RPTexts.ERROR + net.tfminecraft.rpcharacters.evilrp.EvilRpService.switchBlockedMessage(p));
+			creationFeedback(p, net.tfminecraft.rpcharacters.evilrp.EvilRpService.switchBlockedMessage(p));
 			p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 			return;
 		}
@@ -107,7 +108,7 @@ public class CreationManager implements Listener{
 			return;
 		}
 		if (activeCreators.containsKey(p)) {
-			RPTexts.send(p, RPTexts.ERROR + "You already have an active character session.");
+			Texts.error(p, "creation.already-active-character-session");
 			p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 			return;
 		}
@@ -118,16 +119,16 @@ public class CreationManager implements Listener{
 		if (activeCreators.containsKey(p)) {
 			CharacterCreation existing = activeCreators.get(p);
 			if (existing != null && existing.isPreview()) {
-				RPTexts.send(p, RPTexts.ERROR + "You are busy previewing a stage.");
+				Texts.error(p, "creation.busy-previewing-stage");
 			} else {
-				RPTexts.send(p, RPTexts.ERROR + "You already have an active character session.");
+				Texts.error(p, "creation.already-active-character-session");
 			}
 			p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 			return;
 		}
 		PlayerData pd = PlayerManager.get(p);
 		if (pd == null || !pd.hasActiveCharacter()) {
-			RPTexts.send(p, RPTexts.ERROR + "You have no active character to edit.");
+			Texts.error(p, "creation.no-active-character-edit");
 			p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 			return;
 		}
@@ -156,26 +157,26 @@ public class CreationManager implements Listener{
 			return;
 		}
 		if (stageId == null) {
-			RPTexts.send(p, RPTexts.ERROR + "Unknown edit option.");
+			Texts.error(p, "creation.unknown-edit-option");
 			return;
 		}
 		Stage stage = StageLoader.getById(stageId);
 		PlayerData pd = PlayerManager.get(p);
 		if (pd == null || !pd.hasActiveCharacter()) {
-			RPTexts.send(p, RPTexts.ERROR + "You have no active character to edit.");
+			Texts.error(p, "creation.no-active-character-edit");
 			return;
 		}
 		if (isClassStage(stage) && net.tfminecraft.rpcharacters.classpick.ClassUnlocks.isLockedIn(pd.getActiveCharacter())) {
-			RPTexts.send(p, RPTexts.ERROR + "Your class is bound to your character and can't be changed.");
+			Texts.error(p, "creation.class-bound-character-cant");
 			return;
 		}
 		if (StageEditLock.isSealed(stage, pd.getActiveCharacter())) {
-			RPTexts.send(p, StageEditLock.SEALED_MESSAGE);
+			RPTexts.send(p, StageEditLock.sealedMessage());
 			return;
 		}
 		if (stage != null && !StageEditLock.canEdit(p, stage, pd.getActiveCharacter())
 				&& !PaidChangeService.canPayToOpen(stage)) {
-			RPTexts.send(p, RPTexts.ERROR + "That choice is locked and can no longer be edited.");
+			Texts.error(p, "creation.choice-locked-no-longer");
 			return;
 		}
 		if (!activeCreators.containsKey(p)) {
@@ -190,11 +191,11 @@ public class CreationManager implements Listener{
 		}
 		CharacterCreation existing = activeCreators.get(p);
 		if (existing.isPreview()) {
-			RPTexts.send(p, RPTexts.ERROR + "You are busy previewing a stage.");
+			Texts.error(p, "creation.busy-previewing-stage");
 			return;
 		}
 		if (!existing.isEditing()) {
-			RPTexts.send(p, RPTexts.ERROR + "You are busy creating a character.");
+			Texts.error(p, "creation.busy-creating-character");
 			return;
 		}
 		existing.jumpToStageForEdit(stageId);
@@ -220,9 +221,8 @@ public class CreationManager implements Listener{
 		if (creation != null && creation.getWizard() != null) {
 			return;
 		}
-		RPTexts.send(player, RPTexts.ERROR + "Chat is blocked during character creation.");
-		RPTexts.send(player, RPTexts.MUTED + "Type " + RPTexts.COMMAND + "/rpcharacter help "
-				+ RPTexts.MUTED + "for guidance on this stage.");
+		Texts.error(player, "creation.chat-blocked-during-character");
+		Texts.info(player, "creation.type-rpcharacter-help-guidance");
 	}
 
 	public static boolean isChatInputStage(Player player) {
@@ -292,7 +292,7 @@ public class CreationManager implements Listener{
 
 	public static void back(Player p) {
 		if (!activeCreators.containsKey(p)) {
-			RPTexts.send(p, RPTexts.ERROR + "You dont have an active creator");
+			Texts.error(p, "creation.dont-active-creator");
 			return;
 		}
 		if (ClueInputManager.isPending(p)) {
@@ -308,13 +308,13 @@ public class CreationManager implements Listener{
 							? CreationGuiContext.EDIT_SUMMARY
 							: CreationGuiContext.CREATION_SUMMARY;
 					inv.cluesView(p, character, context, cc);
-					RPTexts.send(p, RPTexts.MUTED + "Clue input cancelled.");
+					Texts.info(p, "creation.clue-input-cancelled");
 					return;
 				}
 			}
 			if (cc != null) {
 				cc.openSummary();
-				RPTexts.send(p, RPTexts.MUTED + "Clue input cancelled.");
+				Texts.info(p, "creation.clue-input-cancelled");
 			}
 			return;
 		}
@@ -393,21 +393,21 @@ public class CreationManager implements Listener{
 		if (replace) stage.getSelection().forEach(chosen -> nextIds.remove(chosen.getId()));
 		if (!item.isSelected()) {
 			for (SelectableItem stored : stage.getSelection()) {
-				if (!replace && stored.isExclusive(item)) return RPTexts.ERROR + "You have one or more incompatible traits";
+				if (!replace && stored.isExclusive(item)) return Texts.errorText("creation.one-more-incompatible-traits");
 			}
 			for (String traitId : nextIds) {
 				Trait trait = TraitLoader.getByString(traitId);
 				if (item.isExclusive(traitId) || trait != null && trait.getTraitData() != null
 						&& trait.getTraitData().isExclusive(item.getId())) {
-					return RPTexts.ERROR + "You have one or more incompatible traits";
+					return Texts.errorText("creation.one-more-incompatible-traits");
 				}
 			}
-			if (stage.getSelections() >= stage.getMaxSelections() && !replace) return RPTexts.ERROR + "Cannot make any more selections";
+			if (stage.getSelections() >= stage.getMaxSelections() && !replace) return Texts.errorText("creation.cannot-make-any-more");
 			long available = stage.getPoints();
 			if (replace) for (SelectableItem chosen : stage.getSelection()) available += chosen.getCost();
-			if (item.getCost() > available) return RPTexts.ERROR + "Cannot afford this trait";
+			if (item.getCost() > available) return Texts.errorText("creation.cannot-afford-trait");
 			if (item.hasDependency() && !dependencyMet(item.getDependency(), character, nextIds, creation, stage)) {
-				return RPTexts.ERROR + "Lacking requirements";
+				return Texts.errorText("creation.lacking-requirements");
 			}
 			if ("trait".equalsIgnoreCase(item.getType())) {
 				Trait trait = TraitLoader.getByString(item.getId());
@@ -430,8 +430,7 @@ public class CreationManager implements Listener{
 				if (removed && !(replace
 						? dependencyMet(dependency, character, resultingIds, creation, stage)
 						: dependencyStillMet(dependency, character, traitIds, item.getId(), creation, stage))) {
-					String message = RPTexts.ERROR + "Your trait " + trait.getName()
-							+ RPTexts.ERROR + " is dependent on this trait, remove that first!";
+					String message = Texts.errorText("creation.trait-dependent-trait-remove", "trait", trait.getName());
 					return creation != null && creation.getWizard() != null ? message : dependency.toString() + "\n" + message;
 				}
 			}
@@ -540,7 +539,7 @@ public class CreationManager implements Listener{
 		}
 		if ("clues".equals(action)) {
 			if (cc.isPreview()) {
-				RPTexts.send(p, RPTexts.ERROR + "Preview is one stage only. Confirm or cancel to exit.");
+				Texts.error(p, "creation.preview-one-stage-only");
 				return;
 			}
 			InventoryManager inv = new InventoryManager();
@@ -550,14 +549,14 @@ public class CreationManager implements Listener{
 		}
 		if (action.startsWith("edit:")) {
 			if (cc.isPreview()) {
-				RPTexts.send(p, RPTexts.ERROR + "Preview is one stage only. Confirm or cancel to exit.");
+				Texts.error(p, "creation.preview-one-stage-only");
 				return;
 			}
 			String stageId = action.substring("edit:".length());
 			Stage stage = StageLoader.getById(stageId);
 			if (cc.isEditing() && isClassStage(stage)
 					&& net.tfminecraft.rpcharacters.classpick.ClassUnlocks.isLockedIn(cc.getCharacter())) {
-				RPTexts.send(p, RPTexts.ERROR + "Your class is bound to your character and can't be changed.");
+				Texts.error(p, "creation.class-bound-character-cant");
 				return;
 			}
 			if (cc.isEditing() && isClassStage(stage) && ClassPickService.isEnabled()) {
@@ -567,12 +566,12 @@ public class CreationManager implements Listener{
 				return;
 			}
 			if (StageEditLock.isSealed(stage, cc.getCharacter())) {
-				RPTexts.send(p, StageEditLock.SEALED_MESSAGE);
+				RPTexts.send(p, StageEditLock.sealedMessage());
 				return;
 			}
 			if (stage != null && !StageEditLock.canEdit(p, stage, cc.getCharacter())
 					&& !PaidChangeService.canPayToOpen(stage)) {
-				RPTexts.send(p, RPTexts.ERROR + "That choice is locked and can no longer be edited.");
+				Texts.error(p, "creation.choice-locked-no-longer");
 				return;
 			}
 			cc.jumpToStageForEdit(stageId);
@@ -599,7 +598,7 @@ public class CreationManager implements Listener{
 		Player p = (Player) e.getWhoClicked();
 		if(e.getClickedInventory() == null) return;
 		if(!e.getClickedInventory().equals(e.getView().getTopInventory())) return;
-		if (e.getView().getTitle().equals("§7Creation Summary") || e.getView().getTitle().equals("§7Edit Character")) {
+		if (RPCHolder.menuOf(e.getView().getTopInventory()) == RPCHolder.Menu.CREATION_SUMMARY) {
 			e.setCancelled(true);
 			handleSummaryClick(p, e);
 			return;
@@ -661,14 +660,14 @@ public class CreationManager implements Listener{
 		if ("plus".equals(action)) {
 			changed = s.tryIncrease(attr);
 			if (!changed) {
-				RPTexts.send(p, RPTexts.ERROR + "Cannot increase " + attr + ".");
+				Texts.error(p, "creation.cannot-increase", "attr", attr);
 				p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 				return;
 			}
 		} else if ("minus".equals(action)) {
 			changed = s.tryDecrease(attr);
 			if (!changed) {
-				RPTexts.send(p, RPTexts.ERROR + "Cannot decrease " + attr + ".");
+				Texts.error(p, "creation.cannot-decrease", "attr", attr);
 				p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 				return;
 			}

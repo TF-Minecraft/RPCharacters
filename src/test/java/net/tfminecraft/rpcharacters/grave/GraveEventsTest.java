@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.grave;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -58,7 +59,7 @@ class GraveEventsTest extends GraveRuntimeFixture {
         assertEquals(Material.IRON_BOOTS, grave.getItem(36).getType()); assertEquals(Material.SHIELD, grave.getItem(40).getType()); assertNull(grave.getItem(1));
         assertTrue(event.getDrops().isEmpty()); verify(event).setDroppedExp(0); player.getInventory().clear(); listener.onPlayerRespawn(respawn());
         assertEquals(grave.getId(), GraveInsuranceTickets.boundGrave(player.getInventory().getItem(1)));
-        assertTrue(player.nextMessage().contains("graves")); assertEquals("§eunlock", player.nextMessage()); assertEquals("§ainsured", player.nextMessage());
+        assertTrue(player.nextMessage().contains("graves")); assertEquals("Run /grave unlock to let others loot this grave.", org.bukkit.ChatColor.stripColor(player.nextMessage())); assertEquals("One of your insurance tickets is now bound to this grave. Right click it to recover your items.", org.bukkit.ChatColor.stripColor(player.nextMessage()));
         assertNull(player.nextMessage()); listener.onPlayerRespawn(respawn()); assertNull(player.nextMessage());
     }
 
@@ -154,17 +155,17 @@ class GraveEventsTest extends GraveRuntimeFixture {
         identities.when(() -> DisplayIdentityService.resolveDisplay(killer)).thenReturn("§cBandit"); player.getInventory().setItem(0, new ItemStack(Material.DIAMOND));
         GraveDeathListener listener = new GraveDeathListener(); listener.onPlayerDeath(death(1));
         assertFalse(newest().isLocked()); assertEquals(killer.getUniqueId(), newest().getKiller()); assertEquals("Killed by Bandit", newest().getKillerDisplay());
-        listener.onPlayerRespawn(respawn()); assertTrue(player.nextMessage().contains("graves")); assertEquals("§cpublic", player.nextMessage());
+        listener.onPlayerRespawn(respawn()); assertTrue(player.nextMessage().contains("graves")); assertEquals("You were in an evil RP session, so your grave is unlocked. Anyone can loot it.", org.bukkit.ChatColor.stripColor(player.nextMessage()));
     }
 
     @Test void aStrikeThatKillsTheCharacterLeavesAGraveOnlyTheKillerCanOpen() {
         PlayerMock killer = server.addPlayer("Killer"); strikes.when(() -> PvpStrikeService.graveContext(eq(player), anyBoolean())).thenReturn(new PvpStrikeService.GraveContext(true, true, killer.getUniqueId(), true));
-        settings.when(GraveLoader::getMessageKillerOnly).thenReturn("&ckiller only"); player.getInventory().setItem(0, new ItemStack(Material.DIAMOND));
+        player.getInventory().setItem(0, new ItemStack(Material.DIAMOND));
         GraveDeathListener listener = new GraveDeathListener(); PlayerDeathEvent event = death(3); listener.onPlayerDeath(event);
         Grave grave = newest(); assertNotNull(grave);
         assertTrue(grave.isKillerOnly()); assertTrue(grave.isLocked(), "An evil victim's strike death is not left open to everyone"); assertEquals(killer.getUniqueId(), grave.getKiller());
         assertTrue(event.getDrops().isEmpty()); listener.keepItemsAfterPouchDrop(event); verify(event, never()).setKeepInventory(true);
-        listener.onPlayerRespawn(respawn()); assertTrue(player.nextMessage().contains("graves")); assertEquals("§ckiller only", player.nextMessage());
+        listener.onPlayerRespawn(respawn()); assertTrue(player.nextMessage().contains("graves")); assertEquals("Your character died from a strike. Only your killer can open this grave.", org.bukkit.ChatColor.stripColor(player.nextMessage()));
     }
 
     @Test void killerOnlyGravesBindNoInsuranceAndRevertWhenThePermakillIsCancelled() {
@@ -253,13 +254,13 @@ class GraveEventsTest extends GraveRuntimeFixture {
         }
     }
 
-    @Test void bundledTicketIsExtractedAndBoundWhileBlankNoticesStaySilent() {
-        settings.when(GraveLoader::getMessagePlaced).thenReturn(" "); settings.when(GraveLoader::getMessageUnlockHint).thenReturn(null); settings.when(GraveLoader::getMessageInsuranceBound).thenReturn("");
+    @Test void bundledTicketIsExtractedAndBound() {
+        
         ItemStack bundle = bundle(new ItemStack(Material.PAPER), new ItemStack(Material.DIAMOND)); player.getInventory().setItem(0,bundle);
         GraveDeathListener listener = new GraveDeathListener(); listener.onPlayerDeath(death(0)); Grave grave=newest(); assertNotNull(grave);
         assertEquals(List.of(new ItemStack(Material.DIAMOND)), ((BundleMeta)grave.getItem(0).getItemMeta()).getItems());
         player.getInventory().clear(); listener.onPlayerRespawn(respawn()); server.getScheduler().performOneTick();
-        assertEquals(grave.getId(), GraveInsuranceTickets.boundGrave(player.getInventory().getItem(0))); assertNull(player.nextMessage());
+        assertEquals(grave.getId(), GraveInsuranceTickets.boundGrave(player.getInventory().getItem(0)));
     }
 
     PlayerInteractEvent interact(Action action, EquipmentSlot hand) {
@@ -278,10 +279,9 @@ class GraveEventsTest extends GraveRuntimeFixture {
 
     @Test void unboundAndMissingGravesGiveExplanationsAndRemoveObsoleteTicketLore() {
         GraveInsuranceListener listener = new GraveInsuranceListener(); player.getInventory().setItemInMainHand(new ItemStack(Material.PAPER));
-        PlayerInteractEvent event=interact(Action.RIGHT_CLICK_AIR,EquipmentSlot.HAND); listener.onPlayerInteract(event); verify(event).setCancelled(true); assertEquals("§enone",player.nextMessage());
+        PlayerInteractEvent event=interact(Action.RIGHT_CLICK_AIR,EquipmentSlot.HAND); listener.onPlayerInteract(event); verify(event).setCancelled(true); assertEquals("This ticket is not bound to a grave. Carry it when you die to insure that grave.",player.nextMessage());
         Grave missing=grave(); player.getInventory().setItemInMainHand(GraveInsuranceTickets.bindTicket(new ItemStack(Material.PAPER),missing));
-        listener.onPlayerInteract(interact(Action.RIGHT_CLICK_BLOCK,EquipmentSlot.HAND)); assertNull(GraveInsuranceTickets.boundGrave(player.getInventory().getItemInMainHand())); assertEquals("§egone",player.nextMessage());
-        settings.when(GraveLoader::getMessageInsuranceNone).thenReturn(" "); listener.onPlayerInteract(event); assertNull(player.nextMessage());
+        listener.onPlayerInteract(interact(Action.RIGHT_CLICK_BLOCK,EquipmentSlot.HAND)); assertNull(GraveInsuranceTickets.boundGrave(player.getInventory().getItemInMainHand())); assertEquals("The grave this ticket was bound to is gone.",player.nextMessage());
     }
 
     @Test void simpleInsuranceCanBeAcquiredAfterDeathAndConsumesOneFromAnUnboundStack() {
@@ -306,11 +306,11 @@ class GraveEventsTest extends GraveRuntimeFixture {
 
     @Test void simpleInsuranceIgnoresOldBindingAndCannotRecoverAnotherPlayersGrave() {
         settings.when(GraveLoader::isInsuranceRequireTicketAtDeath).thenReturn(false);
-        settings.when(GraveLoader::getMessageInsuranceNoGrave).thenReturn("&eno grave");
+        
         Grave other=new Grave(null,UUID.randomUUID(),new Location(world,2,64,2)); other.setExperience(3); manager.register(other);
         ItemStack ticket=GraveInsuranceTickets.bindTicket(new ItemStack(Material.PAPER),other); player.getInventory().setItemInMainHand(ticket);
         GraveInsuranceListener listener=new GraveInsuranceListener(); listener.onPlayerInteract(interact(Action.RIGHT_CLICK_AIR,EquipmentSlot.HAND));
-        assertEquals("§eno grave",player.nextMessage()); assertNotNull(manager.getById(other.getId()));
+        assertEquals("You have no grave to recover.",player.nextMessage()); assertNotNull(manager.getById(other.getId()));
         Grave own=grave(); own.setExperience(7); manager.register(own);
         listener.onPlayerInteract(interact(Action.RIGHT_CLICK_AIR,EquipmentSlot.HAND));
         assertNull(manager.getById(own.getId())); assertNotNull(manager.getById(other.getId()));
@@ -322,7 +322,7 @@ class GraveEventsTest extends GraveRuntimeFixture {
         player.getInventory().setItemInMainHand(new ItemStack(Material.PAPER));
         new GraveInsuranceListener().onPlayerInteract(interact(Action.RIGHT_CLICK_AIR,EquipmentSlot.HAND));
         assertNotNull(manager.getById(own.getId())); assertEquals(Material.PAPER,player.getInventory().getItemInMainHand().getType());
-        assertEquals("§clocked",player.nextMessage());
+        Said.onActionBar(player,"This grave is locked.");
     }
 
     @Test void insuranceRecoversRemotelyAndConsumesExactlyOneTicket() {
@@ -399,7 +399,7 @@ class GraveEventsTest extends GraveRuntimeFixture {
 
     @Test void lockedForeignGraveShowsLockedMessageButAllowsStealingPluginsToHandleIt() {
         Grave grave=new Grave(null,UUID.randomUUID(),new Location(world,1,64,1)); manager.register(grave); GraveInteractListener listener=new GraveInteractListener();
-        PlayerInteractEvent event=interact(Action.RIGHT_CLICK_BLOCK,EquipmentSlot.HAND); when(event.getClickedBlock()).thenReturn(grave.getBlockLocation().getBlock()); listener.onInteract(event); assertEquals("§clocked",player.nextMessage());
+        PlayerInteractEvent event=interact(Action.RIGHT_CLICK_BLOCK,EquipmentSlot.HAND); when(event.getClickedBlock()).thenReturn(grave.getBlockLocation().getBlock()); listener.onInteract(event); Said.onActionBar(player,"This grave is locked.");
         try(var rules=mockStatic(GraveLootRules.class)) { rules.when(() -> GraveLootRules.canSteal(player,grave)).thenReturn(true); listener.onInteract(event); assertNull(player.nextMessage()); }
     }
 
@@ -440,10 +440,10 @@ abstract class GraveRuntimeFixture {
         settings.when(GraveLoader::getMaterial).thenReturn(Material.CHEST); settings.when(GraveLoader::getSnapshotIntervalTicks).thenReturn(2L); settings.when(GraveLoader::getHologramRadius).thenReturn(32.0); settings.when(GraveLoader::getHologramOffsetY).thenReturn(1.2);
         settings.when(() -> GraveLoader.isInsuranceItem(any())).thenAnswer(call -> { ItemStack item=call.getArgument(0);return item!=null && item.getType()==Material.PAPER; });
         settings.when(() -> GraveLoader.keepOutOfGrave(anyInt(),any())).thenAnswer(call -> { ItemStack item=call.getArgument(1);return item!=null && item.getType()==Material.PAPER; });
-        settings.when(GraveLoader::getMessagePlaced).thenReturn("§e{x},{y},{z} in {world}"); settings.when(GraveLoader::getMessageUnlockHint).thenReturn("&eunlock"); settings.when(GraveLoader::getMessageUnlockedByStrike).thenReturn("&cpublic");
-        settings.when(GraveLoader::getMessageInsuranceBound).thenReturn("&ainsured"); settings.when(GraveLoader::getInsuranceBoundLore).thenReturn("&7{world} {x},{y},{z}");
-        settings.when(GraveLoader::getMessageInsuranceNone).thenReturn("&enone"); settings.when(GraveLoader::getMessageInsuranceGone).thenReturn("&egone"); settings.when(GraveLoader::getMessageLocked).thenReturn("&clocked");
-        settings.when(GraveLoader::getMessageEmpty).thenReturn("&7empty"); settings.when(GraveLoader::getMessageRecovered).thenReturn("&arecovered"); settings.when(GraveLoader::getMessageLooted).thenReturn("&alooted"); settings.when(GraveLoader::getMessageInventoryFull).thenReturn("&efull");
+        
+        settings.when(GraveLoader::getInsuranceBoundLore).thenReturn("&7{world} {x},{y},{z}");
+        
+        
         protocol=mockStatic(ProtocolLibBridge.class); strikes=mockStatic(PvpStrikeService.class); strikes.when(() -> PvpStrikeService.graveContext(any(),anyBoolean())).thenReturn(new PvpStrikeService.GraveContext(false,false,null,false));
         starts=mockStatic(PvpStartSessions.class); players=mockStatic(PlayerManager.class); identities=mockStatic(DisplayIdentityService.class);
     }

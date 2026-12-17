@@ -16,13 +16,14 @@ import org.bukkit.entity.Player;
 import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.loaders.RollLoader;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class RollManager implements CommandExecutor, TabCompleter {
 
 	@Override
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 		if (!(sender instanceof Player player)) {
-			RPTexts.send(sender, RPTexts.ERROR + "Only players can roll dice.");
+			Texts.error(sender, "roll.only-players-roll-dice");
 			return true;
 		}
 		if (!checkPermission(player)) {
@@ -73,8 +74,8 @@ public final class RollManager implements CommandExecutor, TabCompleter {
 
 		Integer max = parsePositiveInt(firstArg);
 		if (max == null) {
-			RPTexts.send(player, RPTexts.WARN + "Usage: /roll [max|attribute] [+/-modifier]");
-			RPTexts.send(player, RPTexts.ERROR + "Invalid roll maximum: " + RPTexts.WARN + firstArg);
+			Texts.usage(player, "roll.usage-roll-max-attribute");
+			Texts.error(player, "roll.invalid-roll-maximum", "input", firstArg);
 			return;
 		}
 
@@ -82,7 +83,7 @@ public final class RollManager implements CommandExecutor, TabCompleter {
 		if (args.length >= 2) {
 			Integer parsedModifier = parseSignedInt(args[1]);
 			if (parsedModifier == null) {
-				RPTexts.send(player, RPTexts.ERROR + "Invalid modifier: " + RPTexts.WARN + args[1]);
+				Texts.error(player, "roll.invalid-modifier", "input", args[1]);
 				return;
 			}
 			modifier = parsedModifier;
@@ -95,7 +96,7 @@ public final class RollManager implements CommandExecutor, TabCompleter {
 		if (player.hasPermission(Cache.rollPermission)) {
 			return true;
 		}
-		RPTexts.send(player, RPTexts.ERROR + "You do not have permission to roll dice.");
+		Texts.error(player, "roll.not-permission-roll-dice");
 		return false;
 	}
 
@@ -106,7 +107,7 @@ public final class RollManager implements CommandExecutor, TabCompleter {
 		int low = Math.min(min, max);
 		int high = Math.max(min, max);
 		if (high < 1) {
-			RPTexts.send(player, RPTexts.ERROR + "Invalid roll range.");
+			Texts.error(player, "roll.invalid-roll-range");
 			return;
 		}
 		if (low < 1) {

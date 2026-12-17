@@ -11,7 +11,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class GraveCommand implements CommandExecutor, TabCompleter {
 
@@ -23,29 +23,29 @@ public final class GraveCommand implements CommandExecutor, TabCompleter {
 			return false;
 		}
 		if (!(sender instanceof Player player)) {
-			RPTexts.send(sender, RPTexts.ERROR + "Only players can use this command.");
+			Texts.playersOnly(sender);
 			return true;
 		}
 		if (args.length == 0 || !args[0].equalsIgnoreCase("unlock")) {
-			GraveRecover.sendMessage(player, "&eUsage: /grave unlock");
+			Texts.usage(player, "grave.usage");
 			return true;
 		}
 		Grave grave = GraveManager.get().findNewestByOwner(player.getUniqueId());
 		if (grave == null) {
-			GraveRecover.sendMessage(player, GraveLoader.getMessageUnlockNone());
+			Texts.info(player, "grave.unlock-none");
 			return true;
 		}
 		if (grave.isKillerOnly()) {
-			GraveRecover.sendMessage(player, GraveLoader.getMessageUnlockKillerOnly());
+			Texts.error(player, "grave.unlock-killer-only");
 			return true;
 		}
 		if (!grave.isLocked()) {
-			GraveRecover.sendMessage(player, GraveLoader.getMessageUnlockAlready());
+			Texts.info(player, "grave.unlock-already");
 			return true;
 		}
 		grave.setLocked(false);
 		grave.flush();
-		GraveRecover.sendMessage(player, GraveLoader.getMessageUnlockSuccess());
+		Texts.success(player, "grave.unlock-success");
 		return true;
 	}
 

@@ -161,7 +161,7 @@ class PaidChangeServiceTest {
 		assertEquals(new CharacterRef(PLAYER, UUID.fromString(character.getId())), held.payment().payer());
 
 		String message = PaidChangeService.recover(loaded);
-		assertTrue(message.contains("class change is paid for. The next one costs 3,000 denars"), message);
+		assertTrue(org.bukkit.ChatColor.stripColor(message).contains("class change is paid for. The next one costs 3,000 denars"), message);
 		assertEquals(2, loaded.getPaidChangeCount(CLASS_STAGE));
 		assertEquals(0, wallet.get(Account.BANK));
 		assertNull(loaded.getPendingPaidChange());
@@ -189,8 +189,8 @@ class PaidChangeServiceTest {
 		String joined = String.join("\n", lore);
 		assertTrue(joined.contains("Free to change for: "), joined);
 		assertTrue(joined.contains("4d 23h"), joined);
-		assertTrue(joined.contains("Then: §e100 denars"), joined);
-		assertTrue(joined.contains("next: §e1,000 denars"), joined);
+		assertTrue(joined.contains("Then: §f100 denars"), joined);
+		assertTrue(joined.contains("next: §f1,000 denars"), joined);
 	}
 
 	@Test
@@ -201,17 +201,17 @@ class PaidChangeServiceTest {
 
 		String first = String.join("\n", PaidChangeService.summaryLore(stage, character, true));
 		assertTrue(first.contains("Click to change for 100 denars"), first);
-		assertTrue(first.contains("change after costs §e1,000 denars"), first);
+		assertTrue(first.contains("change after costs §f1,000 denars"), first);
 
 		character.setPaidChangeCount(CLASS_STAGE, 1);
 		String second = String.join("\n", PaidChangeService.summaryLore(stage, character, true));
 		assertTrue(second.contains("Click to change for 1,000 denars"), second);
-		assertTrue(second.contains("change after costs §e3,000 denars"), second);
+		assertTrue(second.contains("change after costs §f3,000 denars"), second);
 
 		character.setPaidChangeCount(CLASS_STAGE, 2);
 		String third = String.join("\n", PaidChangeService.summaryLore(stage, character, true));
 		assertTrue(third.contains("Click to change for 3,000 denars"), third);
-		assertTrue(third.contains("change after costs §e3,000 denars"), third);
+		assertTrue(third.contains("change after costs §f3,000 denars"), third);
 	}
 
 	@Test
@@ -256,7 +256,7 @@ class PaidChangeServiceTest {
 		assertTrue(StageEditLock.canEdit(stage, character));
 		assertEquals(0, character.getPaidChangeCount(CLASS_STAGE));
 		String lore = String.join("\n", PaidChangeService.summaryLore(stage, character, false));
-		assertTrue(lore.contains("4d 23h") && lore.contains("Then: §e100 denars"), lore);
+		assertTrue(lore.contains("4d 23h") && lore.contains("Then: §f100 denars"), lore);
 
 		// Same revision on the next load keeps the window where it started.
 		assertFalse(StageRevisions.refresh(character, List.of(stage), now + 10 * 86_400L));

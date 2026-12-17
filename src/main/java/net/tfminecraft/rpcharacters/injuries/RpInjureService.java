@@ -20,6 +20,7 @@ import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.objects.trait.Trait;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.utils.TraitChangeService;
 import net.tfminecraft.rpcharacters.enums.Status;
 
@@ -37,22 +38,22 @@ public final class RpInjureService {
 		}
 		String fail = validatePair(attacker, target, false);
 		if (fail != null) {
-			RPTexts.send(attacker, RPTexts.ERROR + fail);
+			RPTexts.send(attacker, fail);
 			return false;
 		}
 		if (byAttacker.containsKey(attacker.getUniqueId()) || byTarget.containsKey(attacker.getUniqueId())) {
-			RPTexts.send(attacker, RPTexts.ERROR + "You already have an injury request in progress.");
+			Texts.error(attacker, "injury.already-injury-request-progress");
 			return false;
 		}
 		if (byAttacker.containsKey(target.getUniqueId()) || byTarget.containsKey(target.getUniqueId())) {
-			RPTexts.send(attacker, RPTexts.ERROR + target.getName() + " already has an injury request in progress.");
+			Texts.error(attacker, "injury.target-has-request", "player", target.getName());
 			return false;
 		}
 
 		RPCharacter character = PlayerManager.get(target).getActiveCharacter();
 		List<Trait> available = listAvailableInjuries(character);
 		if (available.isEmpty()) {
-			RPTexts.send(attacker, RPTexts.ERROR + character.getName() + " has no injuries left to receive.");
+			Texts.error(attacker, "injury.no-injuries-left-receive", "character", character.getName());
 			return false;
 		}
 
@@ -84,7 +85,7 @@ public final class RpInjureService {
 		}
 		Player target = Bukkit.getPlayer(session.targetId);
 		if (target == null || !target.isOnline()) {
-			cancel(session, attacker, "That player is no longer online.");
+			cancel(session, attacker, Texts.errorText("injury.offline"));
 			return;
 		}
 		String fail = validateSession(session, attacker, target, false);
@@ -105,7 +106,7 @@ public final class RpInjureService {
 		}
 		Player target = Bukkit.getPlayer(session.targetId);
 		if (target == null || !target.isOnline()) {
-			cancel(session, attacker, "That player is no longer online.");
+			cancel(session, attacker, Texts.errorText("injury.offline"));
 			return;
 		}
 		String fail = validateSession(session, attacker, target, false);
@@ -116,7 +117,7 @@ public final class RpInjureService {
 		RPCharacter character = PlayerManager.get(target).getActiveCharacter();
 		Trait trait = TraitLoader.getByString(traitId);
 		if (trait == null || !isAvailable(character, trait)) {
-			RPTexts.send(attacker, RPTexts.ERROR + "You cannot apply that injury.");
+			Texts.error(attacker, "injury.cannot-apply-injury");
 			return;
 		}
 
@@ -127,10 +128,8 @@ public final class RpInjureService {
 		Bukkit.getScheduler().runTask(RPCharacters.plugin, () -> session.ignoreClose = false);
 
 		RpInjureGui.openAccept(target, attacker, trait);
-		RPTexts.send(attacker, RPTexts.MUTED + "Waiting for " + RPTexts.WARN + target.getName()
-				+ RPTexts.MUTED + " to accept or decline.");
-		RPTexts.send(target, RPTexts.WARN + attacker.getName() + RPTexts.MUTED
-				+ " wants to injure you. Accept or decline in the menu.");
+		Texts.info(attacker, "injury.waiting-accept-decline", "player", target.getName());
+		Texts.confirm(target, "injury.wants-injure-accept-decline", "player", attacker.getName());
 		scheduleTimeout(session);
 	}
 
@@ -144,12 +143,12 @@ public final class RpInjureService {
 		Player attacker = Bukkit.getPlayer(session.attackerId);
 		if (attacker == null || !attacker.isOnline()) {
 			finish(session);
-			RPTexts.send(target, RPTexts.ERROR + "That player is no longer online.");
+			Texts.error(target, "injury.player-no-longer-online");
 			return;
 		}
 		String fail = validateSession(session, attacker, target, true);
 		if (fail != null) {
-			notifyBoth(session, RPTexts.ERROR + fail);
+			notifyBoth(session, fail);
 			finish(session);
 			return;
 		}
@@ -157,16 +156,14 @@ public final class RpInjureService {
 		RPCharacter character = PlayerManager.get(target).getActiveCharacter();
 		Trait trait = TraitLoader.getByString(session.traitId);
 		if (trait == null || !isAvailable(character, trait)) {
-			notifyBoth(session, RPTexts.ERROR + "That injury can no longer be applied.");
+			notifyBoth(session, Texts.errorText("injury.injury-no-longer-applied"));
 			finish(session);
 			return;
 		}
 
 		InjuryLimits.give(target, character, trait);
 		TraitChangeService.sendGainedMessage(target, trait);
-		RPTexts.send(attacker, RPTexts.SUCCESS + "Applied " + RPTexts.WARN + ChatColor.stripColor(trait.getName())
-				+ RPTexts.SUCCESS + " to " + RPTexts.WARN + character.getName()
-				+ RPTexts.SUCCESS + " (" + RPTexts.WARN + target.getName() + RPTexts.SUCCESS + ").");
+		Texts.success(attacker, "injury.applied", "name", ChatColor.stripColor(trait.getName()), "character", character.getName(), "player", target.getName());
 		Bukkit.getPluginManager().callEvent(new CharacterInjuredEvent(target, attacker, character, trait.getId()));
 		finish(session);
 	}
@@ -178,9 +175,9 @@ public final class RpInjureService {
 		}
 		Player attacker = Bukkit.getPlayer(session.attackerId);
 		if (attacker != null && attacker.isOnline()) {
-			RPTexts.send(attacker, RPTexts.ERROR + target.getName() + " declined the injury.");
+			Texts.error(attacker, "injury.declined-injury", "player", target.getName());
 		}
-		RPTexts.send(target, RPTexts.MUTED + "You declined the injury.");
+		Texts.info(target, "injury.you-declined");
 		finish(session);
 	}
 
@@ -249,30 +246,30 @@ public final class RpInjureService {
 
 	private static String validatePair(Player attacker, Player target, boolean forAccept) {
 		if (attacker.getUniqueId().equals(target.getUniqueId())) {
-			return "You cannot injure yourself.";
+			return Texts.errorText("injury.cannot-self");
 		}
 		if (!attacker.hasPermission("rpchar.injure")) {
-			return "You cannot injure anyone right now.";
+			return Texts.errorText("injury.cannot-now");
 		}
 		PlayerData attackerData = PlayerManager.get(attacker);
 		if (attackerData == null || !attackerData.hasActiveCharacter()
 				|| !attackerData.getActiveCharacter().getStatus().equals(Status.ALIVE)) {
-			return "You need an active character to injure someone.";
+			return Texts.errorText("injury.need-character");
 		}
 		PlayerData targetData = PlayerManager.get(target);
 		if (targetData == null || !targetData.hasActiveCharacter()
 				|| !targetData.getActiveCharacter().getStatus().equals(Status.ALIVE)) {
-			return target.getName() + " has no active character.";
+			return Texts.errorText("injury.no-character", "player", target.getName());
 		}
 		if (attacker.getWorld() == null || target.getWorld() == null
 				|| !attacker.getWorld().equals(target.getWorld())) {
-			return "You must be in the same world.";
+			return Texts.errorText("injury.other-world");
 		}
 		double range = Cache.rpInjureRange;
 		if (attacker.getLocation().distance(target.getLocation()) > range) {
 			return forAccept
-					? "You are too far apart now."
-					: "You must be within " + formatRange(range) + " blocks.";
+					? Texts.errorText("injury.too-far-now")
+					: Texts.errorText("injury.too-far", "blocks", formatRange(range));
 		}
 		return null;
 	}
@@ -285,7 +282,7 @@ public final class RpInjureService {
 		}
 		if (!session.attackerCharacterId.equals(PlayerManager.get(attacker).getActiveCharacter().getId())
 				|| !session.targetCharacterId.equals(PlayerManager.get(target).getActiveCharacter().getId())) {
-			return "An active character changed. Please start a new injury request.";
+			return Texts.errorText("injury.character-changed");
 		}
 		return null;
 	}
@@ -307,10 +304,10 @@ public final class RpInjureService {
 			Player attacker = Bukkit.getPlayer(session.attackerId);
 			Player target = Bukkit.getPlayer(session.targetId);
 			if (attacker != null && attacker.isOnline()) {
-				RPTexts.send(attacker, RPTexts.ERROR + "The injury request timed out.");
+				Texts.error(attacker, "injury.injury-request-timed-out");
 			}
 			if (target != null && target.isOnline()) {
-				RPTexts.send(target, RPTexts.MUTED + "The injury request timed out.");
+				Texts.info(target, "injury.request-timed-out");
 			}
 			finish(session);
 		}, seconds * 20L);
@@ -325,11 +322,11 @@ public final class RpInjureService {
 
 	private static void cancel(RpInjureSession session, Player actor, String reason) {
 		if (reason != null && actor != null) {
-			RPTexts.send(actor, RPTexts.ERROR + reason);
+			RPTexts.send(actor, reason);
 		}
 		Player other = otherPlayer(session, actor);
 		if (other != null && other.isOnline() && session.phase == RpInjureSession.Phase.AWAITING_ACCEPT) {
-			RPTexts.send(other, RPTexts.MUTED + "The injury request was cancelled.");
+			Texts.info(other, "injury.injury-request-cancelled");
 		}
 		finish(session);
 	}

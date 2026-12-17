@@ -53,6 +53,7 @@ import net.tfminecraft.rpcharacters.managers.CreationManager;
 import net.tfminecraft.rpcharacters.utils.ClueProgressFormatter;
 import net.tfminecraft.rpcharacters.utils.ProstheticTraitRules;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.utils.Integrator;
 import net.tfminecraft.rpcharacters.Permissions;
 import net.tfminecraft.rpcharacters.mmocore.AttributePointService;
@@ -226,29 +227,26 @@ public class PlayerManager implements Listener{
 		}
 		cooldown.put(p, System.currentTimeMillis() + 5000L);
 		if (reason == FreezeReason.DISCORD_REQUIRED) {
-			RPTexts.title(p, " ", RPTexts.ERROR + "Discord Required!", 5, 50, 5);
-			RPTexts.send(p, RPTexts.ERROR + "You must be linked to Discord and in the TFMC server to play.");
-			RPTexts.send(p, RPTexts.ERROR + "Link with " + RPTexts.COMMAND + "/linkdiscord"
-					+ RPTexts.ERROR + " (then run " + RPTexts.COMMAND + "/linkdiscord <code>"
-					+ RPTexts.ERROR + " in Discord).");
-			RPTexts.send(p, RPTexts.MUTED + "If you left Discord, rejoin within 1 hour to keep your link.");
+			RPTexts.title(p, " ", Texts.errorText("character.discord-required"), 5, 50, 5);
+			Texts.error(p, "character.must-linked-discord-tfmc");
+			Texts.error(p, "character.link-linkdiscord-then-run");
+			Texts.info(p, "character.if-left-discord-rejoin");
 		} else if (reason == FreezeReason.NO_CHARACTER) {
-			RPTexts.title(p, " ", RPTexts.ERROR + "No Character!", 5, 50, 5);
-			RPTexts.send(p, RPTexts.ERROR + "You do not have an active character!");
-			RPTexts.send(p, RPTexts.ERROR + "Create one with " + RPTexts.COMMAND + "/rpcharacter create");
-			RPTexts.send(p, RPTexts.ERROR + "Or do it through " + RPTexts.COMMAND + "/rpcharacter menu");
+			RPTexts.title(p, " ", Texts.errorText("character.no-character"), 5, 50, 5);
+			Texts.error(p, "character.not-active-character");
+			Texts.error(p, "character.create-one-rpcharacter-create");
+			Texts.error(p, "character.or-menu");
 		} else if (reason == FreezeReason.LACKING_CLUES) {
 			RPCharacter c = pd.getActiveCharacter();
-			RPTexts.title(p, " ", RPTexts.ERROR + "More Clues Needed!", 5, 50, 5);
+			RPTexts.title(p, " ", Texts.errorText("character.more-clues-needed"), 5, 50, 5);
 			RPTexts.send(p, ClueProgressFormatter.lackingCluesMessage(c));
-			RPTexts.send(p, RPTexts.ERROR + "Add clues with " + RPTexts.COMMAND + "/rpcharacter clues");
+			Texts.error(p, "character.add-clues-rpcharacter-clues");
 		} else if (reason == FreezeReason.EXCESS_CHARACTERS) {
 			int alive = pd.getCharacters(Status.ALIVE).size();
 			int max = CharacterSlotService.getMaxAliveCharacters(p);
-			RPTexts.title(p, " ", RPTexts.ERROR + "Too Many Characters!", 5, 50, 5);
-			RPTexts.send(p, RPTexts.ERROR + "You have " + RPTexts.WARN + alive + RPTexts.ERROR
-					+ " alive characters but your rank allows " + RPTexts.WARN + max + RPTexts.ERROR + ".");
-			RPTexts.send(p, RPTexts.COMMAND + "/rpcharacter menu");
+			RPTexts.title(p, " ", Texts.errorText("character.too-many-characters"), 5, 50, 5);
+			Texts.error(p, "character.alive-characters-but-rank", "alive", alive, "max", max);
+			Texts.info(p, "character.menu-command");
 		}
 		p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 	}
@@ -402,14 +400,14 @@ public class PlayerManager implements Listener{
 	
 	public void initiatePlayer(Player p) {
 		if (RPCharacters.characterBodiesFailed()) {
-			p.kickPlayer("Character storage is unavailable. Please contact staff.");
+			p.kickPlayer(Texts.errorText("kick.storage"));
 			return;
 		}
 		if(!exists(p)) {
 			var bodies = RPCharacters.getCharacterBodies();
 			PlayerData pd = bodies != null ? bodies.takeAccount(p) : db.loadPlayerData(p.getUniqueId());
 			if(pd == null) {
-				p.kickPlayer("Your character data could not be loaded. Please contact staff.");
+				p.kickPlayer(Texts.errorText("kick.not-loaded"));
 				return;
 			}
 			final PlayerData loaded = pd;
@@ -418,7 +416,7 @@ public class PlayerManager implements Listener{
 				if (saved.isEmpty() || saved.get().size() != loaded.getCharacters().size()
 						|| saved.get().stream().anyMatch(info -> loaded.getCharacters().stream().noneMatch(
 								character -> info.ref().characterId().toString().equalsIgnoreCase(character.getId())))) {
-					p.kickPlayer("Your character records need repair. Please contact staff.");
+					p.kickPlayer(Texts.errorText("kick.needs-repair"));
 					return;
 				}
 			}
@@ -482,7 +480,7 @@ public class PlayerManager implements Listener{
 				RPCharacters.plugin.getLogger().warning("MMOCore attributes for " + p.getName()
 						+ " were unavailable after " + attempt + " retries; pending removals retained");
 				if (RPCharacters.getCharacterTransitions() != null) {
-					p.kickPlayer("Your character setup could not finish. Please reconnect or contact staff.");
+					p.kickPlayer(Texts.errorText("kick.setup-failed"));
 				}
 			}
 			return;
@@ -511,7 +509,7 @@ public class PlayerManager implements Listener{
 									+ attempt + " retries");
 				}
 				if (RPCharacters.getCharacterTransitions() != null) {
-					p.kickPlayer("Your character setup could not finish. Please reconnect or contact staff.");
+					p.kickPlayer(Texts.errorText("kick.setup-failed"));
 					return;
 				}
 			}
@@ -563,7 +561,7 @@ public class PlayerManager implements Listener{
 			if(!stage.getKey().equals(key)) continue;
 			if(stage.hasDependency()) {
 				if(!stage.getDependency().check(get(p).getActiveCharacter())) {
-					RPTexts.send(p, RPTexts.ERROR + "You do not fulfill the prerequisites to view those traits (" + key + ")");
+					Texts.error(p, "character.not-fulfill-prerequisites-view", "key", key);
 					return;
 				}
 			}
@@ -583,15 +581,14 @@ public class PlayerManager implements Listener{
 		if(!e.getClickedInventory().equals(e.getView().getTopInventory())) return;
 		RPCHolder h = (RPCHolder) e.getView().getTopInventory().getHolder();
 		Player o = h.getOwner();
-		String title = e.getView().getTitle();
-		if (o != null && get(o) == null && (title.equalsIgnoreCase("§7Character Menu")
-				|| title.equalsIgnoreCase("§7Character Info") || title.equalsIgnoreCase("§7Trait List")
-				|| title.equalsIgnoreCase("§7Dead Characters"))) {
+		RPCHolder.Menu menu = h.getMenu();
+		if (o != null && get(o) == null && (menu == RPCHolder.Menu.CHARACTERS || menu == RPCHolder.Menu.CHARACTER_INFO
+				|| menu == RPCHolder.Menu.TRAITS || menu == RPCHolder.Menu.DEAD_CHARACTERS)) {
 			e.setCancelled(true);
-			RPTexts.send(p, RPTexts.ERROR + "Could not find that player's data.");
+			Texts.error(p, "character.could-not-find-players");
 			return;
 		}
-		if(e.getView().getTitle().equalsIgnoreCase("§7Character Menu")) {
+		if(menu == RPCHolder.Menu.CHARACTERS) {
 			e.setCancelled(true);
 			if(e.getSlot() == Cache.deadSlot) {
 				PlayerData pd = get(o);
@@ -609,19 +606,19 @@ public class PlayerManager implements Listener{
 				PlayerData pd = get(o);
 				int slotIndex = Cache.characterSlots.indexOf(e.getSlot());
 				if (i.getType().equals(Material.BARRIER)) {
-					RPTexts.send(p, RPTexts.ERROR + "This character slot is locked.");
+					Texts.error(p, "character.character-slot-locked");
 					p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 					return;
 				}
 				if(i.getType().equals(Material.YELLOW_CONCRETE)) {
 					if(!p.equals(o)) return;
 					if (!CharacterSlotService.isSlotUnlocked(o, slotIndex)) {
-						RPTexts.send(p, RPTexts.ERROR + "This character slot is locked.");
+						Texts.error(p, "character.character-slot-locked");
 						p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 						return;
 					}
 					if (!CharacterSlotService.hasFreeSlot(o, pd)) {
-						RPTexts.send(p, RPTexts.ERROR + "You don't have a free character slot!");
+						Texts.error(p, "character.dont-free-character-slot");
 						p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 						return;
 					}
@@ -633,12 +630,12 @@ public class PlayerManager implements Listener{
 					NamespacedKey key = new NamespacedKey(RPCharacters.plugin, "character_id");
 					String id = i.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
 					if(o == null) {
-						RPTexts.send(p, RPTexts.ERROR + "Cant find player, maybe they are offline?");
+						Texts.error(p, "character.cant-find-player-maybe");
 						return;
 					}
 					RPCharacter c = pd.getCharacterById(id);
 					if(c == null) {
-						RPTexts.send(p, RPTexts.ERROR + "Cant find character");
+						Texts.error(p, "character.cant-find-character");
 						return;
 					}
 					InventoryManager inv = new InventoryManager();
@@ -646,11 +643,11 @@ public class PlayerManager implements Listener{
 					p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1f);
 				}
 			}
-		} else if(e.getView().getTitle().equalsIgnoreCase("§7Character Info")) {
+		} else if(menu == RPCHolder.Menu.CHARACTER_INFO) {
 			e.setCancelled(true);
 			if(e.getSlot() == 26) {
 				if(o == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find player, maybe they are offline?");
+					Texts.error(p, "character.cant-find-player-maybe");
 					return;
 				}
 				InventoryManager inv = new InventoryManager();
@@ -665,7 +662,7 @@ public class PlayerManager implements Listener{
 				if (i == null || i.getItemMeta() == null || e.getCurrentItem() == null) return;
 				if(!e.getCurrentItem().getType().equals(Material.IRON_AXE)) return;
 				if(o == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find player, maybe they are offline?");
+					Texts.error(p, "character.cant-find-player-maybe");
 					return;
 				}
 				NamespacedKey key = new NamespacedKey(RPCharacters.plugin, "character_id");
@@ -673,7 +670,7 @@ public class PlayerManager implements Listener{
 				PlayerData pd = get(o);
 				RPCharacter c = pd.getCharacterById(id);
 				if(c == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find character");
+					Texts.error(p, "character.cant-find-character");
 					return;
 				}
 				confirm.put(p, ConfirmType.KILL);
@@ -685,7 +682,7 @@ public class PlayerManager implements Listener{
 				if (i == null || i.getItemMeta() == null) return;
 				if (e.getCurrentItem() == null || !e.getCurrentItem().getType().equals(Material.TOTEM_OF_UNDYING)) return;
 				if (o == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find player, maybe they are offline?");
+					Texts.error(p, "character.cant-find-player-maybe");
 					return;
 				}
 				NamespacedKey key = new NamespacedKey(RPCharacters.plugin, "character_id");
@@ -693,7 +690,7 @@ public class PlayerManager implements Listener{
 				PlayerData pd = get(o);
 				RPCharacter c = pd.getCharacterById(id);
 				if (c == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find character");
+					Texts.error(p, "character.cant-find-character");
 					return;
 				}
 				if (!c.getStatus().equals(Status.DEAD)) {
@@ -702,8 +699,7 @@ public class PlayerManager implements Listener{
 				if (!CharacterSlotService.hasFreeSlot(o, pd)) {
 					int alive = pd.getCharacters(Status.ALIVE).size();
 					int max = CharacterSlotService.getMaxAliveCharacters(o);
-					RPTexts.send(p, RPTexts.ERROR + o.getName() + " has no free character slots ("
-							+ RPTexts.WARN + alive + RPTexts.ERROR + "/" + RPTexts.WARN + max + RPTexts.ERROR + ").");
+					Texts.error(p, "character.no-free-character-slots", "player", o.getName(), "alive", alive, "max", max);
 					p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 					return;
 				}
@@ -724,7 +720,7 @@ public class PlayerManager implements Listener{
 				if (i == null || i.getItemMeta() == null || e.getCurrentItem() == null) return;
 				if(!e.getCurrentItem().getType().equals(Material.EMERALD)) return;
 				if(o == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find player, maybe they are offline?");
+					Texts.error(p, "character.cant-find-player-maybe");
 					return;
 				}
 				NamespacedKey key = new NamespacedKey(RPCharacters.plugin, "character_id");
@@ -732,7 +728,7 @@ public class PlayerManager implements Listener{
 				PlayerData pd = get(o);
 				RPCharacter c = pd.getCharacterById(id);
 				if(c == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find character");
+					Texts.error(p, "character.cant-find-character");
 					return;
 				}
 				confirm.put(p, ConfirmType.SWITCH);
@@ -743,7 +739,7 @@ public class PlayerManager implements Listener{
 				ItemStack i = e.getInventory().getItem(10);
 				if(i == null || i.getItemMeta() == null) return;
 				if(o == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find player, maybe they are offline?");
+					Texts.error(p, "character.cant-find-player-maybe");
 					return;
 				}
 				NamespacedKey key = new NamespacedKey(RPCharacters.plugin, "character_id");
@@ -751,7 +747,7 @@ public class PlayerManager implements Listener{
 				PlayerData pd = get(o);
 				RPCharacter c = pd.getCharacterById(id);
 				if(c == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find character");
+					Texts.error(p, "character.cant-find-character");
 					return;
 				}
 				InventoryManager inv = new InventoryManager();
@@ -768,14 +764,14 @@ public class PlayerManager implements Listener{
 				PlayerData pd = get(o);
 				RPCharacter c = pd.getCharacterById(id);
 				if (c == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find character");
+					Texts.error(p, "character.cant-find-character");
 					return;
 				}
 				InventoryManager inv = new InventoryManager();
 				inv.cluesView(p, c);
 				p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1f);
 			}
-		} else if(e.getView().getTitle().startsWith("§7Clues (")) {
+		} else if(menu == RPCHolder.Menu.CLUES) {
 			e.setCancelled(true);
 			if (o == null) return;
 			PlayerData pd = get(o);
@@ -844,7 +840,7 @@ public class PlayerManager implements Listener{
 					p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1f);
 				}
 			}
-		} else if(e.getView().getTitle().equalsIgnoreCase("§7Confirm Action")) {
+		} else if(menu == RPCHolder.Menu.CONFIRM) {
 			e.setCancelled(true);
 			if(!confirm.containsKey(p)) return;
 			p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1f);
@@ -858,7 +854,7 @@ public class PlayerManager implements Listener{
 				confirm.remove(p);
 				last.remove(p);
 			}
-		} else if(e.getView().getTitle().equalsIgnoreCase("§7Trait List")) {
+		} else if(menu == RPCHolder.Menu.TRAITS) {
 			e.setCancelled(true);
 			if(e.getSlot() != e.getInventory().getSize() - 1) return;
 			ItemStack item = e.getCurrentItem();
@@ -866,31 +862,31 @@ public class PlayerManager implements Listener{
 			NamespacedKey key = new NamespacedKey(RPCharacters.plugin, "character_id");
 			String id = item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
 			if(o == null) {
-				RPTexts.send(p, RPTexts.ERROR + "Cant find player, maybe they are offline?");
+				Texts.error(p, "character.cant-find-player-maybe");
 				return;
 			}
 			PlayerData pd = get(o);
 			RPCharacter c = pd.getCharacterById(id);
 			if(c == null) {
-				RPTexts.send(p, RPTexts.ERROR + "Cant find character");
+				Texts.error(p, "character.cant-find-character");
 				return;
 			}
 			InventoryManager inv = new InventoryManager();
 			inv.characterView(p, c);
 			p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1f);
-		} else if(e.getView().getTitle().equalsIgnoreCase("§7Dead Characters")) {
+		} else if(menu == RPCHolder.Menu.DEAD_CHARACTERS) {
 			e.setCancelled(true);
 			if(e.getCurrentItem() != null && e.getCurrentItem().getType().equals(Material.ENDER_PEARL)) {
 				NamespacedKey key = new NamespacedKey(RPCharacters.plugin, "character_id");
 				String id = e.getCurrentItem().getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
 				if(o == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find player, maybe they are offline?");
+					Texts.error(p, "character.cant-find-player-maybe");
 					return;
 				}
 				PlayerData pd = get(o);
 				RPCharacter c = pd.getCharacterById(id);
 				if(c == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find character");
+					Texts.error(p, "character.cant-find-character");
 					return;
 				}
 				InventoryManager inv = new InventoryManager();
@@ -898,7 +894,7 @@ public class PlayerManager implements Listener{
 				p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1f);
 			} else if(e.getCurrentItem() != null) {
 				if(o == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Cant find player, maybe they are offline?");
+					Texts.error(p, "character.cant-find-player-maybe");
 					return;
 				}
 				InventoryManager inv = new InventoryManager();

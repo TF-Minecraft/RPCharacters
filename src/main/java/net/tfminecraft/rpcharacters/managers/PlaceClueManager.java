@@ -24,6 +24,7 @@ import net.tfminecraft.rpcharacters.Permissions;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.utils.ClueGiver;
 
 public final class PlaceClueManager implements Listener {
@@ -46,8 +47,8 @@ public final class PlaceClueManager implements Listener {
 		UUID playerId = player.getUniqueId();
 		endAwaiting(playerId);
 		awaiting.put(playerId, ClueFormatter.format(text));
-		RPTexts.send(player, RPTexts.WARN + "Right-click a target block to place this clue.");
-		RPTexts.send(player, RPTexts.MUTED + "A spawned clue marker will appear near the target.");
+		Texts.prompt(player, "clue.right-click-target-block");
+		Texts.info(player, "clue.spawned-clue-marker-appear");
 		scheduleTimeout(player);
 		return true;
 	}
@@ -78,7 +79,7 @@ public final class PlaceClueManager implements Listener {
 		if (!Permissions.canPlaceClues(player)) {
 			event.setCancelled(true);
 			endAwaiting(playerId);
-			RPTexts.send(player, RPTexts.ERROR + "You can no longer place clues.");
+			Texts.error(player, "clue.no-longer-place-clues");
 			return;
 		}
 		// Knockouts, the selection room, locks and region protection deny the click before us; respect them.
@@ -86,9 +87,9 @@ public final class PlaceClueManager implements Listener {
 		if (event.useInteractedBlock() == Event.Result.DENY || GraveManager.get().getAt(clicked) != null) {
 			if (event.getItem() != null && player.hasCooldown(event.getItem().getType())) {
 				// Paper also denies the block while the held item recovers.
-				RPTexts.send(player, RPTexts.ERROR + "Wait for your held item to recover, or switch items.");
+				Texts.error(player, "clue.wait-held-item-recover");
 			} else {
-				RPTexts.send(player, RPTexts.ERROR + "You can't place a clue there. Right-click another block.");
+				Texts.denied(player, "clue.cant-place-clue-there");
 			}
 			return;
 		}
@@ -96,7 +97,7 @@ public final class PlaceClueManager implements Listener {
 		event.setCancelled(true);
 		endAwaiting(playerId);
 		if (CreationManager.activeCreators.containsKey(player)) {
-			RPTexts.send(player, RPTexts.ERROR + "You are busy creating a character");
+			Texts.error(player, "clue.busy-creating-character");
 			return;
 		}
 		placedOnTick.put(playerId, Bukkit.getCurrentTick());
@@ -116,18 +117,17 @@ public final class PlaceClueManager implements Listener {
 			anchor = ClueGiver.getRandomValidClueLocation(player.getLocation());
 		}
 		if (anchor == null) {
-			RPTexts.send(player, RPTexts.ERROR + "No valid clue anchor found near that block. Try another location.");
+			Texts.denied(player, "clue.no-valid-clue-anchor");
 			return;
 		}
 
 		SpawnedClue spawned = ClueGiver.spawnPlacedClue(anchor, targetBlock.getLocation(), player, text);
 		if (spawned == null) {
-			RPTexts.send(player, RPTexts.ERROR + "Could not spawn world clue. Ensure you have an active character.");
+			Texts.error(player, "clue.could-not-spawn-world");
 			return;
 		}
-		RPTexts.send(player, RPTexts.SUCCESS + "Placed a clue linked to that block.");
-		RPTexts.send(player, RPTexts.MUTED + "Remove your clues nearby with " + RPTexts.COMMAND
-				+ "/rpcharacter removeclue" + RPTexts.MUTED + ".");
+		Texts.success(player, "clue.placed-clue-linked-block");
+		Texts.info(player, "clue.remove-clues-nearby-rpcharacter");
 	}
 
 	private void scheduleTimeout(Player player) {
@@ -136,7 +136,7 @@ public final class PlaceClueManager implements Listener {
 			if (awaiting.remove(playerId) != null) {
 				Player online = RPCharacters.plugin.getServer().getPlayer(playerId);
 				if (online != null) {
-					RPTexts.send(online, RPTexts.MUTED + "Clue placement timed out.");
+					Texts.info(online, "clue.clue-placement-timed-out");
 				}
 			}
 			timeoutTasks.remove(playerId);

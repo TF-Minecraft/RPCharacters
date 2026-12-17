@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import java.io.File;
@@ -48,6 +49,20 @@ class RPCharactersStartupTest {
         plugin.stopRuntime();
     }
     @Test void reloadReportsFocusFailureAndRecoveryWhileRefreshingOtherConfiguration()throws Exception{plugin.startRuntime();var module=focus.constructed().getFirst();var service=mock(FocusService.class);when(module.getService()).thenReturn(service);assertSame(service,RPCharacters.getFocusService());var sender=server.getConsoleSender();plugin.reloadConfigs(sender);when(module.reloadConfig()).thenReturn(true);assertTrue(plugin.reloadFocusConfig());plugin.reload();plugin.reloadConfigs(null);plugin.reloadConfigs(sender);verify(module,atLeast(4)).reloadConfig();doThrow(new IllegalStateException("broken config")).when(config.constructed().getFirst()).load(any());assertDoesNotThrow(()->plugin.reloadConfigs(sender));assertDoesNotThrow(()->plugin.reloadConfigs(null));plugin.stopRuntime();}
+    @Test void reloadTellsStaffWhenTheMessagesFileHasTextsItCannotUse() throws Exception {
+        plugin.startRuntime();
+        var file = plugin.getDataFolder().toPath().resolve("messages.yml");
+        var staff = server.addPlayer();
+        String warning = "Some texts in messages.yml cannot be used. The console lists them.";
+        plugin.reloadConfigs(staff);
+        Said.times(0, staff, warning);
+        Files.writeString(file, "grave:\n  locked: \"Locked by {nobody}\"\n");
+        plugin.reloadConfigs(staff);
+        Said.once(staff, warning);
+        Files.writeString(file, "");
+        plugin.reloadConfigs(null);
+        plugin.stopRuntime();
+    }
     @Test void repeatedStartupReusesDependencyComponentsAndOptionalIntegrationsRegister()throws Exception{when(plugins.isPluginEnabled("SimpleFactions")).thenReturn(true);when(plugins.isPluginEnabled("PlaceholderAPI")).thenReturn(true);var world=mock(World.class);File dataFolder=plugin.getDataFolder();when(world.getWorldFolder()).thenReturn(dataFolder);when(serverFacade.getWorlds()).thenReturn(List.of(world));plugin.createFolders();Files.writeString(plugin.getDataFolder().toPath().resolve("professions.yml"),"{}\n");Files.createDirectories(plugin.getDataFolder().toPath().resolve("traits/subdirectory"));plugin.startRuntime();plugin.stopRuntime();plugin.startRuntime();assertEquals(1,config.constructed().size());assertEquals(2,focus.constructed().size());plugin.stopRuntime();}
     @Test void unreadableDirectoryCannotRegisterTheIdentityProvider() throws Exception {
         try (var directory = mockStatic(net.tfminecraft.rpcharacters.identity.CharacterDirectory.class)) {

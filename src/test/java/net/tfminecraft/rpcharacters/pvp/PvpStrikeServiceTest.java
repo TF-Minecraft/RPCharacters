@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.pvp;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -47,13 +48,13 @@ class PvpStrikeServiceTest extends PvpRuntimeFixture {
     }
 
     @Test void promptsExposeOnlyAllowedCommandsAndAccessibleHoverText() {
-        evil.when(()->EvilRpService.applyDecay(eq(character),anyLong())).thenReturn(true);knockout();verify(manager).savePlayer(victim);var prompt=components.get(killer).getFirst();assertTrue(PlainTextComponentSerializer.plainText().serialize(prompt).contains("[Strike 1/3]"));assertEquals(Set.of("/rpcharacter spare "+victim.getUniqueId(),"/rpcharacter strike "+victim.getUniqueId()),commands(prompt));assertFalse(PvpStrikeService.choose(other,victim.getUniqueId(),StrikeChoice.SPARE));assertFalse(PvpStrikeService.choose(killer,null,StrikeChoice.SPARE));assertFalse(PvpStrikeService.choose(killer,victim.getUniqueId(),StrikeChoice.WOUND));assertTrue(PvpStrikeService.hasPendingDecision(victim));
+        evil.when(()->EvilRpService.applyDecay(eq(character),anyLong())).thenReturn(true);knockout();verify(manager).savePlayer(victim);var prompt=Said.components(killer).stream().filter(m->!commands(m).isEmpty()).findFirst().orElseThrow();assertTrue(PlainTextComponentSerializer.plainText().serialize(prompt).contains("[Strike 1/3]"));assertEquals(Set.of("/rpcharacter spare "+victim.getUniqueId(),"/rpcharacter strike "+victim.getUniqueId()),commands(prompt));assertFalse(PvpStrikeService.choose(other,victim.getUniqueId(),StrikeChoice.SPARE));assertFalse(PvpStrikeService.choose(killer,null,StrikeChoice.SPARE));assertFalse(PvpStrikeService.choose(killer,victim.getUniqueId(),StrikeChoice.WOUND));assertTrue(PvpStrikeService.hasPendingDecision(victim));
         assertTrue(PvpStrikeService.choose(killer,victim.getUniqueId(),StrikeChoice.SPARE));assertFalse(PvpStrikeService.hasPendingDecision(victim));assertTrue(text(victim).contains("spared"));assertTrue(text(killer).contains("spared"));
-        character.setEvilRpStrikes(1);knockout();assertTrue(PlainTextComponentSerializer.plainText().serialize(components.get(killer).getLast()).contains("Strike 2/3"));
+        character.setEvilRpStrikes(1);knockout();assertTrue(PlainTextComponentSerializer.plainText().serialize(Said.components(killer).getLast()).contains("Strike 2/3"));
     }
 
     @Test void evilAndLastStrikePromptsOfferInjuriesAndKill() {
-        evil.when(()->EvilRpService.isInSession(character)).thenReturn(true);knockout();var prompt=components.get(killer).getLast();assertEquals(4,commands(prompt).size());assertTrue(commands(prompt).contains("/rpcharacter wound "+victim.getUniqueId()));assertTrue(commands(prompt).contains("/rpcharacter maim "+victim.getUniqueId()));assertTrue(commands(prompt).contains("/rpcharacter kill "+victim.getUniqueId()));assertTrue(PlainTextComponentSerializer.plainText().serialize(prompt).contains("evil RP session"));
+        evil.when(()->EvilRpService.isInSession(character)).thenReturn(true);knockout();var prompt=Said.components(killer).getLast();assertEquals(4,commands(prompt).size());assertTrue(commands(prompt).contains("/rpcharacter wound "+victim.getUniqueId()));assertTrue(commands(prompt).contains("/rpcharacter maim "+victim.getUniqueId()));assertTrue(commands(prompt).contains("/rpcharacter kill "+victim.getUniqueId()));assertTrue(PlainTextComponentSerializer.plainText().serialize(prompt).contains("evil RP session"));
     }
 
     @Test void normalStrikeTargetsTheOriginalCharacterAndEndsItsEvilSession() {

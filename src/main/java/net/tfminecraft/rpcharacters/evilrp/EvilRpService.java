@@ -18,6 +18,7 @@ import net.tfminecraft.rpcharacters.permadeath.PermakillCause;
 import net.tfminecraft.rpcharacters.pvp.PvpStrikeService;
 import net.tfminecraft.rpcharacters.tutorial.TutorialService;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.utils.TraitChangeService;
 
 /**
@@ -76,17 +77,14 @@ public final class EvilRpService {
 		// Chat rather than the action bar, which the MMOCore HUD redraws every tick.
 		int minutes = EvilRpLoader.getSessionMinutes();
 		if (continuing) {
-			RPTexts.send(player, RPTexts.MUTED + "Evil RP session reset to " + RPTexts.WARN + minutes + " minutes"
-					+ RPTexts.MUTED + ".");
+			Texts.info(player, "evil-rp.evil-rp-session-reset", "minutes", minutes);
 			return true;
 		}
 		boolean shown = TutorialService.show(player, TutorialService.EVIL_RP, Map.of(
 				"minutes", String.valueOf(minutes),
 				"strikes", String.valueOf(character.getEvilRpStrikes())));
 		if (!shown) {
-			RPTexts.send(player, RPTexts.ERROR + "Evil RP session started: " + RPTexts.WARN + minutes + " minutes"
-					+ RPTexts.MUTED + " (" + character.getEvilRpStrikes() + "/" + StrikeOutcome.MAX_STRIKES
-					+ " strikes).");
+			Texts.warning(player, "evil-rp.evil-rp-session-started", "minutes", minutes, "count", character.getEvilRpStrikes(), "max", StrikeOutcome.MAX_STRIKES);
 		}
 		return true;
 	}
@@ -116,17 +114,16 @@ public final class EvilRpService {
 	}
 
 	public static void sendSwitchBlocked(Player player) {
-		RPTexts.send(player, RPTexts.ERROR + switchBlockedMessage(player));
+		RPTexts.send(player, switchBlockedMessage(player));
 	}
 
 	public static String switchBlockedMessage(Player player) {
 		if (!isInSession(player) && PvpStrikeService.hasPendingDecision(player)) {
-			return "You can't switch characters while your killer decides whether to strike you.";
+			return Texts.errorText("evil-rp.no-switch-decision");
 		}
-		return "You can't switch characters during an evil RP session"
-				+ (isInSession(player)
-						? " (" + formatRemaining(remainingMs(activeCharacter(player))) + " left)."
-						: ".");
+		return isInSession(player)
+				? Texts.errorText("evil-rp.no-switch-session", "time", formatRemaining(remainingMs(activeCharacter(player))))
+				: Texts.errorText("evil-rp.no-switch");
 	}
 
 	public static void sendJoinReminder(Player player) {
@@ -134,8 +131,7 @@ public final class EvilRpService {
 		if (!isInSession(character)) {
 			return;
 		}
-		RPTexts.send(player, RPTexts.WARN + "Your evil RP session is still running "
-				+ RPTexts.MUTED + "(" + formatRemaining(remainingMs(character)) + " left).");
+		Texts.warning(player, "evil-rp.evil-rp-session-still", "time", formatRemaining(remainingMs(character)));
 	}
 
 	/** Adds a strike and applies what it costs: a healing injury, a permanent one, then death. */
@@ -159,12 +155,11 @@ public final class EvilRpService {
 		switch (outcome) {
 			case HEALING_INJURY -> {
 				Trait injury = PermadeathService.giveRandomInjury(player, character);
-				showStrike(player, strike, injury, "You got a healing injury.");
+				showStrike(player, strike, injury, Texts.plain("evil-rp.healing-injury"));
 			}
 			case PERMANENT_INJURY -> {
 				Trait injury = PermadeathService.givePermanentInjury(player, character);
-				showStrike(player, strike, injury, "You got a permanent injury. One more strike and "
-						+ character.getName() + " dies.");
+				showStrike(player, strike, injury, Texts.plain("evil-rp.permanent-injury", "character", character.getName()));
 			}
 			case DEATH -> killByStrike(player, character, killer, killEntity);
 		}
@@ -226,7 +221,7 @@ public final class EvilRpService {
 			}
 			character.setEvilRpSessionEndsAtMs(0L);
 			if (now - endsAt < END_NOTICE_WINDOW_MS) {
-				RPTexts.send(player, RPTexts.SUCCESS + "Your evil RP session has ended.");
+				Texts.success(player, "evil-rp.evil-rp-session-ended");
 			}
 		}
 	}
@@ -247,10 +242,9 @@ public final class EvilRpService {
 
 	private static void showStrike(Player player, int strike, Trait injury, String detail) {
 		String subtitle = injury != null ? TraitChangeService.resolveGainedMessage(injury) : " ";
-		RPTexts.longTitle(player, RPTexts.ERROR + "Strike " + strike, subtitle);
-		String outcome = injury != null ? detail : "There were no injuries left to give.";
-		RPTexts.send(player, RPTexts.ERROR + "Strike " + strike + " of " + StrikeOutcome.MAX_STRIKES + ". "
-				+ RPTexts.MUTED + outcome);
+		RPTexts.longTitle(player, Texts.errorText("evil-rp.strike-title", "strike", strike), subtitle);
+		String outcome = injury != null ? detail : Texts.plain("evil-rp.no-injuries-left");
+		Texts.error(player, "evil-rp.strike", "strike", strike, "max", StrikeOutcome.MAX_STRIKES, "outcome", outcome);
 	}
 
 	private static RPCharacter activeCharacter(Player player) {

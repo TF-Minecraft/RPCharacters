@@ -7,10 +7,10 @@ import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 import net.tfminecraft.rpcharacters.identity.DisplayIdentityService;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.body.CharacterBodies;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.tlibs.character.Characters;
 
 public final class GraveHologramTexts {
@@ -55,10 +55,12 @@ public final class GraveHologramTexts {
 	private static String killerLine(Grave grave) {
 		String stored = grave.getKillerDisplay();
 		if (stored != null && !stored.isBlank()) {
-			return stored;
+			return stored.startsWith(GraveKillerDisplay.PREFIX)
+					? Texts.line("grave.killed-by", "killer", stored.substring(GraveKillerDisplay.PREFIX.length()))
+					: stored;
 		}
 		if (grave.getKiller() != null) {
-			return "Killed by " + offlineName(grave.getKiller());
+			return Texts.line("grave.killed-by", "killer", offlineName(grave.getKiller()));
 		}
 		return null;
 	}
@@ -66,7 +68,7 @@ public final class GraveHologramTexts {
 	public static List<String> linesForViewer(Player viewer, Grave grave) {
 		List<String> lines = new ArrayList<>(baseLines(grave));
 		if (showsLootHint(viewer, grave)) {
-			lines.add(formatMessage(GraveLoader.getMessageRobHint()));
+			lines.add(Texts.successText("grave.rob-hint"));
 		}
 		return lines;
 	}
@@ -76,13 +78,6 @@ public final class GraveHologramTexts {
 			return false;
 		}
 		return GraveLootRules.canSteal(viewer, grave) || !grave.isLocked();
-	}
-
-	private static String formatMessage(String message) {
-		if (message == null || message.isBlank()) {
-			return "";
-		}
-		return StringFormatter.formatHex(message.replace('&', '\u00A7'));
 	}
 
 	/** Asks this plugin's own identity service, so an older TLibs on the server cannot break graves. */
@@ -96,14 +91,14 @@ public final class GraveHologramTexts {
 		if (character != null && !character.isBlank()) {
 			return character;
 		}
-		return player.getName() != null ? player.getName() : "Unknown";
+		return player.getName() != null ? player.getName() : Texts.plain("grave.unknown");
 	}
 
 	private static String offlineName(java.util.UUID id) {
 		if (id == null) {
-			return "Unknown";
+			return Texts.plain("grave.unknown");
 		}
 		String name = Bukkit.getOfflinePlayer(id).getName();
-		return name != null && !name.isBlank() ? name : "Unknown";
+		return name != null && !name.isBlank() ? name : Texts.plain("grave.unknown");
 	}
 }

@@ -19,6 +19,7 @@ import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.enums.ClueAddResult;
 import net.tfminecraft.rpcharacters.enums.CreationGuiContext;
 
@@ -43,9 +44,8 @@ public class ClueInputManager implements Listener {
 			creationSummaryClueInput.add(id);
 		}
 		player.closeInventory();
-		RPTexts.send(player, RPTexts.WARN + "Type your clue in chat.");
-		RPTexts.send(player, RPTexts.MUTED + "Clues must be between " + RPTexts.WARN + Cache.clueMinLength
-				+ RPTexts.MUTED + " and " + RPTexts.WARN + Cache.clueMaxLength + RPTexts.MUTED + " characters.");
+		Texts.prompt(player, "clue.type-clue-chat");
+		Texts.info(player, "clue.length", "min", Cache.clueMinLength, "max", Cache.clueMaxLength);
 	}
 
 	public static String getPendingCharacterId(Player player) {
@@ -91,11 +91,11 @@ public class ClueInputManager implements Listener {
 			}
 		}
 		if (character == null) {
-			RPTexts.send(player, RPTexts.ERROR + "Could not find that character.");
+			Texts.error(player, "clue.could-not-find-character");
 			return;
 		}
 		if (!character.getOwner().equals(player)) {
-			RPTexts.send(player, RPTexts.ERROR + "You can only add clues to your own characters.");
+			Texts.error(player, "clue.only-add-clues-own");
 			return;
 		}
 

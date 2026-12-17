@@ -31,17 +31,16 @@ public final class ClueFormatter {
 	public static String validate(String input) {
 		String plain = stripColor(input);
 		if (plain.length() < Cache.clueMinLength) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Clue must be at least " + Cache.clueMinLength + " characters.");
+			return Texts.errorText("clue.clue-must-least-characters", "min", Cache.clueMinLength);
 		}
 		if (plain.length() > Cache.clueMaxLength) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Clue cannot exceed " + Cache.clueMaxLength + " characters.");
+			return Texts.errorText("clue.clue-cannot-exceed-characters", "max", Cache.clueMaxLength);
 		}
 		return null;
 	}
 
 	public static String lengthRangeMessage() {
-		return RPTexts.formatDisplay(RPTexts.ERROR + "Clue must be between " + Cache.clueMinLength + " and "
-				+ Cache.clueMaxLength + " characters.");
+		return Texts.errorText("clue.clue-must-between-characters", "min", Cache.clueMinLength, "max", Cache.clueMaxLength);
 	}
 
 	public static List<String> wrapLore(String formattedClue) {

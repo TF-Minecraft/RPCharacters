@@ -21,8 +21,6 @@ class BlindAidSettingsTest {
         assertTrue(d.tapEnabled()); assertEquals(8, d.tapRadius()); assertEquals(60, d.tapTicks());
         assertEquals(5000, d.tapCooldownMillis()); assertEquals(60, d.tapMaxMarkers()); assertEquals("minecraft:block.wood.hit", d.tapSound());
         assertTrue(d.warnEnabled()); assertEquals(3, d.warnLookAhead()); assertEquals(3, d.warnDropDepth()); assertEquals(3000, d.warnCooldownMillis());
-        assertEquals("§cThe ground falls away ahead.", d.warnDropMessage());
-        assertEquals("§6Something dangerous is just ahead.", d.warnHazardMessage());
         assertEquals("minecraft:block.note_block.bass", d.warnSound());
 
         var shipped = new YamlConfiguration();
@@ -42,7 +40,7 @@ class BlindAidSettingsTest {
             stride: {enabled: false, speed-bonus: -1, min-food: 3, exhaustion-per-block: -2}
             sound-sense: {enabled: false, radius: -4, line-of-sight: false, min-move: -1}
             cane-tap: {enabled: false, radius: 0, seconds: 0, cooldown-seconds: -1, max-markers: 0, sound: "x"}
-            warnings: {enabled: false, look-ahead: 0, drop-depth: 0, cooldown-seconds: -3, drop-message: "&aD", hazard-message: "H", sound: "y"}
+            warnings: {enabled: false, look-ahead: 0, drop-depth: 0, cooldown-seconds: -3, sound: "y"}
             """);
         BlindAidSettings s = BlindAidSettings.from(c);
         assertFalse(s.enabled()); assertEquals(List.of("blind", "deaf"), s.traits()); assertEquals(List.of("m.props.staff"), s.caneItems());
@@ -52,7 +50,7 @@ class BlindAidSettingsTest {
         assertFalse(s.tapEnabled()); assertEquals(1, s.tapRadius()); assertEquals(1, s.tapTicks()); assertEquals(0, s.tapCooldownMillis());
         assertEquals(1, s.tapMaxMarkers()); assertEquals("x", s.tapSound());
         assertFalse(s.warnEnabled()); assertEquals(1, s.warnLookAhead()); assertEquals(1, s.warnDropDepth()); assertEquals(0, s.warnCooldownMillis());
-        assertEquals("§aD", s.warnDropMessage()); assertEquals("H", s.warnHazardMessage()); assertEquals("y", s.warnSound());
+        assertEquals("y", s.warnSound());
     }
 
     @Test void capsRadiiAndFallsBackFromMalformedSoundKeys() throws Exception {

@@ -20,7 +20,7 @@ import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.paidchange.PaidChangeRule;
 import net.tfminecraft.rpcharacters.paidchange.PaidChangeService;
 import net.tfminecraft.rpcharacters.utils.AgeFormatter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * {@code /rpcharacter admin classpicks <player> [reset|freesubclass|paid <count>]}: staff read or
@@ -39,7 +39,6 @@ public final class ClassPickAdminCommand {
 
 	public static final String SUBCOMMAND = "classpicks";
 	public static final List<String> ACTIONS = List.of("reset", "freesubclass", "paid");
-	static final String USAGE = "Usage: /rpcharacter admin classpicks <player> [reset|freesubclass|paid <count>]";
 
 	private static final Logger LOG = Logger.getLogger("RPCharacters");
 
@@ -51,25 +50,23 @@ public final class ClassPickAdminCommand {
 
 	public static boolean handle(CommandSender sender, String[] args, int index) {
 		if (!canUse(sender)) {
-			RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+			Texts.noPermission(sender);
 			return true;
 		}
 		if (args.length <= index || args.length > index + 3) {
-			RPTexts.send(sender, RPTexts.ERROR + USAGE);
+			Texts.usage(sender, "class-admin.picks-usage");
 			return true;
 		}
 		Player target = Bukkit.getPlayerExact(args[index]);
 		PlayerData data = target == null ? null : PlayerManager.get(target);
 		RPCharacter character = data == null ? null : data.getActiveCharacter();
 		if (character == null) {
-			RPTexts.send(sender, RPTexts.ERROR + (target == null ? "No online player called " : "No active character for ")
-					+ RPTexts.WARN + args[index] + RPTexts.ERROR + ".");
+			Texts.error(sender, target == null ? "common.player-not-online" : "common.no-active-character", "player", args[index]);
 			return true;
 		}
 		Stage stage = ClassPickService.classStage();
 		PaidChangeRule rule = PaidChangeService.ruleFor(stage);
-		String who = RPTexts.MUTED + "Character " + RPTexts.WARN + DisplayIdentityService.resolveCharacterName(character)
-				+ RPTexts.MUTED + " (" + target.getName() + ")";
+		String who = Texts.line("class-admin.character", "name", DisplayIdentityService.resolveCharacterName(character), "player", target.getName());
 		if (args.length == index + 1) {
 			sendInfo(sender, who, character, stage, rule);
 			return true;
@@ -77,52 +74,50 @@ public final class ClassPickAdminCommand {
 		String action = args[index + 1].toLowerCase(Locale.ROOT);
 		boolean paid = action.equals("paid");
 		if (!ACTIONS.contains(action) || paid != (args.length == index + 3)) {
-			RPTexts.send(sender, RPTexts.ERROR + USAGE);
+			Texts.usage(sender, "class-admin.picks-usage");
 			return true;
 		}
 		if (character.getPendingClassPick() != null || character.getPendingPaidChange() != null) {
-			RPTexts.send(sender, who + RPTexts.ERROR + " has a class payment still being settled. Try again in a moment.");
+			Texts.staff(sender, "class-admin.class-payment-still-being", "who", who);
 			return true;
 		}
-		String done;
 		switch (action) {
 			case "reset" -> {
 				if (stage == null) {
-					RPTexts.send(sender, RPTexts.ERROR + "There is no class stage in stages.yml to reset.");
+					Texts.error(sender, "class-admin.there-no-class-stage");
 					return true;
 				}
 				reset(character, stage, rule, Instant.now().getEpochSecond());
-				done = " can change class and subclass for free " + window(stage) + ", paid change prices start over"
-						+ " and the next subclass is free.";
+				Texts.staff(sender, "class-admin.picks-reset", "who", who, "window", window(stage));
 			}
 			case "freesubclass" -> {
 				character.setSubclassPicked(false);
-				done = " gets its next subclass pick for free.";
+				Texts.staff(sender, "class-admin.subclass-freed", "who", who);
 			}
 			default -> {
 				if (rule == null) {
-					RPTexts.send(sender, RPTexts.ERROR + "There is no class paid-change rule in config.yml, so class"
-							+ " changes always cost " + ClassPickService.priceText(ClassPickService.settings().changeCost()) + ".");
+					Texts.error(sender, "class-admin.there-no-class-paid", "amount", ClassPickService.priceText(ClassPickService.settings().changeCost()));
 					return true;
 				}
 				Integer count = parseCount(args[index + 2]);
 				if (count == null) {
-					RPTexts.send(sender, RPTexts.ERROR + "The count must be a whole number from 0 up.");
+					Texts.error(sender, "class-admin.count-must-whole-number");
 					return true;
 				}
 				character.setPaidChangeCount(rule.getStageId(), count);
-				done = " has " + count + " paid class changes. The next paid change costs "
-						+ ClassPickService.priceText(rule.costAfter(count)) + ".";
+				Texts.staff(sender, "class-admin.paid-count-set", "who", who, "count", count,
+						"amount", ClassPickService.priceText(rule.costAfter(count)));
 			}
 		}
 		RPCharacters.getPlayerManager().savePlayer(target);
 		LOG.info("[RPCharacters] " + sender.getName() + " ran classpicks " + action
 				+ (paid ? " " + args[index + 2] : "") + " for " + target.getName() + " (character " + character.getId() + ").");
-		RPTexts.send(sender, who + RPTexts.SUCCESS + done);
 		if (!target.equals(sender) && !action.equals("paid")) {
-			RPTexts.sendPrefixed(target, RPTexts.SUCCESS + (action.equals("reset")
-					? "Staff reset your class picks: class and subclass changes are free " + window(stage) + "."
-					: "Staff made your next subclass pick free."));
+			if (action.equals("reset")) {
+				Texts.success(target, "class.staff-reset", "window", window(stage));
+			} else {
+				Texts.success(target, "class.staff-freed-subclass");
+			}
 		}
 		return true;
 	}
@@ -140,21 +135,23 @@ public final class ClassPickAdminCommand {
 
 	private static void sendInfo(CommandSender sender, String who, RPCharacter character, Stage stage, PaidChangeRule rule) {
 		String className = character.hasMMOClass() ? character.getMMOClass() : "none";
-		RPTexts.send(sender, who + RPTexts.MUTED + ": class " + RPTexts.WARN + className);
+		Texts.staff(sender, "class-admin.class", "who", who, "class_name", className);
 		long freeFor = stage == null ? 0L : StageEditLock.lockRemainingMs(stage, character);
 		boolean open = stage != null && StageEditLock.canEdit(stage, character);
-		RPTexts.send(sender, RPTexts.MUTED + "Free class changes: " + RPTexts.WARN + (!open ? "no, window closed"
-				: freeFor > 0 ? "for " + AgeFormatter.formatCountdown(freeFor) : "always"));
-		RPTexts.send(sender, RPTexts.MUTED + "Next subclass pick free: " + RPTexts.WARN
-				+ (ClassPickService.freeSubclassOpen(character) ? "yes" : "no"));
+		if (!open) {
+			Texts.staff(sender, "class-admin.free-changes-closed");
+		} else if (freeFor > 0) {
+			Texts.staff(sender, "class-admin.free-changes-for", "time", AgeFormatter.formatCountdown(freeFor));
+		} else {
+			Texts.staff(sender, "class-admin.free-changes-always");
+		}
+		Texts.staff(sender, ClassPickService.freeSubclassOpen(character) ? "class-admin.subclass-free" : "class-admin.subclass-not-free");
 		if (rule == null) {
-			RPTexts.send(sender, RPTexts.MUTED + "Class changes cost: " + RPTexts.WARN
-					+ ClassPickService.priceText(ClassPickService.settings().changeCost()));
+			Texts.staff(sender, "class-admin.class-changes-cost", "amount", ClassPickService.priceText(ClassPickService.settings().changeCost()));
 			return;
 		}
 		int paid = character.getPaidChangeCount(rule.getStageId());
-		RPTexts.send(sender, RPTexts.MUTED + "Paid class changes: " + RPTexts.WARN + paid + RPTexts.MUTED
-				+ ", next paid change costs " + RPTexts.WARN + ClassPickService.priceText(rule.costAfter(paid)));
+		Texts.staff(sender, "class-admin.paid-class-changes-next", "paid", paid, "amount", ClassPickService.priceText(rule.costAfter(paid)));
 	}
 
 	private static String window(Stage stage) {

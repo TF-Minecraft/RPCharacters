@@ -7,7 +7,7 @@ import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.objects.attributes.AttributeModifier;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class InvestigationPointService {
 
@@ -69,10 +69,7 @@ public final class InvestigationPointService {
 	}
 
 	public static void sendNoPointsMessage(Player player) {
-		String msg = ClueDiscoveryLoader.getSettings().getMessageNoInvestigationPoints();
-		if (msg != null && !msg.isBlank()) {
-			RPTexts.send(player, msg);
-		}
+		Texts.denied(player, "clue.no-focus");
 	}
 
 	private static void clampToMax(PlayerData data, ClueDiscoverySettings settings) {

@@ -12,6 +12,7 @@ import net.tfminecraft.rpcharacters.managers.CreationManager;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.enums.ClueAddResult;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public class ClueStage extends Stage {
 
@@ -74,7 +75,7 @@ public class ClueStage extends Stage {
 	public void finish(String raw, Player p, CharacterCreation cc) {
 		if (cc.isCancelled() || cc.getActiveStage() != this) return;
 		if (submitted) {
-			RPTexts.send(p, RPTexts.MUTED + "All clues saved. Wait for the next prompt.");
+			Texts.info(p, "creation.all-clues-saved-wait");
 			return;
 		}
 		RPCharacter character = cc.getCharacter();
@@ -87,10 +88,8 @@ public class ClueStage extends Stage {
 
 		int count = character.getPlayerClues().size();
 		int needed = character.getCluesNeeded();
-		RPTexts.title(p, " ", RPTexts.MUTED + "Clue " + RPTexts.WARN + count + RPTexts.MUTED + "/"
-				+ RPTexts.WARN + needed + " " + RPTexts.MUTED + "saved", 5, 50, 5);
-		RPTexts.send(p, RPTexts.MUTED + "Clue " + RPTexts.WARN + count + RPTexts.MUTED + "/"
-				+ RPTexts.WARN + needed + " " + RPTexts.MUTED + "saved.");
+		RPTexts.title(p, " ", Texts.line("creation.clue-saved-title", "count", count, "needed", needed), 5, 50, 5);
+		Texts.info(p, "creation.clue-saved", "count", count, "needed", needed);
 
 		if (!character.hasEnoughClues()) {
 			runMessage(p, formatMessage(message, character));

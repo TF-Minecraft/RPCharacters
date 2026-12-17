@@ -25,7 +25,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 
 import io.lumine.mythic.lib.api.event.skill.PlayerCastSkillEvent;
-import net.tfminecraft.rpcharacters.loaders.PvpLoader;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * A knocked out player can talk and roleplay, but can't fight back: no hits, shots, skills
@@ -131,6 +131,6 @@ public final class KnockoutRestrictions implements Listener {
 			return;
 		}
 		lastNotice.put(player.getUniqueId(), now);
-		PvpActionBar.show(player, PvpLoader.getDownedBlocked());
+		PvpActionBar.show(player, Texts.errorText("pvp.downed-blocked"));
 	}
 }

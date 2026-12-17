@@ -297,6 +297,8 @@ class WillMenuTest {
 
     private CompletableFuture<BufferedImage> pending(MockedStatic<CharacterSelectView> select) {
         select.when(() -> CharacterSelectView.placeholder(anyString())).thenAnswer(call -> Component.text("[" + call.getArgument(0) + "]"));
+        select.when(CharacterSelectView::loading).thenCallRealMethod();
+        select.when(CharacterSelectView::noPortrait).thenCallRealMethod();
         select.when(() -> CharacterSelectView.bust(any())).thenReturn(Component.text("[bust]"));
         CompletableFuture<BufferedImage> skin = new CompletableFuture<>();
         WillMenu.portraits = (owner, id, fallback) -> skin;
@@ -642,7 +644,7 @@ class WillMenuTest {
             menu.verify(() -> WillMenu.open(player));
             var console = mock(org.bukkit.command.CommandSender.class);
             assertTrue(new WillCommand().onCommand(console, null, "will", new String[0]));
-            verify(console).sendMessage("Only a player can make a will.");
+            verify(console).sendMessage("Only players can use this command.");
         }
         Player stranger = player(0);
         identity.when(() -> Characters.currentSession(stranger)).thenReturn(Optional.of(session));

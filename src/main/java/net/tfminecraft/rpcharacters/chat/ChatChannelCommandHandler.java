@@ -12,7 +12,7 @@ import org.bukkit.entity.Player;
 
 import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.loaders.ChatLoader;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class ChatChannelCommandHandler implements CommandExecutor, TabCompleter {
 
@@ -22,7 +22,7 @@ public final class ChatChannelCommandHandler implements CommandExecutor, TabComp
 	@Override
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 		if (!(sender instanceof Player player)) {
-			RPTexts.send(sender, Cache.chatRunAsPlayerMessage);
+			Texts.playersOnly(sender);
 			return true;
 		}
 
@@ -38,80 +38,77 @@ public final class ChatChannelCommandHandler implements CommandExecutor, TabComp
 
 	private boolean handleChannelSwitch(Player player, String label, String[] args) {
 		if (!Cache.chatChannelSwitcherEnabled) {
-			RPTexts.send(player, Cache.chatChannelSwitchDisabledMessage);
+			Texts.error(player, "chat.channel-switch-disabled");
 			return true;
 		}
 
 		if (args == null || args.length == 0) {
 			ChatChannel active = ChatChannelPreferenceManager.get().getActiveChannel(player);
 			String activeId = active != null ? active.getId() : Cache.chatDefaultChannel;
-			RPTexts.send(player, Cache.chatChannelCurrentMessage.replace("{channel}", activeId));
+			Texts.info(player, "chat.current-channel", "channel", activeId);
 			return true;
 		}
 
 		if (args.length != 1) {
-			RPTexts.send(player, Cache.chatChannelInvalidUseMessage.replace("{usage}", label + " <channel>"));
+			Texts.usage(player, "chat.invalid-use", "usage", label + " <channel>");
 			return true;
 		}
 
 		String channelId = resolveChannelId(args[0]);
 		if (channelId == null || !Cache.chatSwitchableChannels.contains(channelId)) {
-			RPTexts.send(player, Cache.chatChannelInvalidChannelMessage
-					.replace("{channels}", String.join(", ", Cache.chatSwitchableChannels)));
+			Texts.error(player, "chat.invalid-channel", "channels", String.join(", ", Cache.chatSwitchableChannels));
 			return true;
 		}
 
 		ChatChannel channel = ChatLoader.getChannel(channelId);
 		if (channel == null) {
-			RPTexts.send(player, Cache.chatChannelInvalidChannelMessage
-					.replace("{channels}", String.join(", ", Cache.chatSwitchableChannels)));
+			Texts.error(player, "chat.invalid-channel", "channels", String.join(", ", Cache.chatSwitchableChannels));
 			return true;
 		}
 		if (!channel.getUsePermission().isBlank() && !player.hasPermission(channel.getUsePermission())) {
-			RPTexts.send(player, RPTexts.ERROR + "You cannot use this chat channel.");
+			Texts.error(player, "chat.cannot-chat-channel");
 			return true;
 		}
 
 		String current = ChatChannelPreferenceManager.get().getSwitchedChannelId(player);
 		if (channelId.equals(current) || (current == null && channelId.equals(Cache.chatDefaultChannel))) {
-			RPTexts.send(player, Cache.chatChannelAlreadySwitchedMessage);
+			Texts.denied(player, "chat.already-switched");
 			return true;
 		}
 
 		ChatChannelPreferenceManager.get().setSwitchedChannel(player, channelId);
-		RPTexts.send(player, Cache.chatChannelSwitchedMessage.replace("{channel}", channelId));
+		Texts.success(player, "chat.switched", "channel", channelId);
 		return true;
 	}
 
 	private boolean handleChannelToggle(Player player, String label, String[] args) {
 		if (!Cache.chatChannelTogglerEnabled) {
-			RPTexts.send(player, Cache.chatChannelToggleDisabledMessage);
+			Texts.error(player, "chat.channel-toggle-disabled");
 			return true;
 		}
 
 		if (args == null || args.length != 1) {
-			RPTexts.send(player, Cache.chatChannelInvalidUseMessage.replace("{usage}", label + " <channel>"));
+			Texts.usage(player, "chat.invalid-use", "usage", label + " <channel>");
 			return true;
 		}
 
 		String channelId = resolveChannelId(args[0]);
 		if (channelId == null || !Cache.chatToggleableChannels.contains(channelId)) {
-			RPTexts.send(player, Cache.chatChannelInvalidChannelMessage
-					.replace("{channels}", String.join(", ", Cache.chatToggleableChannels)));
+			Texts.error(player, "chat.invalid-channel", "channels", String.join(", ", Cache.chatToggleableChannels));
 			return true;
 		}
 
 		if (ChatLoader.getChannel(channelId) == null) {
-			RPTexts.send(player, Cache.chatChannelInvalidChannelMessage
-					.replace("{channels}", String.join(", ", Cache.chatToggleableChannels)));
+			Texts.error(player, "chat.invalid-channel", "channels", String.join(", ", Cache.chatToggleableChannels));
 			return true;
 		}
 
 		boolean visible = ChatChannelPreferenceManager.get().toggleChannelVisibility(player, channelId);
-		String template = visible
-				? Cache.chatChannelToggledOnMessage
-				: Cache.chatChannelToggledOffMessage;
-		RPTexts.send(player, template.replace("{channel}", channelId));
+		if (visible) {
+			Texts.success(player, "chat.toggled-on", "channel", channelId);
+		} else {
+			Texts.info(player, "chat.toggled-off", "channel", channelId);
+		}
 		return true;
 	}
 

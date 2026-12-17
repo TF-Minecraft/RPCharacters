@@ -6,7 +6,7 @@ import java.util.List;
 import net.tfminecraft.rpcharacters.objects.attributes.AttributeData;
 import net.tfminecraft.rpcharacters.objects.attributes.AttributeModifier;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class TraitEffectResolver {
 
@@ -51,7 +51,7 @@ public final class TraitEffectResolver {
 				|| !trait.getTraitData().blocksOffhand()) {
 			return;
 		}
-		lore.add(RPTexts.MUTED + "Cannot use the offhand or two-handed items.");
+		lore.add(Texts.line("menu.cannot-offhand-two-handed"));
 	}
 
 	public static List<PotionData> resolvePotionEffects(RPCharacter character, Trait trait) {

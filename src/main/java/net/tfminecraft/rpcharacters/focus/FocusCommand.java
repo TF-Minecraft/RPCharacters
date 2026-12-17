@@ -11,11 +11,11 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
 import net.tfminecraft.rpcharacters.RPCharacters;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class FocusCommand implements CommandExecutor, TabCompleter {
     public static final String PERMISSION = "rpchar.focus.admin";
     private static final List<String> VALUES = List.of("get", "set", "add", "remove", "reset");
-    private static final String USAGE = "Usage: /focus <get|restore|reset> <player> | /focus <set|add|remove> <player> <points> | /focus reload";
     private final RPCharacters plugin;
 
     public FocusCommand(RPCharacters plugin) {
@@ -25,36 +25,37 @@ public final class FocusCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission(PERMISSION)) {
-            sender.sendMessage("You do not have permission to use this command.");
+            Texts.noPermission(sender);
             return true;
         }
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
             boolean loaded = plugin.reloadFocusConfig();
-            sender.sendMessage(loaded ? "Focus configuration reloaded."
-                    : "Focus configuration did not reload. Check console for the configuration error.");
+            if (loaded) {
+                Texts.staff(sender, "focus.reloaded");
+            } else {
+                Texts.error(sender, "focus.reload-failed");
+            }
             return true;
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("restore")) {
             Player target = Bukkit.getPlayerExact(args[1]);
             if (target == null) {
-                sender.sendMessage("Player not found: " + args[1]);
+                Texts.error(sender, "common.player-not-online", "player", args[1]);
                 return true;
             }
             FocusService focus = RPCharacters.getFocusService();
             if (focus == null || !focus.restore(target)) {
-                sender.sendMessage("Could not restore focus for " + target.getName()
-                        + ". Check their active character and the focus service in console.");
+                Texts.error(sender, "focus.restore-failed", "player", target.getName());
                 return true;
             }
-            sender.sendMessage("Restored focus for " + target.getName() + " ("
-                    + focus.getPoints(target) + "/" + focus.getMax() + ").");
+            Texts.staff(sender, "focus.restored", "player", target.getName(), "points", focus.getPoints(target), "max", focus.getMax());
             return true;
         }
         if (args.length >= 2 && VALUES.contains(args[0].toLowerCase(Locale.ROOT))) {
             String action = args[0].toLowerCase(Locale.ROOT);
             boolean numeric = List.of("set", "add", "remove").contains(action);
             if (args.length != (numeric ? 3 : 2)) {
-                sender.sendMessage(USAGE);
+                Texts.usage(sender, "focus.usage");
                 return true;
             }
             int amount = 0;
@@ -63,32 +64,32 @@ public final class FocusCommand implements CommandExecutor, TabCompleter {
                     amount = Integer.parseInt(args[2]);
                     if (action.equals("remove") && amount < 0) throw new NumberFormatException();
                 } catch (NumberFormatException ex) {
-                    sender.sendMessage("Use whole points within the integer range; remove requires a nonnegative amount.");
+                    Texts.error(sender, "focus.bad-amount");
                     return true;
                 }
             }
             Player target = Bukkit.getPlayerExact(args[1]);
             if (target == null) {
-                sender.sendMessage("Player not found: " + args[1]);
+                Texts.error(sender, "common.player-not-online", "player", args[1]);
                 return true;
             }
             FocusService focus = RPCharacters.getFocusService();
             if (focus == null || focus.getLoadedPoints(target) < 0) {
-                sender.sendMessage("Focus unavailable for " + target.getName() + ". Check their active character.");
+                Texts.error(sender, "focus.unavailable", "player", target.getName());
                 return true;
             }
             if (!action.equals("get")) {
                 if (action.equals("reset")) amount = focus.getMax();
                 if (action.equals("remove")) amount = -amount;
                 if (!focus.editPoints(target, amount, action.equals("add") || action.equals("remove"))) {
-                    sender.sendMessage("Could not save focus for " + target.getName() + ". Check console.");
+                    Texts.error(sender, "focus.save-failed", "player", target.getName());
                     return true;
                 }
             }
-            sender.sendMessage("Focus for " + target.getName() + ": " + focus.getLoadedPoints(target) + "/" + focus.getMax() + ".");
+            Texts.staff(sender, "focus.points", "player", target.getName(), "points", focus.getLoadedPoints(target), "max", focus.getMax());
             return true;
         }
-        sender.sendMessage(USAGE);
+        Texts.usage(sender, "focus.usage");
         return true;
     }
 

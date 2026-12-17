@@ -21,7 +21,7 @@ import net.tfminecraft.rpcharacters.progress.ProgressPools;
 import net.tfminecraft.rpcharacters.progress.ProgressRouting;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.utils.Integrator;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class AttributePointService {
 
@@ -235,13 +235,8 @@ public final class AttributePointService {
 			int afterTotal = pools.getAttributePointsTotal();
 			int unspent = mmoPd.getAttributePoints();
 			spent = active.getSpentExtraAttributePoints();
-			RPTexts.sendPrefixed(sender, RPTexts.WARN + player.getName()
-					+ " attribute points: " + pools.holder() + " total " + RPTexts.SUCCESS + beforeTotal + " → " + afterTotal
-					+ RPTexts.WARN + ", unspent now " + RPTexts.SUCCESS + unspent
-					+ RPTexts.WARN + " (spent on character: " + RPTexts.SUCCESS + spent
-					+ RPTexts.WARN + ", mmo pool: " + RPTexts.SUCCESS + mmoPool + RPTexts.WARN + ")");
-			RPTexts.sendPrefixed(sender, RPTexts.WARN + "Allocation: " + RPTexts.MUTED
-					+ formatAllocationBreakdown(active));
+			Texts.staff(sender, "class-admin.attribute-points-total-unspent", "player", player.getName(), "holder", pools.holder(), "before_total", beforeTotal, "after_total", afterTotal, "unspent", unspent, "spent", spent, "mmo_pool", mmoPool);
+			Texts.staff(sender, "class-admin.allocation", "breakdown", formatAllocationBreakdown(active));
 		}
 	}
 

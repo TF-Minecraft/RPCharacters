@@ -22,15 +22,13 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.scheduler.BukkitTask;
 import org.json.simple.JSONObject;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.body.BodyStore;
 import net.tfminecraft.rpcharacters.body.CharacterBodies;
 import net.tfminecraft.rpcharacters.ingest.RosterSyncService;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.tlibs.character.CharacterRef;
 import net.tfminecraft.tlibs.character.CharacterRevivedEvent;
 import net.tfminecraft.tlibs.character.CharacterSessionStartEvent;
@@ -143,8 +141,7 @@ final class EstateModule implements EstateHooks, Listener {
     public void onSessionStart(CharacterSessionStartEvent event) {
         int waiting = collections.waitingFor(event.getSession().ref().characterId()).size();
         if (waiting == 0) return;
-        event.getPlayer().sendMessage(Component.text("You have an inheritance to collect. ", NamedTextColor.GOLD)
-                .append(Component.text("[Collect]", NamedTextColor.YELLOW).clickEvent(ClickEvent.runCommand("/estate collect"))));
+        Texts.confirm(event.getPlayer(), "estate.waiting");
     }
 
     @Override

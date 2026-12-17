@@ -18,6 +18,7 @@ import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.calendar.BirthdayValidator;
 import net.tfminecraft.rpcharacters.calendar.FantasyCalendar;
 import net.tfminecraft.rpcharacters.identity.NameColour;
@@ -46,8 +47,7 @@ public final class CharCommand {
 
 	public static boolean handle(CommandSender sender, String label, String[] args) {
 		if (args.length == 0) {
-			RPTexts.send(sender, RPTexts.WARN + "Usage: /" + label
-					+ " <alias|namecolour|gender|description|profile|birthday|mail|override>");
+			Texts.usage(sender, "char.usage-alias-namecolour-gender", "label", label);
 			return true;
 		}
 
@@ -57,14 +57,14 @@ public final class CharCommand {
 		}
 		if (sub.equals("profile")) {
 			if (!(sender instanceof Player player)) {
-				RPTexts.send(sender, RPTexts.ERROR + "Only players can use this command.");
+				Texts.playersOnly(sender);
 				return true;
 			}
 			return handleProfile(player, args);
 		}
 
 		if (!(sender instanceof Player player)) {
-			RPTexts.send(sender, RPTexts.ERROR + "Only players can use this command.");
+			Texts.playersOnly(sender);
 			return true;
 		}
 
@@ -82,8 +82,7 @@ public final class CharCommand {
 			case "birthday":
 				return handleBirthday(player, label, args);
 			default:
-				RPTexts.send(player, RPTexts.ERROR
-						+ "Unknown subcommand. Use alias, namecolour, gender, description, profile, birthday, or mail.");
+				Texts.error(player, "char.unknown-subcommand-alias-namecolour");
 				return true;
 		}
 	}
@@ -91,7 +90,7 @@ public final class CharCommand {
 	private static boolean handleMail(Player player, String label, String[] args) {
 		if (args.length > 2 || (args.length == 2
 				&& !args[1].equalsIgnoreCase("on") && !args[1].equalsIgnoreCase("off"))) {
-			RPTexts.send(player, RPTexts.WARN + "Usage: /" + label + " mail [on|off]");
+			Texts.usage(player, "char.usage-mail-off", "label", label);
 			return true;
 		}
 		RPCharacter character = requireActiveCharacter(player);
@@ -101,15 +100,13 @@ public final class CharCommand {
 		boolean listed = args.length == 1 ? !character.isMailListed() : args[1].equalsIgnoreCase("on");
 		character.setMailListed(listed);
 		RPCharacters.getPlayerManager().savePlayer(player);
-		RPTexts.send(player, RPTexts.SUCCESS + (listed
-				? "Your character is now listed as a mail recipient."
-				: "Your character is no longer listed as a mail recipient."));
+		Texts.success(player, listed ? "char.mail-listed" : "char.mail-unlisted");
 		return true;
 	}
 
 	private static boolean handleAlias(Player player, String label, String[] args) {
 		if (!player.hasPermission(Cache.personaSetPermission)) {
-			RPTexts.send(player, RPTexts.ERROR + "You do not have permission to change your alias.");
+			Texts.error(player, "char.not-permission-change-alias");
 			return true;
 		}
 		RPCharacter character = requireActiveCharacter(player);
@@ -117,14 +114,14 @@ public final class CharCommand {
 			return true;
 		}
 		if (args.length < 2) {
-			RPTexts.send(player, RPTexts.WARN + "Usage: /" + label + " alias <name...>|clear");
+			Texts.usage(player, "char.usage-alias-name-clear", "label", label);
 			return true;
 		}
 		String aliasInput = String.join(" ", Arrays.copyOfRange(args, 1, args.length)).trim();
 		if (aliasInput.equalsIgnoreCase("clear")) {
 			character.clearAlias();
 			RPCharacters.getPlayerManager().savePlayer(player);
-			RPTexts.send(player, RPTexts.SUCCESS + "Alias cleared.");
+			Texts.success(player, "char.alias-cleared");
 			return true;
 		}
 		if (isOnCooldown(player, FIELD_ALIAS, Cache.personaAliasCooldownSeconds)) {
@@ -138,14 +135,13 @@ public final class CharCommand {
 		character.setAlias(aliasInput);
 		applyCooldown(player, FIELD_ALIAS, Cache.personaAliasCooldownSeconds);
 		RPCharacters.getPlayerManager().savePlayer(player);
-		RPTexts.send(player, RPTexts.SUCCESS + "Alias set to " + RPTexts.WARN + character.getAlias()
-				+ RPTexts.SUCCESS + ".");
+		Texts.success(player, "char.alias-set", "alias", character.getAlias());
 		return true;
 	}
 
 	private static boolean handleNamecolour(Player player, String label, String[] args) {
 		if (!PermissionGroupService.canUseNameColour(player)) {
-			RPTexts.send(player, RPTexts.ERROR + "You do not have permission to change your name colour.");
+			Texts.error(player, "char.not-permission-change-name");
 			return true;
 		}
 		RPCharacter character = requireActiveCharacter(player);
@@ -153,14 +149,14 @@ public final class CharCommand {
 			return true;
 		}
 		if (args.length < 2) {
-			RPTexts.send(player, RPTexts.WARN + "Usage: /" + label + " namecolour <#hex> [<#hex>...]|clear");
+			Texts.usage(player, "char.usage-namecolour-hex-hex", "label", label);
 			return true;
 		}
 		if (args[1].equalsIgnoreCase("clear")) {
 			character.setNameColour(null);
 			character.setNameColourStaffOverride(false);
 			RPCharacters.getPlayerManager().savePlayer(player);
-			RPTexts.send(player, RPTexts.SUCCESS + "Name colour cleared.");
+			Texts.success(player, "char.name-colour-cleared");
 			return true;
 		}
 		List<String> hexArgs = Arrays.asList(Arrays.copyOfRange(args, 1, args.length));
@@ -176,13 +172,13 @@ public final class CharCommand {
 		character.setNameColour(NameColour.of(parsed));
 		character.setNameColourStaffOverride(false);
 		RPCharacters.getPlayerManager().savePlayer(player);
-		RPTexts.send(player, RPTexts.SUCCESS + "Name colour updated.");
+		Texts.success(player, "char.name-colour-updated");
 		return true;
 	}
 
 	private static boolean handleGender(Player player, String label, String[] args) {
 		if (!player.hasPermission(Cache.personaSetPermission)) {
-			RPTexts.send(player, RPTexts.ERROR + "You do not have permission to change your gender.");
+			Texts.error(player, "char.not-permission-change-gender");
 			return true;
 		}
 		RPCharacter character = requireActiveCharacter(player);
@@ -190,8 +186,7 @@ public final class CharCommand {
 			return true;
 		}
 		if (args.length < 2) {
-			RPTexts.send(player, RPTexts.WARN + "Usage: /" + label + " gender <"
-					+ String.join("|", Cache.personaGenders) + ">");
+			Texts.usage(player, "char.usage-gender", "label", label, "options", String.join("|", Cache.personaGenders));
 			return true;
 		}
 		if (isOnCooldown(player, FIELD_GENDER, Cache.personaGenderCooldownSeconds)) {
@@ -199,20 +194,19 @@ public final class CharCommand {
 		}
 		String value = resolveGenderValue(args[1]);
 		if (value == null) {
-			RPTexts.send(player, RPTexts.ERROR + "Invalid gender. Allowed: " + RPTexts.WARN
-					+ String.join(", ", Cache.personaGenders));
+			Texts.error(player, "char.invalid-gender-allowed", "options", String.join(", ", Cache.personaGenders));
 			return true;
 		}
 		character.setGender(value);
 		applyCooldown(player, FIELD_GENDER, Cache.personaGenderCooldownSeconds);
 		RPCharacters.getPlayerManager().savePlayer(player);
-		RPTexts.send(player, RPTexts.SUCCESS + "Gender set to " + RPTexts.WARN + value + RPTexts.SUCCESS + ".");
+		Texts.success(player, "char.gender-set", "value", value);
 		return true;
 	}
 
 	private static boolean handleDescription(Player player, String label, String[] args) {
 		if (!player.hasPermission(Cache.personaSetPermission)) {
-			RPTexts.send(player, RPTexts.ERROR + "You do not have permission to change your description.");
+			Texts.error(player, "char.not-permission-change-description");
 			return true;
 		}
 		RPCharacter character = requireActiveCharacter(player);
@@ -220,13 +214,13 @@ public final class CharCommand {
 			return true;
 		}
 		if (args.length < 2) {
-			RPTexts.send(player, RPTexts.WARN + "Usage: /" + label + " description <text...>|clear");
+			Texts.usage(player, "char.usage-description-text-clear", "label", label);
 			return true;
 		}
 		if (args[1].equalsIgnoreCase("clear")) {
 			character.setPersonaDescription(null);
 			RPCharacters.getPlayerManager().savePlayer(player);
-			RPTexts.send(player, RPTexts.SUCCESS + "Description cleared.");
+			Texts.success(player, "char.description-cleared");
 			return true;
 		}
 		if (isOnCooldown(player, FIELD_DESCRIPTION, Cache.personaDescriptionCooldownSeconds)) {
@@ -244,14 +238,14 @@ public final class CharCommand {
 		character.setPersonaDescription(text);
 		applyCooldown(player, FIELD_DESCRIPTION, Cache.personaDescriptionCooldownSeconds);
 		RPCharacters.getPlayerManager().savePlayer(player);
-		RPTexts.send(player, RPTexts.SUCCESS + "Description updated.");
+		Texts.success(player, "char.description-updated");
 		net.tfminecraft.rpcharacters.wardrobe.WardrobeDescriptions.sendCharacterDescriptionHint(player);
 		return true;
 	}
 
 	private static boolean handleBirthday(Player player, String label, String[] args) {
 		if (!player.hasPermission(Cache.personaSetPermission)) {
-			RPTexts.send(player, RPTexts.ERROR + "You do not have permission to change your birthday.");
+			Texts.error(player, "char.not-permission-change-birthday");
 			return true;
 		}
 		RPCharacter character = requireActiveCharacter(player);
@@ -259,20 +253,19 @@ public final class CharCommand {
 			return true;
 		}
 		if (args.length < 2) {
-			RPTexts.send(player, RPTexts.WARN + "Usage: /" + label + " birthday <DD.MM.YYYY>|clear");
+			Texts.usage(player, "char.usage-birthday-dd-mm", "label", label);
 			return true;
 		}
 		if (args[1].equalsIgnoreCase("clear")) {
 			character.setBirthday(null);
 			RPCharacters.getPlayerManager().savePlayer(player);
-			RPTexts.send(player, RPTexts.SUCCESS + "Birthday cleared.");
+			Texts.success(player, "char.birthday-cleared");
 			return true;
 		}
 		String birthdayInput = String.join(" ", Arrays.copyOfRange(args, 1, args.length)).trim();
 		String birthdayIso = FantasyCalendar.parseBirthdayInput(birthdayInput);
 		if (birthdayIso == null) {
-			RPTexts.send(player, RPTexts.ERROR + "Invalid birthday. Use fantasy date format "
-					+ RPTexts.WARN + "DD.MM.YYYY" + RPTexts.ERROR + ".");
+			Texts.error(player, "char.invalid-birthday-fantasy-date");
 			return true;
 		}
 		String validationError = BirthdayValidator.validateForCharacter(character, birthdayIso);
@@ -282,21 +275,20 @@ public final class CharCommand {
 		}
 		character.setBirthday(birthdayIso);
 		RPCharacters.getPlayerManager().savePlayer(player);
-		RPTexts.send(player, RPTexts.SUCCESS + "Birthday set to " + RPTexts.WARN
-				+ FantasyCalendar.formatBirthday(character.getBirthday()) + RPTexts.SUCCESS + ".");
+		Texts.success(player, "char.birthday-set", "birthday", FantasyCalendar.formatBirthday(character.getBirthday()));
 		return true;
 	}
 
 	private static boolean handleProfile(Player viewer, String[] args) {
 		if (!viewer.hasPermission(Cache.profilePermission)) {
-			RPTexts.send(viewer, RPTexts.ERROR + "You do not have permission to view character profiles.");
+			Texts.error(viewer, "char.not-permission-view-character");
 			return true;
 		}
 		Player target = viewer;
 		if (args.length >= 2) {
 			Player named = Bukkit.getPlayerExact(args[1]);
 			if (named == null) {
-				RPTexts.send(viewer, RPTexts.ERROR + "Player not found.");
+				Texts.error(viewer, "char.player-not-found");
 				return true;
 			}
 			target = named;
@@ -307,22 +299,21 @@ public final class CharCommand {
 
 	private static boolean handleOverride(CommandSender sender, String label, String[] args) {
 		if (!sender.hasPermission(Cache.personaOverridePermission)) {
-			RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to override persona fields.");
+			Texts.error(sender, "char.not-permission-override-persona");
 			return true;
 		}
 		if (args.length < 4) {
-			RPTexts.send(sender, RPTexts.WARN + "Usage: /" + label
-					+ " override <player> <alias|tempalias|gender|description|namecolour|birthday|playtime> <value...>");
+			Texts.usage(sender, "char.usage-override-player-alias", "label", label);
 			return true;
 		}
 		Player target = Bukkit.getPlayerExact(args[1]);
 		if (target == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "Player not found.");
+			Texts.error(sender, "char.player-not-found");
 			return true;
 		}
 		PlayerData data = PlayerManager.get(target);
 		if (data == null || !data.hasActiveCharacter()) {
-			RPTexts.send(sender, RPTexts.ERROR + "That player has no active character.");
+			Texts.error(sender, "char.player-no-active-character");
 			return true;
 		}
 		RPCharacter character = data.getActiveCharacter();
@@ -343,8 +334,7 @@ public final class CharCommand {
 			case "playtime":
 				return overridePlaytime(sender, target, data, args);
 			default:
-				RPTexts.send(sender, RPTexts.ERROR
-						+ "Unknown field. Use alias, tempalias, gender, description, namecolour, birthday, or playtime.");
+				Texts.error(sender, "char.unknown-field-alias-tempalias");
 				return true;
 		}
 	}
@@ -354,8 +344,7 @@ public final class CharCommand {
 		if (aliasInput.equalsIgnoreCase("clear")) {
 			character.clearAlias();
 			RPCharacters.getPlayerManager().savePlayer(target);
-			RPTexts.send(sender, RPTexts.SUCCESS + "Cleared alias for " + RPTexts.WARN + target.getName()
-					+ RPTexts.SUCCESS + ".");
+			Texts.staff(sender, "char.cleared-alias", "player", target.getName());
 			return true;
 		}
 		String error = AliasValidator.validate(aliasInput, false);
@@ -365,8 +354,7 @@ public final class CharCommand {
 		}
 		character.setAlias(aliasInput);
 		RPCharacters.getPlayerManager().savePlayer(target);
-		RPTexts.send(sender, RPTexts.SUCCESS + "Set alias for " + RPTexts.WARN + target.getName()
-				+ RPTexts.SUCCESS + " to " + RPTexts.WARN + character.getAlias() + RPTexts.SUCCESS + ".");
+		Texts.staff(sender, "char.set-alias", "player", target.getName(), "alias", character.getAlias());
 		return true;
 	}
 
@@ -374,8 +362,7 @@ public final class CharCommand {
 		String aliasInput = String.join(" ", Arrays.copyOfRange(args, 3, args.length)).trim();
 		if (aliasInput.equalsIgnoreCase("clear")) {
 			TempAliasService.clear(target);
-			RPTexts.send(sender, RPTexts.SUCCESS + "Cleared temp alias for " + RPTexts.WARN + target.getName()
-					+ RPTexts.SUCCESS + ".");
+			Texts.staff(sender, "char.cleared-temp-alias", "player", target.getName());
 			return true;
 		}
 		String error = AliasValidator.validate(aliasInput, false);
@@ -388,22 +375,19 @@ public final class CharCommand {
 			RPTexts.send(sender, error);
 			return true;
 		}
-		RPTexts.send(sender, RPTexts.SUCCESS + "Set temp alias for " + RPTexts.WARN + target.getName()
-				+ RPTexts.SUCCESS + " to " + RPTexts.WARN + TempAliasService.getPlain(target) + RPTexts.SUCCESS + ".");
+		Texts.staff(sender, "char.set-temp-alias", "player", target.getName(), "name", TempAliasService.getPlain(target));
 		return true;
 	}
 
 	private static boolean overrideGender(CommandSender sender, Player target, RPCharacter character, String[] args) {
 		String value = resolveGenderValue(args[3]);
 		if (value == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "Invalid gender. Allowed: " + RPTexts.WARN
-					+ String.join(", ", Cache.personaGenders));
+			Texts.error(sender, "char.invalid-gender-allowed", "options", String.join(", ", Cache.personaGenders));
 			return true;
 		}
 		character.setGender(value);
 		RPCharacters.getPlayerManager().savePlayer(target);
-		RPTexts.send(sender, RPTexts.SUCCESS + "Set gender for " + RPTexts.WARN + target.getName()
-				+ RPTexts.SUCCESS + " to " + RPTexts.WARN + value + RPTexts.SUCCESS + ".");
+		Texts.staff(sender, "char.set-gender", "player", target.getName(), "value", value);
 		return true;
 	}
 
@@ -411,8 +395,7 @@ public final class CharCommand {
 		if (args[3].equalsIgnoreCase("clear")) {
 			character.setPersonaDescription(null);
 			RPCharacters.getPlayerManager().savePlayer(target);
-			RPTexts.send(sender, RPTexts.SUCCESS + "Cleared description for " + RPTexts.WARN + target.getName()
-					+ RPTexts.SUCCESS + ".");
+			Texts.staff(sender, "char.cleared-description", "player", target.getName());
 			return true;
 		}
 		String raw = String.join(" ", Arrays.copyOfRange(args, 3, args.length));
@@ -426,8 +409,7 @@ public final class CharCommand {
 		}
 		character.setPersonaDescription(text);
 		RPCharacters.getPlayerManager().savePlayer(target);
-		RPTexts.send(sender, RPTexts.SUCCESS + "Updated description for " + RPTexts.WARN + target.getName()
-				+ RPTexts.SUCCESS + ".");
+		Texts.staff(sender, "char.updated-description", "player", target.getName());
 		return true;
 	}
 
@@ -436,8 +418,7 @@ public final class CharCommand {
 			character.setNameColour(null);
 			character.setNameColourStaffOverride(false);
 			RPCharacters.getPlayerManager().savePlayer(target);
-			RPTexts.send(sender, RPTexts.SUCCESS + "Cleared name colour for " + RPTexts.WARN + target.getName()
-					+ RPTexts.SUCCESS + ".");
+			Texts.staff(sender, "char.cleared-name-colour", "player", target.getName());
 			return true;
 		}
 		List<String> hexArgs = Arrays.asList(Arrays.copyOfRange(args, 3, args.length));
@@ -453,8 +434,7 @@ public final class CharCommand {
 		character.setNameColour(NameColour.of(parsed));
 		character.setNameColourStaffOverride(true);
 		RPCharacters.getPlayerManager().savePlayer(target);
-		RPTexts.send(sender, RPTexts.SUCCESS + "Updated name colour for " + RPTexts.WARN + target.getName()
-				+ RPTexts.SUCCESS + ".");
+		Texts.staff(sender, "char.updated-name-colour", "player", target.getName());
 		return true;
 	}
 
@@ -462,15 +442,13 @@ public final class CharCommand {
 		if (args[3].equalsIgnoreCase("clear")) {
 			character.setBirthday(null);
 			RPCharacters.getPlayerManager().savePlayer(target);
-			RPTexts.send(sender, RPTexts.SUCCESS + "Cleared birthday for " + RPTexts.WARN + target.getName()
-					+ RPTexts.SUCCESS + ".");
+			Texts.staff(sender, "char.cleared-birthday", "player", target.getName());
 			return true;
 		}
 		String birthdayInput = String.join(" ", Arrays.copyOfRange(args, 3, args.length)).trim();
 		String birthdayIso = FantasyCalendar.parseBirthdayInput(birthdayInput);
 		if (birthdayIso == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "Invalid birthday. Use fantasy date format "
-					+ RPTexts.WARN + "DD.MM.YYYY" + RPTexts.ERROR + ".");
+			Texts.error(sender, "char.invalid-birthday-fantasy-date");
 			return true;
 		}
 		String validationError = BirthdayValidator.validateForCharacter(character, birthdayIso);
@@ -480,9 +458,7 @@ public final class CharCommand {
 		}
 		character.setBirthday(birthdayIso);
 		RPCharacters.getPlayerManager().savePlayer(target);
-		RPTexts.send(sender, RPTexts.SUCCESS + "Set birthday for " + RPTexts.WARN + target.getName()
-				+ RPTexts.SUCCESS + " to " + RPTexts.WARN
-				+ FantasyCalendar.formatBirthday(character.getBirthday()) + RPTexts.SUCCESS + ".");
+		Texts.staff(sender, "char.set-birthday", "player", target.getName(), "birthday", FantasyCalendar.formatBirthday(character.getBirthday()));
 		return true;
 	}
 
@@ -495,18 +471,14 @@ public final class CharCommand {
 		} else {
 			Integer parsed = parsePlaytimeSeconds(value);
 			if (parsed == null) {
-				RPTexts.send(sender, RPTexts.ERROR + "Invalid age. Use " + RPTexts.WARN + "30h" + RPTexts.ERROR + ", "
-						+ RPTexts.WARN + "1800s" + RPTexts.ERROR + ", decimal hours, or " + RPTexts.WARN + "clear"
-						+ RPTexts.ERROR + ".");
+				Texts.error(sender, "char.invalid-age-30h-1800s");
 				return true;
 			}
 			createdAt = (int) Math.max(0L, now - parsed);
 		}
 		data.setCreatedAtEpochSeconds(createdAt);
 		RPCharacters.getPlayerManager().savePlayer(target);
-		RPTexts.send(sender, RPTexts.SUCCESS + "Set account age for " + RPTexts.WARN + target.getName()
-				+ RPTexts.SUCCESS + " to " + RPTexts.WARN
-				+ net.tfminecraft.rpcharacters.utils.AgeFormatter.formatAge(data.getAgeSeconds()) + RPTexts.SUCCESS + ".");
+		Texts.staff(sender, "char.set-account-age", "player", target.getName(), "time", net.tfminecraft.rpcharacters.utils.AgeFormatter.formatAge(data.getAgeSeconds()));
 		return true;
 	}
 
@@ -534,7 +506,7 @@ public final class CharCommand {
 	private static RPCharacter requireActiveCharacter(Player player) {
 		PlayerData data = PlayerManager.get(player);
 		if (data == null || !data.hasActiveCharacter()) {
-			RPTexts.send(player, RPTexts.ERROR + "You must have an active character.");
+			Texts.error(player, "char.must-active-character");
 			return null;
 		}
 		return data.getActiveCharacter();
@@ -558,7 +530,7 @@ public final class CharCommand {
 			return false;
 		}
 		int remaining = cooldowns.getRemainingSeconds(player, field);
-		RPTexts.send(player, RPTexts.ERROR + "Wait " + RPTexts.WARN + remaining + RPTexts.ERROR + "s.");
+		Texts.denied(player, "char.wait-s", "remaining", remaining);
 		return true;
 	}
 
@@ -574,7 +546,7 @@ public final class CharCommand {
 		for (String arg : hexArgs) {
 			Optional<String> hex = NameColourParser.parse(arg);
 			if (hex.isEmpty()) {
-				RPTexts.send(sender, RPTexts.ERROR + "Invalid hex colour: " + RPTexts.WARN + arg);
+				Texts.error(sender, "char.invalid-hex-colour", "arg", arg);
 				return null;
 			}
 			parsed.add(hex.get());

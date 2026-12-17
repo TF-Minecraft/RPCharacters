@@ -13,7 +13,7 @@ import net.tfminecraft.rpcharacters.progress.CharacterProgressService;
 import net.tfminecraft.rpcharacters.progress.ProgressPools;
 import net.tfminecraft.rpcharacters.progress.ProgressRouting;
 import net.tfminecraft.rpcharacters.RPCharacters;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class ProfessionPointService {
 	private ProfessionPointService() {}
@@ -75,11 +75,9 @@ public final class ProfessionPointService {
 			return;
 		}
 		if (gained < 2) {
-			RPTexts.send(player, RPTexts.MUTED + "Gained " + RPTexts.WARN + "1 " + RPTexts.SUCCESS
-					+ definition.getName() + RPTexts.MUTED + " point!");
+			Texts.reward(player, "profession.gained-1-point", "definition", definition.getName());
 		} else {
-			RPTexts.send(player, RPTexts.MUTED + "Gained " + RPTexts.WARN + gained + " " + RPTexts.SUCCESS
-					+ definition.getName() + RPTexts.MUTED + " points!");
+			Texts.reward(player, "profession.gained-points", "gained", gained, "definition", definition.getName());
 		}
 	}
 

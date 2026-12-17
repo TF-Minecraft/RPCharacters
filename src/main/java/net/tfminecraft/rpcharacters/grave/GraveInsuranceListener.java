@@ -1,6 +1,7 @@
 package net.tfminecraft.rpcharacters.grave;
 
 import java.util.UUID;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -11,8 +12,6 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 
 public final class GraveInsuranceListener implements Listener {
 
@@ -44,26 +43,26 @@ public final class GraveInsuranceListener implements Listener {
 		if (GraveLoader.isInsuranceRequireTicketAtDeath()) {
 			UUID boundId = GraveInsuranceTickets.boundGrave(item);
 			if (boundId == null) {
-				send(player, GraveLoader.getMessageInsuranceNone());
+				Texts.info(player, "grave.insurance-none");
 				return;
 			}
 			grave = GraveManager.get().getById(boundId);
 			if (grave == null) {
 				unbind(player, item);
-				send(player, GraveLoader.getMessageInsuranceGone());
+				Texts.info(player, "grave.insurance-gone");
 				return;
 			}
 		} else {
 			// Simple tickets can be acquired after death; old bindings do not select the grave.
 			grave = GraveManager.get().findNewestByOwner(player.getUniqueId());
 			if (grave == null) {
-				send(player, GraveLoader.getMessageInsuranceNoGrave());
+				Texts.info(player, "grave.insurance-no-grave");
 				return;
 			}
 		}
 		UUID graveId = grave.getId();
 		if (!GraveLootRules.canRecover(player, grave)) {
-			send(player, GraveLoader.getMessageLocked());
+			Texts.denied(player, "grave.locked");
 			return;
 		}
 
@@ -87,12 +86,5 @@ public final class GraveInsuranceListener implements Listener {
 	private static void unbind(Player player, ItemStack item) {
 		GraveInsuranceTickets.unbind(item);
 		player.getInventory().setItemInMainHand(item);
-	}
-
-	private static void send(Player player, String message) {
-		if (player == null || message == null || message.isBlank()) {
-			return;
-		}
-		player.sendMessage(StringFormatter.formatHex(message.replace('&', '\u00A7')));
 	}
 }

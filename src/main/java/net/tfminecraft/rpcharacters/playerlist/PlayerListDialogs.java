@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.playerlist;
 
+import net.tfminecraft.rpcharacters.utils.Texts;
 import java.awt.image.BufferedImage;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -59,8 +60,7 @@ public final class PlayerListDialogs {
 	public static void openList(Player viewer) {
 		PlayerListSettings settings = Cache.playerList;
 		if (!viewer.hasPermission(settings.permission())) {
-			net.tfminecraft.rpcharacters.utils.RPTexts.send(viewer,
-					net.tfminecraft.rpcharacters.utils.RPTexts.ERROR + "You do not have permission to view the player list.");
+			Texts.error(viewer, "player-list.not-permission-view-player");
 			return;
 		}
 		List<Player> online = visiblePlayers(viewer, settings);
@@ -89,12 +89,12 @@ public final class PlayerListDialogs {
 				Integer.toString(online.size()))));
 		Dialog dialog = Dialog.create(builder -> builder.empty()
 				.base(DialogBase.builder(GuiText.component(format(settings.title())))
-						.externalTitle(Component.text("Online players"))
+						.externalTitle(Texts.part("player-list.online-players"))
 						.canCloseWithEscape(true)
 						.body(List.of(DialogBody.plainMessage(header, BODY_WIDTH)))
 						.build())
 				.type(DialogType.multiAction(buttons,
-						ActionButton.builder(Component.text("Close")).width(120).build(), columns)));
+						ActionButton.builder(Texts.part("player-list.close")).width(120).build(), columns)));
 		viewer.showDialog(dialog);
 	}
 
@@ -148,12 +148,12 @@ public final class PlayerListDialogs {
 				.append(GuiText.component(DisplayIdentityService.resolveDisplaySafe(target)));
 		return Dialog.create(builder -> builder.empty()
 				.base(DialogBase.builder(title)
-						.externalTitle(Component.text("Character"))
+						.externalTitle(Texts.part("player-list.character"))
 						.canCloseWithEscape(true)
 						.body(sheetSections(card, front).stream()
 								.map(section -> DialogBody.plainMessage(section, BODY_WIDTH)).toList())
 						.build())
-				.type(DialogType.notice(ActionButton.builder(Component.text("Back to player list"))
+				.type(DialogType.notice(ActionButton.builder(Texts.part("player-list.back-player-list"))
 						.width(160)
 						.action(DialogAction.customClick((response, audience) -> {
 							if (audience instanceof Player clicker) {
@@ -208,17 +208,16 @@ public final class PlayerListDialogs {
 				.append(Component.newline())
 				.append(Component.text("(" + player.getName() + ")", NamedTextColor.GRAY))
 				.append(Component.newline())
-				.append(GuiText.component((tag.isEmpty() ? "§7No rank" : tag)
+				.append(GuiText.component((tag.isEmpty() ? Texts.line("player-list.no-rank") : tag)
 						+ "§r§8  |  " + pingColour(ping) + ping + "ms"));
 		if (HiddenCharacterListing.isConcealed(player)) {
 			// Only holders of the hidden permission (and the player) see this entry.
 			tooltip.append(Component.newline())
-					.append(GuiText.component("§8Hidden character: §7"
-							+ DisplayIdentityService.resolveCharacterName(player)));
+					.append(GuiText.component(Texts.line("player-list.hidden-character", "name", DisplayIdentityService.resolveCharacterName(player))));
 		}
 		if (canViewProfile) {
 			tooltip.append(Component.newline())
-					.append(Component.text("Click to view their character", NamedTextColor.DARK_GRAY));
+					.append(Texts.part("player-list.click-view-character"));
 		}
 		return tooltip.build();
 	}

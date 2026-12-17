@@ -16,7 +16,7 @@ import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Chat prompt for a skin description, started by shift-clicking a skin in the wardrobe menu
@@ -39,12 +39,8 @@ public final class WardrobeDescriptionInput implements Listener {
 		PENDING.put(player.getUniqueId(),
 			new Pending(pd.getActiveCharacter().getId(), slot, System.currentTimeMillis()));
 		String label = WardrobeService.labelForSlot(WardrobeCache.get(player), slot);
-		RPTexts.send(player, RPTexts.WARN + "Type the description others read while you wear "
-			+ label + " in chat.");
-		RPTexts.send(player, RPTexts.MUTED + "Between " + RPTexts.WARN + Cache.characterDescriptionMinLength
-			+ RPTexts.MUTED + " and " + RPTexts.WARN + Cache.characterDescriptionMaxLength
-			+ RPTexts.MUTED + " characters. Type " + RPTexts.WARN + "clear" + RPTexts.MUTED
-			+ " to use your character description, or " + RPTexts.WARN + "cancel" + RPTexts.MUTED + ".");
+		Texts.prompt(player, "wardrobe.type-description-others-read", "label", label);
+		Texts.info(player, "wardrobe.between-characters-type-clear", "min", Cache.characterDescriptionMinLength, "max", Cache.characterDescriptionMaxLength);
 	}
 
 	public static boolean isPending(Player player) {
@@ -86,19 +82,19 @@ public final class WardrobeDescriptionInput implements Listener {
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()
 				|| !pd.getActiveCharacter().getId().equalsIgnoreCase(pending.characterId())) {
-			RPTexts.send(player, RPTexts.ERROR + "Your active character changed. Open the wardrobe again.");
+			Texts.error(player, "wardrobe.active-character-changed-open");
 			return;
 		}
 		String text = message == null ? "" : message.trim();
 		if (text.equalsIgnoreCase("cancel")) {
-			RPTexts.send(player, RPTexts.MUTED + "Description unchanged.");
+			Texts.info(player, "wardrobe.description-unchanged");
 			return;
 		}
 		if (!WardrobeDescriptions.submit(player, pending.slot(), text)) {
 			// The text was refused: ask again, like the clue prompt does.
 			PENDING.put(player.getUniqueId(),
 				new Pending(pending.characterId(), pending.slot(), System.currentTimeMillis()));
-			RPTexts.send(player, RPTexts.MUTED + "Type it again, or " + RPTexts.WARN + "cancel" + RPTexts.MUTED + ".");
+			Texts.prompt(player, "wardrobe.type-again-cancel");
 		}
 	}
 

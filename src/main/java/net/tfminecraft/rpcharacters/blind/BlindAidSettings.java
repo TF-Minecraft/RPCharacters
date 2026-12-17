@@ -7,8 +7,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
-
 /** Values from blind.yml: help for characters with the Blind trait, who keep the Blindness fog. */
 public record BlindAidSettings(
 		boolean enabled,
@@ -33,8 +31,6 @@ public record BlindAidSettings(
 		int warnLookAhead,
 		int warnDropDepth,
 		long warnCooldownMillis,
-		String warnDropMessage,
-		String warnHazardMessage,
 		String warnSound) {
 
 	public static BlindAidSettings defaults() {
@@ -66,8 +62,6 @@ public record BlindAidSettings(
 				Math.max(1, c.getInt("warnings.look-ahead", 3)),
 				Math.max(1, c.getInt("warnings.drop-depth", 3)),
 				Math.max(0, Math.round(c.getDouble("warnings.cooldown-seconds", 3) * 1000)),
-				StringFormatter.formatHex(c.getString("warnings.drop-message", "&cThe ground falls away ahead.")),
-				StringFormatter.formatHex(c.getString("warnings.hazard-message", "&6Something dangerous is just ahead.")),
 				sound(c.getString("warnings.sound"), "minecraft:block.note_block.bass"));
 	}
 

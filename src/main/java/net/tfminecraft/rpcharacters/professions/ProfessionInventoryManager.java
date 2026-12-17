@@ -3,7 +3,6 @@ package net.tfminecraft.rpcharacters.professions;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -16,12 +15,9 @@ import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class ProfessionInventoryManager {
-
-	private static String t(String raw) {
-		return RPTexts.formatGui(raw);
-	}
 
 	// Keep the existing legacy text representation, formatting, and exact-string comparisons.
 	@SuppressWarnings("deprecation")
@@ -29,11 +25,11 @@ public final class ProfessionInventoryManager {
 		PlayerData pd = PlayerManager.get(player);
 		RPCharacter character = pd != null ? pd.getActiveCharacter() : null;
 		if (character == null) {
-			RPTexts.send(player, RPTexts.ERROR + "You need an active character to use professions.");
+			Texts.error(player, "profession-menu.need-active-character-professions");
 			return;
 		}
-		Inventory inventory = RPCharacters.plugin.getServer().createInventory(null, 27,
-				ChatColor.DARK_GRAY + "Profession Menu");
+		Inventory inventory = RPCharacters.plugin.getServer().createInventory(new ProfessionMenuHolder(null), 27,
+				Texts.menuTitle("profession-menu.title"));
 		int slot = 0;
 		for (ProfessionDefinition profession : ProfessionRegistry.getProfessions()) {
 			ItemStack menuItem = new ItemStack(profession.getMenuItem());
@@ -41,15 +37,14 @@ public final class ProfessionInventoryManager {
 			int freePoints = ProfessionPointService.getFreePoints(player, profession.getId());
 			List<String> lore = meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
 			lore.add(RPTexts.spacer());
-			lore.add(t(RPTexts.GUI_WARN + "Free Points" + RPTexts.GUI_ACCENT + ": " + RPTexts.GUI_SUCCESS + freePoints));
+			lore.add(Texts.line("profession-menu.free-points", "points", freePoints));
 			meta.setLore(lore);
 			menuItem.setItemMeta(meta);
 			inventory.setItem(slot++, menuItem);
 		}
 		ItemStack spentItem = new ItemStack(Material.EMERALD, 1);
 		ItemMeta spentMeta = spentItem.getItemMeta();
-		spentMeta.setDisplayName(t(RPTexts.GUI_SUCCESS + "Spent Points: " + character.getTotalSpentPoints() + "/"
-				+ Cache.professionMaxSpendingPoints));
+		spentMeta.setDisplayName(Texts.line("profession-menu.spent-points", "points", character.getTotalSpentPoints(), "max", Cache.professionMaxSpendingPoints));
 		spentItem.setItemMeta(spentMeta);
 		inventory.setItem(26, spentItem);
 		player.openInventory(inventory);
@@ -63,15 +58,15 @@ public final class ProfessionInventoryManager {
 		if (character == null) {
 			return;
 		}
-		Inventory inventory = RPCharacters.plugin.getServer().createInventory(null, 54,
-				ChatColor.DARK_GRAY + profession.getName() + " Menu");
+		Inventory inventory = RPCharacters.plugin.getServer().createInventory(new ProfessionMenuHolder(profession), 54,
+				Texts.menuTitle("profession-menu.profession-title", "profession", profession.getName()));
 		int slot = 0;
 		for (ProfessionUpgradeDefinition upgrade : profession.getUpgrades()) {
 			inventory.setItem(slot++, ProfessionLoreBuilder.buildUpgradeItem(upgrade, character));
 		}
 		ItemStack back = new ItemStack(Material.BARRIER, 1);
 		ItemMeta backMeta = back.getItemMeta();
-		backMeta.setDisplayName(t(RPTexts.ERROR + "Back"));
+		backMeta.setDisplayName(Texts.button("back"));
 		back.setItemMeta(backMeta);
 		inventory.setItem(53, back);
 		player.openInventory(inventory);

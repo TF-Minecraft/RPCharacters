@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.managers;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import java.util.*;
@@ -84,7 +85,7 @@ class PointListenersRuntimeTest {
         players.when(() -> PlayerManager.get(player)).thenReturn(data); data.getCharacters().clear();
         invoke(attribute, event(Action.RIGHT_CLICK_AIR, EquipmentSlot.HAND));
         assertEquals(2, player.getInventory().getItemInMainHand().getAmount());
-        assertTrue(player.nextMessage().contains("active character")); attributes.verifyNoInteractions(); skills.verifyNoInteractions();
+        Said.part(player,"active character"); attributes.verifyNoInteractions(); skills.verifyNoInteractions();
     }
 
     @ParameterizedTest @ValueSource(booleans = {true, false})
@@ -108,7 +109,7 @@ class PointListenersRuntimeTest {
         tome(2); player.getInventory().setItemInMainHand(new ItemStack(Material.BOOK, 2));
         var event = event(Action.RIGHT_CLICK_AIR, EquipmentSlot.HAND); invoke(attribute, event);
         assertTrue(event.isCancelled()); assertEquals(2, player.getInventory().getItemInMainHand().getAmount());
-        assertTrue(player.nextMessage().contains("right now"));
+        Said.part(player,"right now");
     }
 
     @Test void attributeSpendCapturesAllocationThenReappliesRemainingPoints() {

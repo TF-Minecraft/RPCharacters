@@ -86,7 +86,7 @@ class InventoryManagerViewsTest extends InventoryFixture {
 
     @Test void profileDistinguishesActiveEmptyLockedAndOverLimitSlots() {
         manager.profileView(player,player); assertFilled(top()); assertEquals(Material.PLAYER_HEAD,top().getItem(0).getType());
-        assertEquals("char-1",tag(top().getItem(10),"character_id")); assertEquals("Empty Slot",name(top().getItem(11))); assertEquals("LOCKED",name(top().getItem(12))); assertEquals(Material.SKELETON_SKULL,top().getItem(26).getType());
+        assertEquals("char-1",tag(top().getItem(10),"character_id")); assertEquals("Empty Slot",name(top().getItem(11))); assertEquals("Locked",name(top().getItem(12))); assertEquals(Material.SKELETON_SKULL,top().getItem(26).getType());
         slots.when(() -> CharacterSlotService.shouldShowLockedSlot(2,2)).thenReturn(false); manager.profileView(player,player); assertEquals(Material.GRAY_STAINED_GLASS_PANE,top().getItem(12).getType());
         when(data.getCharacters(Status.ALIVE)).thenReturn(List.of(character,character,character)); slots.when(() -> CharacterSlotService.getMaxAliveCharacters(player)).thenReturn(1);
         manager.profileView(player,player); assertTrue(lore(top().getItem(10)).contains("Over slot limit")); assertTrue(lore(top().getItem(12)).contains("Over slot limit"));
@@ -95,10 +95,10 @@ class InventoryManagerViewsTest extends InventoryFixture {
     @Test void selectionViewsRenderLabelsOptionsAndRefreshSelectionState() {
         var stage=mock(SelectionStage.class); when(stage.getSize()).thenReturn(27); when(stage.getSlots()).thenReturn(List.of(10,11,12));
         var option=option("human","race",false); when(stage.getOptions()).thenReturn(List.of(option)); when(stage.getKey()).thenReturn("race");
-        manager.selectionView(player,stage,creation); assertEquals(Material.RED_CONCRETE,top().getItem(10).getType()); assertNull(top().getItem(11)); assertEquals("CONFIRM",name(top().getItem(26))); assertEquals("Cancel Creation",name(top().getItem(18)));
+        manager.selectionView(player,stage,creation); assertEquals(Material.RED_CONCRETE,top().getItem(10).getType()); assertNull(top().getItem(11)); assertEquals("Confirm",name(top().getItem(26))); assertEquals("Cancel Creation",name(top().getItem(18)));
         assertSame(stage,((RPCHolder)top().getHolder()).getStage()); when(option.isSelected()).thenReturn(true); manager.selectionUpdate(top(),player,stage,creation); assertEquals(Material.GREEN_CONCRETE,top().getItem(10).getType());
         when(stage.getKey()).thenReturn(" "); when(stage.getTarget()).thenReturn("race"); manager.selectionView(player,stage,null); assertTrue(plain(player.getOpenInventory().getTitle()).contains("Race Selection")); assertNull(top().getItem(18));
-        when(stage.getKey()).thenReturn(null); when(stage.getTarget()).thenReturn(null); manager.selectionView(player,stage,null); assertTrue(plain(player.getOpenInventory().getTitle()).contains("Selection Selection"));
+        when(stage.getKey()).thenReturn(null); when(stage.getTarget()).thenReturn(null); manager.selectionView(player,stage,null); assertTrue(plain(player.getOpenInventory().getTitle()).contains("Character Selection"));
     }
 
     @Test void attributeViewsClearStaleItemsAndPlaceControlsInConfiguredSlots() {

@@ -12,6 +12,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /** {@code /estate}: players collect inheritances; staff with {@code rpchar.estate.admin} run the estate tools. */
 final class EstateCommand implements TabExecutor {
@@ -34,15 +35,28 @@ final class EstateCommand implements TabExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String sub = args.length == 0 ? "" : args[0].toLowerCase(java.util.Locale.ROOT);
         if (sub.equals("collect") && args.length == 1) {
-            if (!(sender instanceof Player player)) return reply(sender, "Only a player can collect an inheritance.");
+            if (!(sender instanceof Player player)) {
+                Texts.playersOnly(sender);
+                return true;
+            }
             Optional<UUID> character = currentCharacter.apply(player);
-            if (character.isEmpty()) return reply(sender, "Play the character that inherited, then collect.");
-            return reply(sender, collections.collect(player, character.get()));
+            if (character.isEmpty()) {
+                Texts.error(player, "estate.wrong-character");
+                return true;
+            }
+            Texts.info(player, "estate.collect-answer", "text", collections.collect(player, character.get()));
+            return true;
         }
-        if (!sender.hasPermission(PERMISSION)) return reply(sender, "Use /estate collect to collect an inheritance.");
-        if (!STAFF.contains(sub)) return reply(sender, "Usage: /estate " + String.join("|", STAFF));
+        if (!sender.hasPermission(PERMISSION)) {
+            Texts.usage(sender, "estate.usage-player");
+            return true;
+        }
+        if (!STAFF.contains(sub)) {
+            Texts.usage(sender, "estate.usage", "commands", String.join("|", STAFF));
+            return true;
+        }
         if (sub.equals("list")) {
-            staff.list(args.length > 1 ? args[1] : null).forEach(sender::sendMessage);
+            staff.list(args.length > 1 ? args[1] : null).forEach(line -> Texts.list(sender, "estate.staff-line", "text", line));
             return true;
         }
         if (args.length < 2) return reply(sender, "Name the estate: a death ID, character ID or dead character's name.");
@@ -54,7 +68,7 @@ final class EstateCommand implements TabExecutor {
         String[] rest = Arrays.copyOfRange(args, resolved.end(), args.length);
         return switch (sub) {
             case "show" -> {
-                staff.show(record).forEach(sender::sendMessage);
+                staff.show(record).forEach(line -> Texts.list(sender, "estate.staff-line", "text", line));
                 yield true;
             }
             case "hold" -> reply(sender, staff.hold(record, by));
@@ -82,7 +96,7 @@ final class EstateCommand implements TabExecutor {
     }
 
     private static boolean reply(CommandSender sender, String message) {
-        sender.sendMessage(message);
+        Texts.staff(sender, "common.staff-done", "text", message);
         return true;
     }
 

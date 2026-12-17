@@ -10,7 +10,7 @@ import org.bukkit.entity.Player;
 import net.Indyuce.mmocore.MMOCore;
 import net.Indyuce.mmocore.api.player.profess.PlayerClass;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * {@code /rpcharacter admin assignclass|releaseclass <player> <classId>}: staff put a player's active
@@ -36,42 +36,34 @@ public final class ClassUnlockCommand {
 	public static boolean handle(CommandSender sender, String[] args, int index) {
 		boolean unlock = args[index - 1].equalsIgnoreCase(UNLOCK) || args[index - 1].equalsIgnoreCase(OLD_UNLOCK);
 		if (args.length != index + 2) {
-			RPTexts.send(sender, RPTexts.ERROR + "Usage: /rpcharacter admin " + (unlock ? UNLOCK : LOCK)
-					+ " <player> <classId>");
+			Texts.usage(sender, "class-admin.usage-rpcharacter-admin-player", "subcommand", (unlock ? UNLOCK : LOCK));
 			return true;
 		}
 		Player player = Bukkit.getPlayerExact(args[index]);
 		RPCharacter character = ClassUnlocks.activeCharacter(player);
 		if (character == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "No online player with an active living character named "
-					+ RPTexts.WARN + args[index] + RPTexts.ERROR + ".");
+			Texts.error(sender, "class-admin.no-online-player-active", "input", args[index]);
 			return true;
 		}
 		String id = ClassUnlocks.normalise(args[index + 1]);
 		PlayerClass playerClass = MMOCore.plugin.classManager.get(id);
 		if (unlock && playerClass == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "No class by the id " + RPTexts.WARN + id + RPTexts.ERROR + ".");
+			Texts.error(sender, "class-admin.no-class-id", "id", id);
 			return true;
 		}
 		String name = playerClass == null ? id : ClassPickService.className(playerClass);
-		String who = RPTexts.WARN + character.getName() + RPTexts.MUTED + " (" + player.getName() + ")";
+		String who = Texts.line("class-admin.character", "name", character.getName(), "player", player.getName());
 		boolean playing = playerClass != null && id.equalsIgnoreCase(character.getMMOClass());
 		if (unlock ? ClassUnlocks.isUnlocked(player, id) && playing : !ClassUnlocks.isUnlocked(player, id)) {
-			RPTexts.send(sender, RPTexts.WARN + name + RPTexts.MUTED + " is already " + (unlock ? "assigned to" : "released for")
-					+ " " + who + RPTexts.MUTED + ".");
+			Texts.staff(sender, unlock ? "class-admin.already-assigned" : "class-admin.already-released", "class_name", name, "who", who);
 			return true;
 		}
 		if (!(unlock ? ClassUnlocks.assign(player, id) : ClassUnlocks.lock(player, id))) {
-			RPTexts.send(sender, RPTexts.ERROR + "Could not " + (unlock ? "assign " + name + RPTexts.ERROR + " to " : "save ")
-					+ RPTexts.WARN + character.getName() + RPTexts.ERROR + ". See the console.");
+			Texts.error(sender, unlock ? "class-admin.could-not-assign" : "class-admin.could-not-release",
+					"class_name", name, "character", character.getName());
 			return true;
 		}
-		RPTexts.send(sender, unlock
-				? RPTexts.SUCCESS + "Assigned " + name + RPTexts.SUCCESS + " to " + who + RPTexts.SUCCESS
-						+ ". They are bound to it until released."
-				: RPTexts.SUCCESS + "Released " + name + RPTexts.SUCCESS + " for " + who + RPTexts.SUCCESS
-						+ ". They keep it for now, but can change class in " + RPTexts.COMMAND + "/class"
-						+ RPTexts.SUCCESS + " and can't pick it back.");
+		Texts.staff(sender, unlock ? "class-admin.assigned" : "class-admin.released", "class_name", name, "who", who);
 		return true;
 	}
 

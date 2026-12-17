@@ -74,7 +74,7 @@ public final class TraitChangeService {
 		if (message != null && !message.isBlank()) {
 			return message;
 		}
-		return RPTexts.WARN + "You gained the trait " + trait.getName() + RPTexts.WARN + ".";
+		return Texts.line("trait.gained-trait", "trait", trait.getName());
 	}
 
 	public static void sendLostMessage(Player player, Trait trait) {
@@ -86,7 +86,7 @@ public final class TraitChangeService {
 		if (message != null && !message.isBlank()) {
 			return message;
 		}
-		return RPTexts.ERROR + "You lost the trait " + trait.getName() + RPTexts.ERROR + ".";
+		return Texts.errorText("trait.lost-trait", "trait", trait.getName());
 	}
 
 	public static boolean replaceInjuryWithProsthetic(Player player, RPCharacter character, String injuryId,

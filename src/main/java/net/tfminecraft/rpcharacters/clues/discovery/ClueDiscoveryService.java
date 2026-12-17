@@ -9,9 +9,9 @@ import net.tfminecraft.rpcharacters.loaders.ClueDiscoveryLoader;
 import net.tfminecraft.rpcharacters.managers.SpawnedClueManager;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.objects.SpawnedClue;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
 import net.tfminecraft.rpcharacters.objects.attributes.AttributeModifier;
 import net.tfminecraft.rpcharacters.objects.MagnifyingGlassDefinition;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class ClueDiscoveryService {
 
@@ -47,10 +47,7 @@ public final class ClueDiscoveryService {
 		clue.markDiscovered(charUuid);
 		SpawnedClueManager.get().markDirty();
 
-		String msg = ClueDiscoveryLoader.getSettings().getMessageDiscovered();
-		if (msg != null && !msg.isBlank()) {
-			RPTexts.send(player, msg);
-		}
+		Texts.info(player, "clue.discovered");
 
 		ClueDiscoveryVisualManager.get().refreshViewer(player);
 		return true;

@@ -14,6 +14,7 @@ import net.tfminecraft.rpcharacters.chat.ChatFormatter;
 import net.tfminecraft.rpcharacters.speechbubble.fake.FakeBubbleManager;
 import net.tfminecraft.rpcharacters.speechbubble.fake.ProtocolLibBridge;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class SmartMessageService {
 
@@ -133,7 +134,7 @@ public final class SmartMessageService {
 		}
 
 		if (heardCount == 0) {
-			RPTexts.send(sender, RPTexts.ERROR + "No one can hear you in this channel.");
+			Texts.error(sender, "chat.no-one-hear-channel");
 			if (SmartMessageDebug.isEnabled()) {
 				SmartMessageDebug.log("deliver-end", "heardCount=0");
 			}

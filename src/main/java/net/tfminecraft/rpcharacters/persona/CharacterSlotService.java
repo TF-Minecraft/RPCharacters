@@ -11,7 +11,7 @@ import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.objects.PermissionGroupDefinition;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.enums.Status;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class CharacterSlotService {
 
@@ -85,13 +85,13 @@ public final class CharacterSlotService {
 	public static String getUnlockRequirementLore(int slotIndex) {
 		Optional<PermissionGroupDefinition> group = getMinimumVisibleUnlockGroup(slotIndex);
 		if (group.isEmpty()) {
-			return RPTexts.formatGui(RPTexts.MUTED + "Requires a higher rank");
+			return Texts.line("menu.requires-higher-rank");
 		}
 		String rawName = group.get().getDisplayName();
 		if (rawName == null || rawName.isBlank()) {
 			rawName = group.get().getId();
 		}
-		return RPTexts.formatGui(RPTexts.MUTED + "Requires at least " + formatGroupDisplayName(rawName));
+		return Texts.line("menu.requires-least", "rank", formatGroupDisplayName(rawName));
 	}
 
 	static String formatGroupDisplayName(String raw) {

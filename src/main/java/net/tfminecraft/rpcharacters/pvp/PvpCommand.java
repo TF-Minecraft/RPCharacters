@@ -23,10 +23,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.tfminecraft.rpcharacters.loaders.PvpLoader;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
@@ -34,6 +30,8 @@ import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.tutorial.TutorialService;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
+import net.tfminecraft.tlibs.feedback.MessageType;
 import net.tfminecraft.tlibs.character.CharacterSessionStartEvent;
 
 public final class PvpCommand implements CommandExecutor, TabCompleter, Listener {
@@ -52,7 +50,7 @@ public final class PvpCommand implements CommandExecutor, TabCompleter, Listener
 			return false;
 		}
 		if (!(sender instanceof Player player)) {
-			RPTexts.send(sender, PvpLoader.getPlayersOnly());
+			Texts.playersOnly(sender);
 			return true;
 		}
 		if (args.length == 0) {
@@ -89,77 +87,64 @@ public final class PvpCommand implements CommandExecutor, TabCompleter, Listener
 	}
 
 	private void sendUsage(Player player) {
-		RPTexts.send(player, PvpLoader.getUsage());
+		Texts.usage(player, "pvp.usage");
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()) {
 			return;
 		}
 		String mode = pd.getActiveCharacter().isPvpLethal() ? "lethal" : "nonlethal";
-		RPTexts.send(player, PvpLoader.getCurrent().replace("{mode}", mode));
+		Texts.info(player, "pvp.current", "mode", mode);
 	}
 
 	/** Lethal is never switched on directly: the player reads the warning and confirms it. */
 	private void requestLethal(Player player) {
 		RPCharacter character = activeCharacter(player);
 		if (character == null) {
-			RPTexts.send(player, PvpLoader.getNoCharacter());
+			Texts.error(player, "pvp.no-character");
 			return;
 		}
 		if (character.isPvpLethal()) {
-			RPTexts.send(player, PvpLoader.getAlreadyLethal());
+			Texts.info(player, "pvp.already-lethal");
 			return;
 		}
 		lethalRequests.put(player.getUniqueId(), new LethalRequest(character.getId(),
 				System.currentTimeMillis() + PvpLoader.getLethalConfirmMs()));
-		for (String line : PvpLoader.getLethalWarning().split("\\R|\\\\n")) {
-			RPTexts.send(player, line);
-		}
-		String seconds = String.valueOf(PvpLoader.getLethalConfirmSeconds());
-		// Only the button runs the command; children would inherit its click.
-		player.sendMessage(Component.empty()
-				.append(legacy(PvpLoader.getLethalConfirmButton())
-						.clickEvent(ClickEvent.runCommand("/" + COMMAND + " lethal " + CONFIRM))
-						.hoverEvent(HoverEvent.showText(legacy(PvpLoader.getLethalConfirmHover()))))
-				.append(Component.space())
-				.append(legacy(PvpLoader.getLethalConfirmPrompt().replace("{seconds}", seconds))));
+		int seconds = PvpLoader.getLethalConfirmSeconds();
+		Texts.warning(player, "pvp.lethal-warning");
+		Texts.confirm(player, "pvp.lethal-confirm-prompt", "seconds", seconds);
 	}
 
 	private void confirmLethal(Player player) {
 		LethalRequest request = lethalRequests.remove(player.getUniqueId());
 		RPCharacter character = activeCharacter(player);
 		if (character == null) {
-			RPTexts.send(player, PvpLoader.getNoCharacter());
+			Texts.error(player, "pvp.no-character");
 			return;
 		}
 		// The confirmation only covers the character the warning was shown for.
 		if (request == null || System.currentTimeMillis() >= request.expiresAtMs()
 				|| !request.characterId().equals(character.getId())) {
-			RPTexts.send(player, PvpLoader.getLethalConfirmNone()
-					.replace("{seconds}", String.valueOf(PvpLoader.getLethalConfirmSeconds())));
+			Texts.error(player, "pvp.lethal-confirm-none", "seconds", PvpLoader.getLethalConfirmSeconds());
 			return;
 		}
 		character.setPvpLethal(true);
-		RPTexts.send(player, PvpLoader.getLethal());
+		Texts.warning(player, "pvp.lethal");
 	}
 
 	private void setNonlethal(Player player) {
 		lethalRequests.remove(player.getUniqueId());
 		RPCharacter character = activeCharacter(player);
 		if (character == null) {
-			RPTexts.send(player, PvpLoader.getNoCharacter());
+			Texts.error(player, "pvp.no-character");
 			return;
 		}
 		character.setPvpLethal(false);
-		RPTexts.send(player, PvpLoader.getNonlethal());
+		Texts.success(player, "pvp.nonlethal");
 	}
 
 	private static RPCharacter activeCharacter(Player player) {
 		PlayerData pd = PlayerManager.get(player);
 		return pd != null && pd.hasActiveCharacter() ? pd.getActiveCharacter() : null;
-	}
-
-	private static Component legacy(String raw) {
-		return LegacyComponentSerializer.legacySection().deserialize(RPTexts.formatDisplay(raw));
 	}
 
 	private void startWarning(Player player) {
@@ -181,20 +166,17 @@ public final class PvpCommand implements CommandExecutor, TabCompleter, Listener
 		PvpSituations.track(situation);
 		tasksBySituation.put(situation, new ArrayList<>());
 
-		String warning = PvpLoader.getStartWarning()
-				.replace("{seconds}", String.valueOf(PvpLoader.getStartWarnSeconds()));
-		broadcast(targets, warning);
+		broadcast(targets, MessageType.WARNING, "pvp.start-warning", "seconds", PvpLoader.getStartWarnSeconds());
 		int situationMinutes = PvpLoader.getStartActiveMinutes();
 		if (situationMinutes > 0) {
-			broadcast(targets, PvpLoader.getSituationDuration()
-					.replace("{minutes}", String.valueOf(situationMinutes)));
+			broadcast(targets, MessageType.INFO, "pvp.situation-duration", "minutes", situationMinutes);
 		}
 		for (UUID id : targets) {
 			Player online = Bukkit.getPlayer(id);
 			if (online != null) {
 				int cooldownHours = PvpLoader.getSameTargetCooldownHours();
-				String cooldown = cooldownHours <= 0 ? "no extra time"
-						: cooldownHours == 1 ? "1 hour" : cooldownHours + " hours";
+				String cooldown = cooldownHours <= 0 ? Texts.plain("pvp.no-extra-time")
+						: cooldownHours == 1 ? Texts.plain("pvp.hour") : Texts.plain("pvp.hours", "count", cooldownHours);
 				TutorialService.show(online, TutorialService.PVP_STRIKES, Map.of(
 						"seconds", String.valueOf(PvpLoader.getDecisionSeconds()),
 						"time", PvpStrikeService.formatDuration(PvpLoader.getDecisionSeconds()),
@@ -214,7 +196,7 @@ public final class PvpCommand implements CommandExecutor, TabCompleter, Listener
 					if (!situation.isOpen()) {
 						return;
 					}
-					broadcast(targets, PvpLoader.getCountdown().replace("{count}", String.valueOf(n)));
+					broadcast(targets, MessageType.WARNING, "pvp.countdown", "count", n);
 				}
 			}.runTaskLater(RPCharacters.plugin, delaySeconds * 20L));
 		}
@@ -233,14 +215,14 @@ public final class PvpCommand implements CommandExecutor, TabCompleter, Listener
 	private void endSituation(Player player) {
 		PvpSituation situation = PvpSituations.openFor(player.getUniqueId());
 		if (situation == null) {
-			RPTexts.send(player, PvpLoader.getNoSituation());
+			Texts.error(player, "pvp.no-situation");
 			return;
 		}
 		boolean started = situation.hasStarted();
 		List<UUID> participants = List.copyOf(situation.participants());
 		finish(situation);
 		if (!started) {
-			broadcast(participants, PvpLoader.getStartCancelled());
+			broadcast(participants, MessageType.INFO, "pvp.start-cancelled");
 		}
 	}
 
@@ -257,8 +239,8 @@ public final class PvpCommand implements CommandExecutor, TabCompleter, Listener
 		if (recipients.isEmpty()) {
 			return;
 		}
-		String title = PvpLoader.getEndedTitle();
-		String subtitle = PvpLoader.getEndedSubtitle();
+		String title = Texts.line("pvp.ended-title");
+		String subtitle = Texts.line("pvp.ended-subtitle");
 		for (UUID id : recipients) {
 			Player online = Bukkit.getPlayer(id);
 			if (online != null && online.isOnline()) {
@@ -293,17 +275,17 @@ public final class PvpCommand implements CommandExecutor, TabCompleter, Listener
 		tasks.add(task);
 	}
 
-	private void broadcast(List<UUID> targets, String raw) {
+	private void broadcast(List<UUID> targets, MessageType type, String key, Object... values) {
 		for (UUID id : targets) {
 			Player online = Bukkit.getPlayer(id);
 			if (online != null && online.isOnline()) {
-				RPTexts.send(online, raw);
+				Texts.get(key, type, values).send(online);
 			}
 		}
 	}
 
 	private void broadcastStartedTitle(List<UUID> targets, PvpSituation situation) {
-		String title = PvpLoader.getStartedTitle();
+		String title = Texts.line("pvp.started-title");
 		List<UUID> started = new ArrayList<>();
 		for (UUID id : targets) {
 			Player online = Bukkit.getPlayer(id);

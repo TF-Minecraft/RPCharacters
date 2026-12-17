@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.classpick;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -91,11 +92,18 @@ class ClassPickAdminCommandTest {
         assertTrue(run()); assertTrue(messages(staff).contains("Usage: /rpcharacter admin classpicks"));
         assertTrue(run("Target", "paid", "1", "extra")); assertTrue(messages(staff).contains("Usage"));
         assertTrue(run("Nobody")); assertTrue(messages(staff).contains("No online player called Nobody"));
-        assertTrue(run("Classless")); assertTrue(messages(staff).contains("No active character for Classless"));
+        assertTrue(run("Classless")); assertTrue(messages(staff).contains("Classless has no active character"));
         assertTrue(run("Target", "wipe")); assertTrue(messages(staff).contains("Usage"));
         assertTrue(run("Target", "paid")); assertTrue(messages(staff).contains("Usage"));
         assertTrue(run("Target", "reset", "now")); assertTrue(messages(staff).contains("Usage"));
         verify(playerManager, never()).savePlayer(any());
+    }
+
+    @Test void aStageWithoutALockTimeIsAlwaysFree() throws Exception {
+        new StageLoader().load(Files.writeString(directory.resolve("stages.yml"), """
+            class_selection_stage: {type: SELECTION, target: class, revision: 2}
+            """).toFile());
+        grant(); assertTrue(run("Target")); Said.part(staff, "Free class changes: always");
     }
 
     @Test void withoutAnActionItShowsTheCharactersPickState() {

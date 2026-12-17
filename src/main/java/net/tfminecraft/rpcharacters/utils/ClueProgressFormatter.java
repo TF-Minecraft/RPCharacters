@@ -10,21 +10,16 @@ public final class ClueProgressFormatter {
 	public static String guiTitle(RPCharacter character) {
 		int stored = character.getPlayerClues().size();
 		int required = character.getCluesNeeded();
-		return RPTexts.formatGui(RPTexts.MUTED + "Clues (" + RPTexts.GUI_WARN + required + RPTexts.MUTED + "/"
-				+ RPTexts.GUI_WARN + required + RPTexts.MUTED + " required · " + RPTexts.GUI_WARN + stored
-				+ RPTexts.MUTED + " stored, max " + RPTexts.GUI_WARN + Cache.maxClues + RPTexts.MUTED + ")");
+		return Texts.menuTitle("clue.menu-title", "required", required, "stored", stored, "max", Cache.maxClues);
 	}
 
 	public static String progressLine(RPCharacter character) {
 		int stored = character.getPlayerClues().size();
 		int required = character.getCluesNeeded();
-		return RPTexts.formatDisplay(RPTexts.WARN + required + RPTexts.MUTED + "/" + RPTexts.WARN + required
-				+ " " + RPTexts.MUTED + "required · " + RPTexts.WARN + stored + " " + RPTexts.MUTED
-				+ "stored, max " + RPTexts.WARN + Cache.maxClues);
+		return Texts.line("clue.required-stored-max", "required", required, "stored", stored, "max", Cache.maxClues);
 	}
 
 	public static String lackingCluesMessage(RPCharacter character) {
-		return RPTexts.formatDisplay(RPTexts.ERROR + "Your character does not have enough clues ("
-				+ progressLine(character) + RPTexts.ERROR + ").");
+		return Texts.errorText("clue.character-does-not-enough", "progress", progressLine(character));
 	}
 }

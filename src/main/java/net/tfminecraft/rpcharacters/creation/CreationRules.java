@@ -23,6 +23,7 @@ import net.tfminecraft.rpcharacters.objects.trait.TraitData;
 import net.tfminecraft.rpcharacters.persona.AliasValidator;
 import net.tfminecraft.rpcharacters.persona.DescriptionValidator;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Rules a finished character sheet must pass. In-game stages check them one pick at a
@@ -42,7 +43,7 @@ public final class CreationRules {
 
 	public static String nameError(String name) {
 		if (!isNameText(name)) {
-			return "Name may only use letters, spaces, apostrophes, hyphens and full stops.";
+			return Texts.plain("creation-rules.name-may-only-letters");
 		}
 		return plain(AliasValidator.validateCharacterName(name));
 	}
@@ -62,7 +63,7 @@ public final class CreationRules {
 		int ageMin = Cache.calendarAgeMinimum;
 		int ageMax = race.getAgeMax();
 		if (age < ageMin || age > ageMax) {
-			return "Age must be between " + ageMin + " and " + ageMax + " for your race.";
+			return Texts.plain("creation-rules.age-must-between-race", "min", ageMin, "max", ageMax);
 		}
 		return null;
 	}
@@ -81,26 +82,26 @@ public final class CreationRules {
 				return null;
 			}
 		}
-		return "Unknown class: " + classId;
+		return Texts.plain("creation-rules.unknown-class", "class", classId);
 	}
 
 	/** Same limits as {@link RPCharacter#addPlayerClue} plus the character's required count. */
 	public static String cluesError(List<String> clues, int needed) {
 		if (clues.size() > Cache.maxClues) {
-			return "You cannot have more than " + Cache.maxClues + " clues.";
+			return Texts.plain("creation-rules.cannot-more-than-clues", "max", Cache.maxClues);
 		}
 		Set<String> seen = new HashSet<>();
 		for (String clue : clues) {
 			String text = ClueFormatter.stripColor(clue);
 			if (text.length() < Cache.clueMinLength || text.length() > Cache.clueMaxLength) {
-				return "Each clue must be " + Cache.clueMinLength + " to " + Cache.clueMaxLength + " characters.";
+				return Texts.plain("creation-rules.each-clue-must-characters", "min", Cache.clueMinLength, "max", Cache.clueMaxLength);
 			}
 			if (!seen.add(text.toLowerCase(Locale.ROOT))) {
-				return "Duplicate clue: " + text;
+				return Texts.plain("creation-rules.duplicate-clue", "text", text);
 			}
 		}
 		if (clues.size() < needed) {
-			return "Needs at least " + needed + " clues.";
+			return Texts.plain("creation-rules.needs-least-clues", "count", needed);
 		}
 		return null;
 	}
@@ -117,7 +118,7 @@ public final class CreationRules {
 				}
 			}
 		}
-		return anyRaceStage ? race.getName() + " cannot be picked at creation." : null;
+		return anyRaceStage ? Texts.plain("creation-rules.race-not-offered", "race", race.getName()) : null;
 	}
 
 	/**
@@ -159,7 +160,7 @@ public final class CreationRules {
 		}
 		for (Trait trait : draft.getTraits()) {
 			if (!stageKeys.contains(keyOf(trait))) {
-				return trait.getId() + " cannot be picked at creation.";
+				return Texts.plain("creation-rules.not-at-creation", "trait", trait.getId());
 			}
 		}
 		return pairingError(draft, account);
@@ -168,22 +169,21 @@ public final class CreationRules {
 	private static String selectionError(SelectionStage stage, List<Trait> picks, RPCharacter draft,
 			PlayerData account) {
 		if (!opens(stage, draft, account)) {
-			return picks.isEmpty() ? null : picks.get(0).getId() + " is not available to this character.";
+			return picks.isEmpty() ? null : Texts.plain("creation-rules.not-available-character", "trait", picks.get(0).getId());
 		}
 		boolean permanentOnly = "permanent-only".equalsIgnoreCase(stage.getFilter());
 		int cost = 0;
 		for (Trait trait : picks) {
 			if (permanentOnly && trait.getTraitData().hasDuration()) {
-				return trait.getId() + " cannot be picked at creation.";
+				return Texts.plain("creation-rules.not-at-creation", "trait", trait.getId());
 			}
 			cost += trait.getTraitData().getCost();
 		}
 		if (picks.size() < stage.getMinSelections() || picks.size() > stage.getMaxSelections()) {
-			return "Pick " + stage.getMinSelections() + " to " + stage.getMaxSelections() + " "
-					+ stage.getKey() + " traits.";
+			return Texts.plain("creation-rules.pick-traits", "min", stage.getMinSelections(), "max", stage.getMaxSelections(), "kind", stage.getKey());
 		}
 		if (stage.hasPoints() && cost > stage.getInitialPoints()) {
-			return "Your " + stage.getKey() + " traits cost more than " + stage.getInitialPoints() + " points.";
+			return Texts.plain("creation-rules.traits-cost-more-than", "kind", stage.getKey(), "points", stage.getInitialPoints());
 		}
 		return null;
 	}
@@ -192,7 +192,7 @@ public final class CreationRules {
 	private static String attributesError(AttributesStage stage, List<Trait> picks, RPCharacter draft,
 			PlayerData account) {
 		if (!opens(stage, draft, account)) {
-			return picks.isEmpty() ? null : picks.get(0).getId() + " is not available to this character.";
+			return picks.isEmpty() ? null : Texts.plain("creation-rules.not-available-character", "trait", picks.get(0).getId());
 		}
 		Set<String> picked = new HashSet<>();
 		for (Trait trait : picks) {
@@ -206,10 +206,10 @@ public final class CreationRules {
 			}
 		}
 		if (!picked.isEmpty()) {
-			return "Attribute ranks must be bought in order: " + picked.iterator().next();
+			return Texts.plain("creation-rules.attribute-ranks-must-bought", "rank", picked.iterator().next());
 		}
 		if (spent != stage.getPool()) {
-			return "Spend exactly " + stage.getPool() + " attribute points (spent " + spent + ").";
+			return Texts.plain("creation-rules.spend-exactly-attribute-points", "points", stage.getPool(), "spent", spent);
 		}
 		return null;
 	}
@@ -221,15 +221,14 @@ public final class CreationRules {
 			for (Trait other : traits) {
 				if (other != trait && (data.isExclusive(other.getId())
 						|| other.getTraitData().isExclusive(trait.getId()))) {
-					return trait.getId() + " cannot be combined with " + other.getId() + ".";
+					return Texts.plain("creation-rules.cannot-combined", "trait", trait.getId(), "other", other.getId());
 				}
 			}
 			if (data.hasDependency() && !data.getDependency().checkExclude(draft, trait.getId())) {
-				return trait.getId() + " needs " + describe(data.getDependency()) + ".";
+				return Texts.plain("creation-rules.needs", "trait", trait.getId(), "needed", describe(data.getDependency()));
 			}
 			if (accountAgeSeconds(account) < data.getRequiredAccountPlaytimeSeconds()) {
-				return trait.getId() + " needs an account at least "
-						+ data.getRequiredAccountPlaytimeSeconds() / 3600 + " hours old.";
+				return Texts.plain("creation-rules.needs-account-least-hours", "trait", trait.getId(), "hours", data.getRequiredAccountPlaytimeSeconds() / 3600);
 			}
 		}
 		return null;
@@ -242,8 +241,8 @@ public final class CreationRules {
 	}
 
 	private static String describe(Dependency dependency) {
-		String joiner = "all".equalsIgnoreCase(dependency.getMode()) ? " and " : " or ";
-		return String.join(joiner, dependency.getDependencies());
+		String joiner = Texts.plain("all".equalsIgnoreCase(dependency.getMode()) ? "creation-rules.and" : "creation-rules.or");
+		return String.join(" " + joiner + " ", dependency.getDependencies());
 	}
 
 	private static int accountAgeSeconds(PlayerData account) {

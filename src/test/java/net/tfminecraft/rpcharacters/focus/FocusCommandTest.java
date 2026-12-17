@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.focus;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -32,7 +33,7 @@ class FocusCommandTest {
         handler.onCommand(sender, command, "focus", new String[] {"reload"});
         verify(plugin, never()).reloadFocusConfig();
         assertEquals(List.of(), handler.onTabComplete(sender, command, "focus", new String[] {"restore", ""}));
-        verify(sender).sendMessage("You do not have permission to use this command.");
+        verify(sender).sendMessage("You don't have permission to do that.");
     }
 
     @Test
@@ -62,7 +63,7 @@ class FocusCommandTest {
             handler.onCommand(sender, command, "focus", new String[] {"restore", "Alice"});
             verify(sender).sendMessage(contains("Could not restore focus for Alice"));
             handler.onCommand(sender, command, "focus", new String[] {"restore", "Offline"});
-            verify(sender).sendMessage("Player not found: Offline");
+            Said.part(sender, "Offline");
         }
     }
 
@@ -119,7 +120,7 @@ class FocusCommandTest {
             handler.onCommand(sender, command, "focus", new String[]{"remove", "Alice", "-1"});
             verify(sender, times(5)).sendMessage(contains("Use whole points"));
             handler.onCommand(sender, command, "focus", new String[]{"get", "Offline"});
-            verify(sender).sendMessage("Player not found: Offline");
+            Said.part(sender, "Offline");
             when(service.editPoints(target, 10, false)).thenReturn(false);
             handler.onCommand(sender, command, "focus", new String[]{"set", "Alice", "10"});
             verify(sender).sendMessage("Could not save focus for Alice. Check console.");

@@ -240,7 +240,7 @@ class BodyAdminCommandTest {
 
     @Test
     void picksACharacterByIdPrefixOrName() {
-        assertTrue(console("Andros", aliveId.toString(), "list").contains("Old Man Andros (Andros) body version 1"));
+        assertTrue(console("Andros", aliveId.toString(), "list").contains("Old Man Andros (Andros): body version 1"));
         assertTrue(console("Andros", "1E1E51E1").contains("body version 1"));
         assertTrue(console("Andros", "old_man_andros", "list").contains("body version 1"));
         assertTrue(console("Andros", "1e1e").contains("No single character of Andros matches 1e1e"));
@@ -251,15 +251,15 @@ class BodyAdminCommandTest {
     @Test
     void listShowsEverySlotAndWhetherItCanChange() {
         String out = console("Andros", "1e1e51e1");
-        assertTrue(out.contains("saved ") && out.contains("(quit). Can be changed now."), out);
+        assertTrue(out.contains("saved ") && out.contains("(quit).") && out.contains("The body can be changed now."), out);
         assertTrue(out.contains("inv 0: 3x (diamond)"), out);
         assertTrue(out.contains("inv 1: 1x (MAGE_STAFFS:MAGE_CUSTOM_STAFF)"), out);
         assertTrue(out.contains("inv 9 (accessory): 1x (diamond_hoe)"), out);
         assertTrue(out.contains("inv 39 (helmet): 1x (iron_helmet)"), out);
         assertTrue(out.contains("ender 5: 2x (emerald)"), out);
         blocked = "The player is playing this character right now.";
-        assertTrue(console("Andros", "1e1e51e1", "list").contains("Cannot be changed now: The player is playing this character right now."));
-        assertTrue(console("Andros", "2e1e51e1", "list").contains("Cannot be changed now: the character is DEAD"));
+        assertTrue(console("Andros", "1e1e51e1", "list").contains("The body cannot be changed now: The player is playing this character right now."));
+        assertTrue(console("Andros", "2e1e51e1", "list").contains("The body cannot be changed now: the character is DEAD"));
         assertTrue(console("Andros", "5e1e51e1", "list").contains("The body holds no items."));
         assertTrue(console("Andros", "4e1e51e1", "list").contains("Nothing changed: This character has no stored body yet."));
     }

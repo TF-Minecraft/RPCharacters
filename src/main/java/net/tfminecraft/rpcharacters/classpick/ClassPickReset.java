@@ -21,7 +21,7 @@ import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.utils.AgeFormatter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * {@code /rpcharacter admin resetclasses confirm} gives every character a fresh class lock window,
@@ -57,26 +57,23 @@ public final class ClassPickReset {
 
 	public static boolean handle(CommandSender sender, String[] args, int index) {
 		if (!canUse(sender)) {
-			RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+			Texts.noPermission(sender);
 			return true;
 		}
 		Stage stage = ClassPickService.classStage();
 		if (stage == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "There is no class stage in stages.yml to reset.");
+			Texts.error(sender, "class-admin.there-no-class-stage");
 			return true;
 		}
 		String window = stage.getLockTimeMs() < 0 ? "always"
 				: "for " + AgeFormatter.formatCountdown(stage.getLockTimeMs());
 		if (args.length <= index || !args[index].equalsIgnoreCase("confirm")) {
-			RPTexts.send(sender, RPTexts.WARN + "This resets class picks for every character. Class and subclass"
-					+ " changes become free " + window + ", paid change prices start over, and the first subclass"
-					+ " is free again. Offline characters get this when they next join.");
-			RPTexts.send(sender, RPTexts.WARN + "Run " + RPTexts.COMMAND + "/rpcharacter admin " + SUBCOMMAND
-					+ " confirm" + RPTexts.WARN + " to do it.");
+			Texts.warning(sender, "class-admin.resets-class-picks-every", "window", window);
+			Texts.confirm(sender, "class-admin.run-rpcharacter-admin-confirm", "subcommand", SUBCOMMAND);
 			return true;
 		}
 		if (!save(resets + 1)) {
-			RPTexts.send(sender, RPTexts.ERROR + "Could not save " + FILE + ". Nothing was reset; see the console.");
+			Texts.error(sender, "class-admin.could-not-save-nothing", "file", FILE);
 			return true;
 		}
 		resets++;
@@ -88,8 +85,7 @@ public final class ClassPickReset {
 		int online = refreshOnline();
 		LOG.info("[RPCharacters] " + sender.getName() + " reset class picks for every character (reset " + resets
 				+ ", " + online + " online characters refreshed).");
-		RPTexts.send(sender, RPTexts.SUCCESS + "Class picks reset. " + online + " online characters can change"
-				+ " class and subclass for free " + window + ". Offline characters get this when they next join.");
+		Texts.staff(sender, "class-admin.class-picks-reset-online", "online", online, "window", window);
 		return true;
 	}
 

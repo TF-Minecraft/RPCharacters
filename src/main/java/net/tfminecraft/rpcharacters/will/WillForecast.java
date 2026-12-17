@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import org.bukkit.Bukkit;
 
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.tlibs.character.CharacterInfo;
 import net.tfminecraft.tlibs.character.CharacterStatus;
 import net.tfminecraft.tlibs.character.Characters;
@@ -95,7 +96,7 @@ final class WillForecast {
             var realm = guild.getFaction();
             UUID realmLeader = realm == null ? null
                     : net.tfminecraft.simplefactions.identity.Members.characterId(realm.getLeader());
-            String name = guild.getName() == null ? "your guild" : ClueFormatter.stripColor(guild.getName()).trim();
+            String name = guild.getName() == null ? Texts.plain("will.unnamed-guild") : ClueFormatter.stripColor(guild.getName()).trim();
             return new Guild.Member(name, living(leader, characterId), characterId.equals(leader),
                     living(realmLeader, characterId), realm == null ? Optional.empty() : solo(realm, characterId));
         }
@@ -109,7 +110,7 @@ final class WillForecast {
             }
             Double hours = heirWaitHours.get();
             if (hours == null) return Optional.empty();
-            String name = realm.getName() == null ? "your realm" : ClueFormatter.stripColor(realm.getName()).trim();
+            String name = realm.getName() == null ? Texts.plain("will.unnamed-realm") : ClueFormatter.stripColor(realm.getName()).trim();
             return Optional.of(new Realm(name, hours));
         }
     }

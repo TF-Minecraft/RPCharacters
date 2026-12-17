@@ -27,7 +27,7 @@ import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.RPCharacters;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 	public static final String COMMAND = "profession";
@@ -43,7 +43,7 @@ public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 		}
 		if (args.length == 0) {
 			if (!(sender instanceof Player player)) {
-				RPTexts.send(sender, RPTexts.ERROR + "Players only.");
+				Texts.playersOnly(sender);
 				return true;
 			}
 			inventoryManager.openMainMenu(player);
@@ -53,17 +53,17 @@ public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 		switch (sub) {
 			case "reload" -> {
 				if (!ProfessionPermissions.isAdmin(sender)) {
-					RPTexts.send(sender, RPTexts.ERROR + "You do not have access to this command!");
+					Texts.noPermission(sender);
 					return true;
 				}
 				reloadProfessions();
 				reapplyActiveCharacterPerms();
-				RPTexts.send(sender, RPTexts.SUCCESS + "Profession configs reloaded.");
+				Texts.staff(sender, "profession.profession-configs-reloaded");
 				return true;
 			}
 			case "top" -> {
 				if (args.length < 2) {
-					RPTexts.send(sender, RPTexts.ERROR + "Usage: /profession top <profession>");
+					Texts.usage(sender, "profession.usage-profession-top-profession");
 					return true;
 				}
 				ProfessionTopService.showTop(sender, args[1]);
@@ -71,17 +71,17 @@ public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 			}
 			case "givepoints" -> {
 				if (!ProfessionPermissions.isAdmin(sender)) {
-					RPTexts.send(sender, RPTexts.ERROR + "You do not have access to this command!");
+					Texts.noPermission(sender);
 					return true;
 				}
 				if (args.length < 4) {
-					RPTexts.send(sender, RPTexts.ERROR + "Usage: /profession givepoints <profession> <player> <amount>");
+					Texts.usage(sender, "profession.usage-profession-givepoints-profession");
 					return true;
 				}
 				Player target = Bukkit.getPlayerExact(args[2]);
 				ProfessionDefinition profession = ProfessionRegistry.getProfession(args[1]);
 				if (target == null || profession == null) {
-					RPTexts.send(sender, RPTexts.ERROR + "Invalid player or profession.");
+					Texts.error(sender, "profession.invalid-player-profession");
 					return true;
 				}
 				int amount;
@@ -89,17 +89,16 @@ public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 					amount = Integer.parseInt(args[3]);
 					if (amount <= 0) throw new NumberFormatException("non-positive amount");
 				} catch (NumberFormatException invalid) {
-					RPTexts.send(sender, RPTexts.ERROR + "Amount must be a positive whole number.");
+					Texts.error(sender, "profession.amount-must-positive-whole");
 					return true;
 				}
 				ProfessionPointService.grantPoints(target, profession.getId(), amount);
-				RPTexts.send(sender, RPTexts.SUCCESS + "Gave " + target.getName() + " " + RPTexts.WARN + amount
-						+ RPTexts.SUCCESS + " lifetime points in " + RPTexts.INFO + profession.getName());
+				Texts.staff(sender, "profession.gave-lifetime-points", "player", target.getName(), "amount", amount, "profession", profession.getName());
 				return true;
 			}
 			case "removeupgrade" -> {
 				if (!ProfessionPermissions.isAdmin(sender)) {
-					RPTexts.send(sender, RPTexts.ERROR + "You do not have access to this command!");
+					Texts.noPermission(sender);
 					return true;
 				}
 				if (args.length < 3) {
@@ -108,16 +107,16 @@ public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 				Player target = Bukkit.getPlayerExact(args[1]);
 				ProfessionUpgradeDefinition upgrade = ProfessionRegistry.getUpgrade(args[2]);
 				if (target == null || upgrade == null) {
-					RPTexts.send(sender, RPTexts.ERROR + "Invalid player or upgrade.");
+					Texts.error(sender, "profession.invalid-player-upgrade");
 					return true;
 				}
 				removeUpgradeFromActiveCharacter(target, upgrade, false);
-				RPTexts.send(sender, RPTexts.ERROR + "Removed upgrade " + upgrade.getId() + " from " + target.getName());
+				Texts.staff(sender, "profession.removed-upgrade", "id", upgrade.getId(), "player", target.getName());
 				return true;
 			}
 			case "reset" -> {
 				if (!ProfessionPermissions.isAdmin(sender)) {
-					RPTexts.send(sender, RPTexts.ERROR + "You do not have access to this command!");
+					Texts.noPermission(sender);
 					return true;
 				}
 				if (args.length < 2) {
@@ -128,12 +127,12 @@ public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 					return true;
 				}
 				resetActiveCharacterUpgrades(target, false);
-				RPTexts.send(sender, RPTexts.ERROR + "Reset profession upgrades for " + target.getName());
+				Texts.staff(sender, "profession.reset-profession-upgrades", "player", target.getName());
 				return true;
 			}
 			case "restoreall" -> {
 				if (!ProfessionPermissions.isAdmin(sender)) {
-					RPTexts.send(sender, RPTexts.ERROR + "You do not have access to this command!");
+					Texts.noPermission(sender);
 					return true;
 				}
 				for (Player online : Bukkit.getOnlinePlayers()) {
@@ -146,12 +145,12 @@ public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 						ProfessionIntegrator.apply(online, character);
 					}
 				}
-				RPTexts.send(sender, RPTexts.SUCCESS + "Restoring perms");
+				Texts.staff(sender, "profession.restoring-perms");
 				return true;
 			}
 			case "refund" -> {
 				if (!ProfessionPermissions.isAdmin(sender)) {
-					RPTexts.send(sender, RPTexts.ERROR + "You do not have access to this command!");
+					Texts.noPermission(sender);
 					return true;
 				}
 				if (args.length < 2) {
@@ -159,16 +158,16 @@ public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 				}
 				Player target = Bukkit.getPlayerExact(args[1]);
 				if (target == null) {
-					RPTexts.send(sender, RPTexts.ERROR + "No player found");
+					Texts.error(sender, "profession.no-player-found");
 					return true;
 				}
 				refundActiveCharacter(target);
-				RPTexts.send(sender, RPTexts.SUCCESS + "Refunding all upgrades for " + target.getName());
+				Texts.staff(sender, "profession.refunding-all-upgrades", "player", target.getName());
 				return true;
 			}
 			case "fixperms" -> {
 				if (!ProfessionPermissions.isAdmin(sender)) {
-					RPTexts.send(sender, RPTexts.ERROR + "You do not have access to this command!");
+					Texts.noPermission(sender);
 					return true;
 				}
 				fixPerms(sender);
@@ -180,12 +179,11 @@ public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 				}
 				ProfessionUpgradeDefinition upgrade = ProfessionListener.pendingRemoval.remove(player);
 				if (upgrade == null) {
-					RPTexts.send(player, RPTexts.ERROR + "Nothing to confirm.");
+					Texts.error(player, "profession.nothing-confirm");
 					return true;
 				}
 				removeUpgradeFromActiveCharacter(player, upgrade, true);
-				RPTexts.send(player, RPTexts.ERROR + "Lost the " + RPTexts.WARN
-						+ upgrade.getMenuItem().getItemMeta().getDisplayName() + RPTexts.ERROR + " upgrade!");
+				Texts.warning(player, "profession.upgrade-lost", "upgrade", upgrade.getMenuItem().getItemMeta().getDisplayName());
 				return true;
 			}
 			default -> {
@@ -252,8 +250,7 @@ public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 				continue;
 			}
 			if (message) {
-				RPTexts.send(player, RPTexts.ERROR + "You lost the " + RPTexts.WARN
-						+ upgrade.getMenuItem().getItemMeta().getDisplayName() + RPTexts.ERROR + " upgrade.");
+				Texts.warning(player, "profession.upgrade-removed", "upgrade", upgrade.getMenuItem().getItemMeta().getDisplayName());
 			}
 			ProfessionIntegrator.removeUpgrade(player, upgrade);
 		}
@@ -304,7 +301,7 @@ public class ProfessionCommandHandler implements CommandExecutor, TabCompleter {
 				}.runTaskLater(RPCharacters.plugin, 2L);
 			});
 		}
-		RPTexts.send(sender, RPTexts.SUCCESS + "Fixing profession permissions for online players...");
+		Texts.staff(sender, "profession.fixing-profession-permissions-online");
 	}
 
 	@Override

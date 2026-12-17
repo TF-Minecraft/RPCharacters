@@ -85,7 +85,7 @@ class CharacterSelectionGuardTest {
         guard.moved(new PlayerMoveEvent(player, here, shuffled)); verify(bodies).interruptReturnIfMoved(player, shuffled);
         guard.teleported(new PlayerTeleportEvent(player, here, away)); verify(bodies).interruptReturnIfMoved(player, away);
         var mount = mock(org.bukkit.event.entity.EntityMountEvent.class); when(mount.getEntity()).thenReturn(player); guard.mounted(mount);
-        verify(bodies).interruptReturn(player, CharacterSelectionGuard.MOVED);
+        verify(bodies).interruptReturn(player, CharacterSelectionGuard.moved());
         when(mount.getEntity()).thenReturn(mock(Zombie.class)); guard.mounted(mount);
         verify(bodies).interruptReturn(any(), any());
     }

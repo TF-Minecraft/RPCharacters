@@ -67,7 +67,7 @@ class PaidChangeRuntimeTest {
     @Test void changedSettlementCountsItAndChargesTheNextPriceOnReopen() {
         assertTrue(PaidChangeService.payToOpen(player, creation, stage)); character.setMMOClass("MAGE");
         assertTrue(PaidChangeService.payToOpen(player, creation, stage)); assertEquals(1, character.getPaidChangeCount("class_stage")); assertEquals(2_500, character.getPendingPaidChange().cents()); assertEquals(6_500, wallet.get(Account.POUCH));
-        verify(player).sendMessage(contains("The next one costs 25 denars")); clearInvocations(player);
+        verify(player).sendMessage(argThat((String text)->org.bukkit.ChatColor.stripColor(text).contains("The next one costs 25 denars"))); clearInvocations(player);
         character.setMMOClass("ROGUE"); PaidChangeService.configure(List.of(), List.of()); PaidChangeService.settle(creation); verify(player).sendMessage(contains("Your class change is paid for.")); assertEquals(2, character.getPaidChangeCount("class_stage"));
     }
     @Test void failedRefundLeavesOriginalHoldAndRejectsAnotherPaymentUntilRetryWorks() {
@@ -117,7 +117,7 @@ class PaidChangeRuntimeTest {
     @Test void maximumPaidCountKeepsTheFinalPriceInsteadOfWrappingBackToFirst() {
         character.setPaidChangeCount("class_stage", Integer.MAX_VALUE); assertTrue(PaidChangeService.payToOpen(player, creation, stage)); character.setMMOClass("MAGE"); PaidChangeService.settle(creation);
         assertEquals(Integer.MAX_VALUE, character.getPaidChangeCount("class_stage")); assertEquals(d("25"), rule.costAfter(character.getPaidChangeCount("class_stage")));
-        assertTrue(String.join(" ", PaidChangeService.summaryLore(stage, character, true)).contains("change after costs §e25 denars"));
+        assertTrue(String.join(" ", PaidChangeService.summaryLore(stage, character, true)).contains("change after costs §f25 denars"));
     }
     @Test void configSkipsUnknownAccountsBadRulesAndInvalidCostsWhileKeepingValidRules() {
         Locale.setDefault(Locale.forLanguageTag("tr-TR")); YamlConfiguration yaml = new YamlConfiguration();

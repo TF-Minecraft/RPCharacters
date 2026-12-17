@@ -16,15 +16,13 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.util.BoundingBox;
 
 import net.tfminecraft.rpcharacters.RPCharacters;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Moves players out of blocks when they log in. Someone may have built where
  * they logged out, and they would suffocate while the resource pack loads.
  */
 public final class JoinUnstuckListener implements Listener {
-
-	private static final String MOVED_MESSAGE =
-			"\u00A7eYou logged in inside a block, so you were moved to a safe spot nearby.";
 
 	private static final Set<Material> HAZARDS = EnumSet.of(
 			Material.LAVA, Material.FIRE, Material.SOUL_FIRE, Material.MAGMA_BLOCK,
@@ -62,7 +60,7 @@ public final class JoinUnstuckListener implements Listener {
 		// PlayerManager froze no-character players in the wall on join; re-capture it here.
 		RPCharacters.getPlayerManager().releaseFreeze(player);
 		RPCharacters.getPlayerManager().reevaluateFreeze(player);
-		player.sendMessage(MOVED_MESSAGE);
+		Texts.info(player, "character.moved-out-of-block");
 		RPCharacters.plugin.getLogger().info("Moved " + player.getName() + " out of blocks on join: "
 				+ describe(from) + " -> " + describe(target));
 	}

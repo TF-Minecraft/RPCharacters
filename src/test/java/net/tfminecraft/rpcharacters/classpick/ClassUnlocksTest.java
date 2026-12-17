@@ -148,12 +148,12 @@ class ClassUnlocksTest {
         assertTrue(run("admin", "LOCKCLASS", "Iris", "a", "b")); assertEquals("Usage: /rpcharacter admin releaseclass <player> <classId>", messages());
         assertTrue(run("admin", "assignclass", "Nobody", "blood_mage")); assertEquals("No online player with an active living character named Nobody.", messages());
         assertTrue(run("admin", "assignclass", "Iris", "nothing")); assertEquals("No class by the id NOTHING.", messages());
-        assertTrue(run("admin", "unlockclass", "Iris", "blood-mage")); assertEquals("Assigned Blood Mage to Hero (Iris). They are bound to it until released.", messages());
+        assertTrue(run("admin", "unlockclass", "Iris", "blood-mage")); assertEquals("Assigned Blood Mage to Character Hero (Iris). They are bound to it until released.", messages());
         assertEquals(Set.of("BLOOD_MAGE"), character.getUnlockedClasses()); assertEquals("BLOOD_MAGE", character.getMMOClass());
-        assertTrue(run("admin", "assignclass", "Iris", "BLOOD_MAGE")); assertEquals("Blood Mage is already assigned to Hero (Iris).", messages());
+        assertTrue(run("admin", "assignclass", "Iris", "BLOOD_MAGE")); assertEquals("Blood Mage is already assigned to Character Hero (Iris).", messages());
         assertTrue(run("admin", "releaseclass", "Iris", "blood_mage"));
-        assertEquals("Released Blood Mage for Hero (Iris). They keep it for now, but can change class in /class and can't pick it back.", messages());
-        assertTrue(run("admin", "releaseclass", "Iris", "gone")); assertEquals("GONE is already released for Hero (Iris).", messages());
+        assertEquals("Released Blood Mage for Character Hero (Iris). They keep it for now, but can change class in /class and can't pick it back.", messages());
+        assertTrue(run("admin", "releaseclass", "Iris", "gone")); assertEquals("GONE is already released for Character Hero (Iris).", messages());
         when(saves.saveCharacterNow(any(), any())).thenReturn(false);
         assertTrue(run("admin", "assignclass", "Iris", "blood_mage")); assertEquals("Could not assign Blood Mage to Hero. See the console.", messages());
         assertTrue(character.getUnlockedClasses().isEmpty());

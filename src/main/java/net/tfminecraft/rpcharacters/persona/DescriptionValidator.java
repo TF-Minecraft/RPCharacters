@@ -2,7 +2,7 @@ package net.tfminecraft.rpcharacters.persona;
 
 import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class DescriptionValidator {
 
@@ -10,20 +10,18 @@ public final class DescriptionValidator {
 
 	public static String validate(String description) {
 		if (description == null) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Description cannot be empty.");
+			return Texts.errorText("char.description-cannot-empty");
 		}
 		String plain = ClueFormatter.stripColor(description).trim();
 		if (plain.isEmpty()) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Description cannot be empty.");
+			return Texts.errorText("char.description-cannot-empty");
 		}
 		int length = plain.length();
 		if (length < Cache.characterDescriptionMinLength) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Description must be at least "
-					+ Cache.characterDescriptionMinLength + " characters.");
+			return Texts.errorText("char.description-must-least-characters", "min", Cache.characterDescriptionMinLength);
 		}
 		if (length > Cache.characterDescriptionMaxLength) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Description cannot exceed "
-					+ Cache.characterDescriptionMaxLength + " characters.");
+			return Texts.errorText("char.description-cannot-exceed-characters", "max", Cache.characterDescriptionMaxLength);
 		}
 		return null;
 	}

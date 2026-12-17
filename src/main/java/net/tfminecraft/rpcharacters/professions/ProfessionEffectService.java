@@ -30,7 +30,7 @@ import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public class ProfessionEffectService implements Listener {
 
@@ -184,7 +184,7 @@ public class ProfessionEffectService implements Listener {
 				net.Indyuce.mmoitems.api.player.PlayerData data = net.Indyuce.mmoitems.api.player.PlayerData.get(player.getUniqueId());
 				if (!perm.isMet(data)) {
 					event.setCancelled(true);
-					RPTexts.send(player, RPTexts.ERROR + perm.getDisplay().format(false));
+					Texts.error(player, "profession.craft-locked", "reason", perm.getDisplay().format(false));
 				}
 			}
 		}
@@ -207,7 +207,7 @@ public class ProfessionEffectService implements Listener {
 			if (event.getFather() instanceof Animals father) {
 				father.setLoveModeTicks(0);
 			}
-			RPTexts.send(player, RPTexts.ERROR + "You have not yet learned how to breed this animal.");
+			Texts.denied(player, "profession.not-yet-learned-how");
 		}
 	}
 

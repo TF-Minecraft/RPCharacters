@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class PermadeathRisk {
 
@@ -32,23 +33,22 @@ public final class PermadeathRisk {
 	public List<String> toLoreLines() {
 		List<String> lore = new ArrayList<>();
 		lore.add(RPTexts.formatGui(RPTexts.MUTED + "------------------------"));
-		lore.add(RPTexts.formatGui(RPTexts.GUI_WARN + "Permadeath Risk:"));
-		lore.add(RPTexts.formatGui(RPTexts.MUTED + "On death in a permadeath zone:"));
-		lore.add(RPTexts.formatGui(RPTexts.MUTED + "Injury count: " + RPTexts.MUTED + injuryCount));
+		lore.add(Texts.line("permadeath-risk.permadeath-risk"));
+		lore.add(Texts.line("permadeath-risk.death-permadeath-zone"));
+		lore.add(Texts.line("permadeath-risk.injury-count", "injury_count", injuryCount));
 
 		if (chancePercent > 0) {
-			lore.add(RPTexts.formatGui(RPTexts.MUTED + "Permakill chance: " + RPTexts.MUTED + chancePercent + "%"));
+			lore.add(Texts.line("permadeath-risk.permakill-chance", "chance_percent", chancePercent));
 			if (chancePerInjury > 0) {
-				lore.add(RPTexts.formatGui(
-						RPTexts.MUTED + "Adds " + RPTexts.MUTED + "+" + chancePerInjury + "% per injury"));
+				lore.add(Texts.line("permadeath-risk.adds-per-injury", "chance_per_injury", chancePerInjury));
 			}
 		} else {
-			lore.add(RPTexts.formatGui(RPTexts.MUTED + "Permakill chance: " + RPTexts.GUI_SUCCESS + "0%"));
+			lore.add(Texts.line("permadeath-risk.permakill-chance-0"));
 		}
 
-		lore.add(RPTexts.formatGui(RPTexts.MUTED + "Healing injuries may become permanent on death."));
-		lore.add(RPTexts.formatGui(RPTexts.MUTED + "Surgery treats healing injuries only."));
-		lore.add(RPTexts.formatGui(RPTexts.MUTED + "Prosthetics replace some permanent injuries."));
+		lore.add(Texts.line("permadeath-risk.healing-injuries-may-become"));
+		lore.add(Texts.line("permadeath-risk.surgery-treats-healing-injuries"));
+		lore.add(Texts.line("permadeath-risk.prosthetics-replace-some-permanent"));
 
 		return lore;
 	}

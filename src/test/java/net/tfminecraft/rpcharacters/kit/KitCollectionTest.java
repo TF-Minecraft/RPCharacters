@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.kit;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -101,8 +102,7 @@ class KitCollectionTest {
 			verify(player, never()).getWorld();
 			verify(character, never()).setKitStatus("starter", KitStatus.GRANTED);
 			verifyNoInteractions(pd);
-			texts.verify(() -> RPTexts.send(player, RPTexts.ERROR
-					+ "That customised kit item could not be built. Your kit has not been claimed. Contact staff."));
+			Said.once(player, "That customised kit item could not be built. Your kit has not been claimed. Contact staff.");
 		} finally {
 			RPCharacters.plugin = previous;
 		}

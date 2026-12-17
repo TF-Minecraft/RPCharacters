@@ -20,6 +20,7 @@ import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /** Holds selection until Core confirms this connection's entire required pack request. */
 final class CharacterPackGate {
@@ -60,13 +61,12 @@ final class CharacterPackGate {
 
     void roomBlocked(Player player, BooleanSupplier current) {
         player.showDialog(Dialog.create(builder -> builder.empty()
-                .base(DialogBase.builder(Component.text("Entering character selection", CharacterSelectView.TEAL))
+                .base(DialogBase.builder(Texts.part("pack-gate.entering-character-selection"))
                         .canCloseWithEscape(false).pause(false).afterAction(DialogBase.DialogAfterAction.NONE)
-                        .body(List.of(DialogBody.plainMessage(Component.text(
-                                "Another plugin is delaying room entry. Retrying automatically…", CharacterSelectView.PALE), 300))).build())
-                .type(DialogType.multiAction(List.of(ActionButton.builder(Component.text("Leave", CharacterSelectView.MUTED))
+                        .body(List.of(DialogBody.plainMessage(Texts.part("pack-gate.another-plugin-delaying-room"), 300))).build())
+                .type(DialogType.multiAction(List.of(ActionButton.builder(Texts.part("pack-gate.leave"))
                         .action(DialogAction.customClick((response, audience) -> {
-                            if (audience == player && player.isOnline() && current.getAsBoolean()) player.kickPlayer("See you next time.");
+                            if (audience == player && player.isOnline() && current.getAsBoolean()) player.kickPlayer(Texts.line("kick.leave"));
                         }, CALLBACKS)).build()), null, 1))));
     }
 
@@ -132,19 +132,14 @@ final class CharacterPackGate {
     private void show(Waiting request, boolean failed, boolean retry) {
         int revision = ++request.revision;
         request.visibleRevision = revision;
-        Component title = Component.text(failed ? "Could not load TFMC" : "Loading TFMC",
-                failed ? CharacterSelectView.WARN : CharacterSelectView.TEAL);
+        Component title = Texts.part(failed ? "pack-gate.failed-title" : "pack-gate.loading-title");
         List<DialogBody> body = List.of(
-                DialogBody.plainMessage(Component.text(failed ? "The resource pack did not finish loading."
-                        : "Preparing textures, models and sounds…", CharacterSelectView.PALE), 300),
-                DialogBody.plainMessage(Component.text(failed
-                        ? "Enable server resource packs in your server settings, then try again."
-                        : "Accept the resource pack when Minecraft asks.\nCharacter selection will open automatically.",
-                        CharacterSelectView.MUTED), 300));
+                DialogBody.plainMessage(Texts.part(failed ? "pack-gate.resource-pack-did-not" : "pack-gate.preparing-textures-models-sounds"), 300),
+                DialogBody.plainMessage(Texts.part(failed ? "pack-gate.enable-server-resource-packs" : "pack-gate.accept-resource-pack-when"), 300));
         ActionButton leave = button(request, () -> revision == request.visibleRevision,
-                "Leave", () -> request.player.kickPlayer("See you next time."));
+                Texts.plain("pack-gate.leave"), () -> request.player.kickPlayer(Texts.line("kick.leave")));
         List<ActionButton> buttons = retry
-                ? List.of(button(request, () -> revision == request.revision, "Retry", () -> retry(request)), leave) : List.of(leave);
+                ? List.of(button(request, () -> revision == request.revision, Texts.plain("pack-gate.retry"), () -> retry(request)), leave) : List.of(leave);
         request.player.showDialog(Dialog.create(builder -> builder.empty()
                 .base(DialogBase.builder(title).canCloseWithEscape(false).pause(false)
                         .afterAction(DialogBase.DialogAfterAction.NONE).body(body).build())

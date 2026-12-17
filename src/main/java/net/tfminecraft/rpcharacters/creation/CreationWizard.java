@@ -53,6 +53,7 @@ import net.tfminecraft.rpcharacters.playerlist.GuiText;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
 import net.tfminecraft.rpcharacters.utils.PlaytimeGate;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /** One connection's creation screens; the existing stages own their validation and saves. */
 public final class CreationWizard {
@@ -165,7 +166,7 @@ public final class CreationWizard {
 		List<ActionButton> actions = new ArrayList<>();
 		List<Stage> available = creation.getStages().stream().filter(this::isAvailable).toList();
 		int index = available.indexOf(displayed);
-		body.add(message(index < 0 ? "Review your character" : "Step " + (index + 1) + " of " + available.size(), NamedTextColor.GRAY));
+		body.add(message(index < 0 ? Texts.plain("wizard.review-character") : Texts.plain("wizard.step", "number", (index + 1), "count", available.size()), NamedTextColor.GRAY));
 		if (displayed == null || displayed instanceof SummaryStage) {
 			review(body, actions, available, seen);
 		} else if (displayed instanceof InfoStage info) {
@@ -185,23 +186,23 @@ public final class CreationWizard {
 		} else if (displayed instanceof QuestionStage question) {
 			if (question.getCurrentQuestion() < question.getQuestions().size()) {
 				body.add(message(question.getQuestions().get(question.getCurrentQuestion()).getQuestion(), NamedTextColor.WHITE));
-				inputs.add(input("answer", "Your answer", remembered("answer", ""), 256, false));
+				inputs.add(input("answer", Texts.plain("wizard.answer"), remembered("answer", ""), 256, false));
 			}
 		}
 		body.add(message(error == null ? " " : error, NamedTextColor.RED));
 		boolean review = displayed == null || displayed instanceof SummaryStage;
-		actions.add(button(creation.isEditingFromSummary() ? "Back to review" : "Back", seen, response -> {
+		actions.add(button(creation.isEditingFromSummary() ? Texts.plain("wizard.back-review") : Texts.plain("wizard.back"), seen, response -> {
 			remember(response);
 			creation.goBack();
 		}));
-		actions.add(button(review ? "Create character" : creation.isEditingFromSummary() ? "Save and review" : "Next", seen,
+		actions.add(button(review ? Texts.plain("wizard.create-character") : creation.isEditingFromSummary() ? Texts.plain("wizard.save-review") : Texts.plain("wizard.next"), seen,
 				response -> { remember(response); submit(); }));
 		player.showDialog(Dialog.create(builder -> builder.empty()
-				.base(DialogBase.builder(Component.text(review ? "Review your character" : title(displayed), NamedTextColor.GOLD))
+				.base(DialogBase.builder((review ? Texts.part("wizard.review-title") : Component.text(title(displayed), NamedTextColor.GOLD)))
 						.canCloseWithEscape(false).pause(false)
 						.afterAction(DialogBase.DialogAfterAction.NONE)
 						.body(body).inputs(inputs).build())
-				.type(DialogType.multiAction(actions, button("Cancel creation", seen, response -> {
+				.type(DialogType.multiAction(actions, button(Texts.plain("wizard.cancel-creation"), seen, response -> {
 					remember(response);
 					cancelPrompt();
 				}), 2))));
@@ -211,18 +212,18 @@ public final class CreationWizard {
 		String target = stage.getTarget().toLowerCase(Locale.ROOT);
 		RPCharacter character = creation.getCharacter();
 		if (target.equals("real_age")) {
-			body.add(message("Are you 18 or older in real life?", NamedTextColor.WHITE));
-			body.add(message("This controls age-restricted RP. Lying results in a permanent ban with no appeal.", NamedTextColor.GRAY));
-			inputs.add(choice("value", "Your answer", remembered("value", ""), List.of("", "Yes", "No"), List.of("Choose…", "Yes", "No")));
+			body.add(message(Texts.part("wizard.eighteen-question")));
+			body.add(message(Texts.part("wizard.eighteen-note")));
+			inputs.add(choice("value", Texts.plain("wizard.answer"), remembered("value", ""), List.of("", "Yes", "No"),
+					List.of(Texts.plain("wizard.choose"), Texts.plain("wizard.answer-yes"), Texts.plain("wizard.answer-no"))));
 			return;
 		}
 		boolean description = target.equals("description");
 		boolean alias = target.equals("alias");
 		if (alias) {
-			body.add(message("Your alias is the name other players see: TAB, chat and /faction list.", NamedTextColor.WHITE));
-			body.add(message("Your character's real name stays hidden until you share it in roleplay.", NamedTextColor.GRAY));
-			body.add(message("Type a nickname or title, or type " + CreationRules.SAME_AS_NAME
-					+ " to show your real name. Change it later with /char alias.", NamedTextColor.GRAY));
+			body.add(message(Texts.part("wizard.alias-name-other-players")));
+			body.add(message(Texts.part("wizard.characters-real-name-stays")));
+			body.add(message(Texts.part("wizard.type-nickname-title-type", "word", CreationRules.SAME_AS_NAME)));
 		}
 		String initial = switch (target) {
 			case "name" -> character.getName();
@@ -232,21 +233,22 @@ public final class CreationWizard {
 			default -> "";
 		};
 		int max = description ? Cache.characterDescriptionMaxLength : target.equals("name") || alias ? Cache.personaDisplayNameMaxLength : 64;
-		if (description) body.add(message("Appearance and manner · " + Cache.characterDescriptionMinLength + "–" + max + " characters", NamedTextColor.GRAY));
+		if (description) body.add(message(Texts.part("wizard.appearance-manner-characters", "min", Cache.characterDescriptionMinLength, "max", max)));
 		if (target.equals("age") && character.getRace() != null) {
 			int minimum = Cache.calendarAgeMinimum;
 			int maximum = Math.max(minimum + 1, character.getRace().getAgeMax());
 			float age = parseNumber(remembered("value", initial), minimum);
-			inputs.add(DialogInput.numberRange("value", WIDTH, Component.text("Age"), "%s: %s years", minimum, maximum, Math.clamp(age, minimum, maximum), 1f));
+			inputs.add(DialogInput.numberRange("value", WIDTH, Texts.part("wizard.age"), Texts.plain("wizard.age-format", "label", "%s", "age", "%s"), minimum, maximum, Math.clamp(age, minimum, maximum), 1f));
 		} else inputs.add(input("value", title(stage), remembered("value", initial), Math.max(1, max), description));
-		if (description) inputs.add(input("gender", "Gender (optional)", remembered("gender", character.getGender()), 24, false));
+		if (description) inputs.add(input("gender", Texts.plain("wizard.gender-optional"), remembered("gender", character.getGender()), 24, false));
 		if (target.equals("name")) nameColours(body, actions, seen);
 	}
 
 	private void selection(List<DialogBody> body, List<DialogInput> inputs, List<ActionButton> actions, SelectionStage stage, int seen) {
 		if (stage.getMaxSelections() > 1) body.add(message(stage.getMinSelections() == stage.getMaxSelections()
-				? "Choose " + stage.getMaxSelections() + " · " + picked(stage).size() + " selected" : "Choose up to " + stage.getMaxSelections(), NamedTextColor.GRAY));
-		if (stage.hasPoints()) body.add(message(stage.getInitialPoints() + " points", NamedTextColor.GOLD));
+				? Texts.part("wizard.choose-exactly", "count", stage.getMaxSelections(), "picked", picked(stage).size())
+				: Texts.part("wizard.choose-up-to", "count", stage.getMaxSelections())));
+		if (stage.hasPoints()) body.add(message(Texts.part("wizard.points-total", "points", points(stage.getInitialPoints()))));
 		List<SelectableItem> options = stage.getOptions();
 		int page = pages.getOrDefault(stage, 0);
 		for (int i = page * PAGE_SIZE; i < Math.min((page + 1) * PAGE_SIZE, options.size()); i++) {
@@ -260,14 +262,14 @@ public final class CreationWizard {
 			body.add(DialogBody.plainMessage(label, WIDTH));
 		}
 		if (options.size() > PAGE_SIZE) {
-			body.add(message("Choices page " + (page + 1) + " of " + ((options.size() + PAGE_SIZE - 1) / PAGE_SIZE), NamedTextColor.GRAY));
+			body.add(message(Texts.part("wizard.choices-page", "page", (page + 1), "pages", ((options.size() + PAGE_SIZE - 1) / PAGE_SIZE))));
 			body.add(pageLinks("choices", stage, page, options.size(), seen));
 		}
 	}
 
 	private Component optionLabel(SelectionStage stage, SelectableItem item) {
 		return component(item.getName()).colorIfAbsent(NamedTextColor.WHITE)
-				.append(Component.text(stage.hasPoints() ? " · " + item.getCost() + " points" : "", NamedTextColor.GOLD))
+				.append(stage.hasPoints() ? Texts.part("wizard.option-cost", "cost", points(item.getCost())) : Component.empty())
 				.hoverEvent(component(details(item)));
 	}
 
@@ -317,7 +319,7 @@ public final class CreationWizard {
 	private String disabledReason(SelectionStage stage, SelectableItem item, Set<String> selected) {
 		if ("trait".equalsIgnoreCase(item.getType())) {
 			var trait = TraitLoader.getByString(item.getId());
-			if (trait == null) return "Disabled because this trait is unavailable.";
+			if (trait == null) return Texts.plain("wizard.option-unavailable");
 		}
 		SelectionStage candidate = new SelectionStage(stage);
 		if (stage.getMaxSelections() > 1) for (SelectableItem option : candidate.getOptions()) if (selected.contains(option.getId())) {
@@ -331,7 +333,7 @@ public final class CreationWizard {
 		finally { creation.getTempData().clearAll(); creation.getTempData().mergeFrom(before); }
 		if (denial == null) return null;
 		String reason = plain(denial);
-		if (reason.contains("incompatible")) {
+		if (reason.equals(Texts.plain("creation.one-more-incompatible-traits"))) {
 			Set<String> conflicts = new HashSet<>(stage.getMaxSelections() == 1 ? Set.of() : selected);
 			creation.getCharacter().getTraits().stream().filter(trait -> !"trait".equalsIgnoreCase(stage.getTarget())
 					|| !trait.getTraitData().getKey().equalsIgnoreCase(stage.getKey())).forEach(trait -> conflicts.add(trait.getId()));
@@ -339,21 +341,25 @@ public final class CreationWizard {
 				var trait = TraitLoader.getByString(id);
 				return item.isExclusive(id) || trait != null && trait.getTraitData().isExclusive(item.getId());
 			}).map(this::optionName).sorted().toList();
-			return "Disabled because it conflicts with " + String.join(", ", names) + ".";
+			return Texts.plain("wizard.option-conflicts", "names", String.join(", ", names));
 		}
-		if (reason.equals("Lacking requirements")) return "Disabled because it requires "
-				+ ("all".equalsIgnoreCase(item.getDependency().getMode()) ? "" : "one of ")
-				+ String.join(", ", item.getDependency().getDependencies().stream().map(this::optionName).toList()) + ".";
-		if (reason.equals("Cannot afford this trait")) return "Disabled because it costs " + item.getCost() + " points; " + candidate.getPoints() + " remain.";
-		if (reason.equals("Cannot make any more selections")) return "Disabled because all " + stage.getMaxSelections() + " picks are filled. Untick a choice first.";
-		return "Disabled because " + reason;
+		if (reason.equals(Texts.plain("creation.lacking-requirements"))) {
+			String needed = String.join(", ", item.getDependency().getDependencies().stream().map(this::optionName).toList());
+			return Texts.plain("all".equalsIgnoreCase(item.getDependency().getMode()) ? "wizard.option-requires"
+					: "wizard.option-requires-one", "names", needed);
+		}
+		if (reason.equals(Texts.plain("creation.cannot-afford-trait"))) return Texts.plain("wizard.option-too-expensive",
+				"cost", points(item.getCost()), "left", candidate.getPoints());
+		if (reason.equals(Texts.plain("creation.cannot-make-any-more"))) return Texts.plain("wizard.option-picks-filled",
+				"count", stage.getMaxSelections());
+		return Texts.plain("wizard.option-disabled", "reason", reason);
 	}
 
 	private DialogBody pageLinks(String kind, Stage stage, int page, int total, int seen) {
 		var line = Component.text();
-		if (page > 0) line.append(link(Component.text("Previous " + kind, NamedTextColor.AQUA), seen, response -> changePage(stage, page - 1)));
+		if (page > 0) line.append(link(Texts.part(kind.equals("choices") ? "wizard.previous-choices" : "wizard.previous-entries"), seen, response -> changePage(stage, page - 1)));
 		if (page > 0 && (page + 1) * PAGE_SIZE < total) line.append(Component.text("   ·   ", NamedTextColor.DARK_GRAY));
-		if ((page + 1) * PAGE_SIZE < total) line.append(link(Component.text("More " + kind, NamedTextColor.AQUA), seen, response -> changePage(stage, page + 1)));
+		if ((page + 1) * PAGE_SIZE < total) line.append(link(Texts.part(kind.equals("choices") ? "wizard.more-choices" : "wizard.more-entries"), seen, response -> changePage(stage, page + 1)));
 		return DialogBody.plainMessage(line.build(), WIDTH);
 	}
 
@@ -364,33 +370,35 @@ public final class CreationWizard {
 
 	private void attributes(List<DialogBody> body, List<ActionButton> actions, AttributesStage stage, int seen) {
 		long remaining = attributeRemaining(stage);
-		body.add(message(remaining == 0 ? "All points assigned" : remaining < 0 ? points(-remaining) + " over budget" : points(remaining) + " left",
-				remaining == 0 ? NamedTextColor.GREEN : remaining < 0 ? NamedTextColor.RED : NamedTextColor.GOLD));
+		body.add(message(remaining == 0 ? Texts.part("wizard.points-assigned")
+				: remaining < 0 ? Texts.part("wizard.points-over", "points", points(-remaining))
+				: Texts.part("wizard.points-left", "points", points(remaining))));
 		int labelWidth = stage.getAttributes().stream().mapToInt(attr -> GuiText.width(pretty(attr))).max().orElse(0) + 16;
 		for (String attr : stage.getAttributes()) {
 			int rank = attributeRank(stage, attr);
 			long cost = AttributesStage.costForRank(rank + 1);
-			String increase = rank >= stage.getMaxRank() ? "Maximum rank reached." : cost > remaining ? "Disabled because it costs " + points(cost) + "; " + points(Math.max(0, remaining)) + " available." : null;
+			String increase = rank >= stage.getMaxRank() ? Texts.plain("wizard.maximum-rank-reached") : cost > remaining ? Texts.plain("wizard.disabled-because-costs-available", "cost", points(cost), "left", points(Math.max(0, remaining))) : null;
 			Component row = GuiText.padded("§b" + pretty(attr), labelWidth)
-					.append(attributeControl(stage, attr, -1, rank == 0 ? "Already at rank 0." : null, seen))
+					.append(attributeControl(stage, attr, -1, rank == 0 ? Texts.plain("wizard.already-rank-zero") : null, seen))
 					.append(Component.text("   "))
-					.append(GuiText.padded("§fRank " + rank, 54).hoverEvent(Component.text(points(rankCost(rank)) + " spent", NamedTextColor.GOLD)))
+					.append(GuiText.padded(Texts.line("wizard.rank", "rank", rank), 54).hoverEvent(Texts.part("wizard.spent", "points", points(rankCost(rank)))))
 					.append(attributeControl(stage, attr, 1, increase, seen));
 			body.add(DialogBody.plainMessage(row, WIDTH));
 		}
-		actions.add(button("Reset", seen, response -> {
+		actions.add(button(Texts.plain("wizard.reset"), seen, response -> {
 			Map<String, String> values = fields.computeIfAbsent(displayed, ignored -> new HashMap<>());
 			for (String attr : stage.getAttributes()) values.put("rank_" + attr, "0");
 			error = null;
 			render();
 		}));
-		actions.add(button("Balanced", seen, response -> balance(stage)));
+		actions.add(button(Texts.plain("wizard.balanced"), seen, response -> balance(stage)));
 	}
 
 	private Component attributeControl(AttributesStage stage, String attr, int delta, String disabled, int seen) {
 		int rank = attributeRank(stage, attr);
-		String tooltip = disabled == null ? (delta > 0 ? "Upgrade " : "Reduce ") + pretty(attr) + " to rank " + (rank + delta)
-				+ "\n" + (delta > 0 ? "Costs " : "Refunds ") + points(AttributesStage.costForRank(delta > 0 ? rank + 1 : rank)) : disabled;
+		String tooltip = disabled == null ? Texts.plain(delta > 0 ? "wizard.rank-upgrade" : "wizard.rank-reduce",
+				"attribute", pretty(attr), "rank", rank + delta,
+				"points", points(AttributesStage.costForRank(delta > 0 ? rank + 1 : rank))) : disabled;
 		Component label = Component.text(delta > 0 ? "[+]" : "[-]", disabled == null ? NamedTextColor.AQUA : NamedTextColor.DARK_GRAY)
 				.hoverEvent(Component.text(tooltip, disabled == null ? NamedTextColor.WHITE : NamedTextColor.GRAY));
 		if (disabled != null) return label;
@@ -413,15 +421,15 @@ public final class CreationWizard {
 	}
 
 	private static String points(long amount) {
-		return amount + (amount == 1 ? " point" : " points");
+		return amount == 1 ? Texts.plain("wizard.point") : Texts.plain("wizard.points", "count", amount);
 	}
 
 	private void clues(List<DialogBody> body, List<DialogInput> inputs) {
 		RPCharacter character = creation.getCharacter();
 		List<String> existing = character.getPlayerClues();
 		int count = Math.max(character.getCluesNeeded(), existing.size());
-		body.add(message(count + " clues · " + Cache.clueMinLength + "–" + Cache.clueMaxLength + " characters each", NamedTextColor.GRAY));
-		for (int i = 0; i < count; i++) inputs.add(input("clue_" + i, "Clue " + (i + 1),
+		body.add(message(Texts.part("wizard.clues-characters-each", "count", count, "min", Cache.clueMinLength, "max", Cache.clueMaxLength)));
+		for (int i = 0; i < count; i++) inputs.add(input("clue_" + i, Texts.plain("wizard.clue", "number", (i + 1)),
 				remembered("clue_" + i, i < existing.size() ? plain(existing.get(i)) : ""), Math.max(1, Cache.clueMaxLength), false));
 	}
 
@@ -432,8 +440,8 @@ public final class CreationWizard {
 	private void nameColours(List<DialogBody> body, List<ActionButton> actions, int seen) {
 		if (colourCap() == 0) return;
 		body.add(namePreview());
-		actions.add(button("Preview name", seen, this::preview));
-		actions.add(button("Edit colours", seen, response -> {
+		actions.add(button(Texts.plain("wizard.preview-name"), seen, this::preview));
+		actions.add(button(Texts.plain("wizard.edit-colours"), seen, response -> {
 			remember(response);
 			coloursBefore = remembered("colours", savedColours());
 			colourStyle = "choose";
@@ -444,7 +452,7 @@ public final class CreationWizard {
 
 	private DialogBody namePreview() {
 		String name = remembered("value", creation.getCharacter().getName());
-		return message(name.isBlank() ? "Name preview" : DisplayIdentityService.colourPlain(name, NameColour.of(colours())), NamedTextColor.WHITE);
+		return message(name.isBlank() ? Texts.plain("wizard.name-preview") : DisplayIdentityService.colourPlain(name, NameColour.of(colours())), NamedTextColor.WHITE);
 	}
 
 	private void preview(DialogResponseView response) {
@@ -460,7 +468,7 @@ public final class CreationWizard {
 		List<DialogBody> body = new ArrayList<>(List.of(namePreview()));
 		List<DialogInput> inputs = new ArrayList<>();
 		List<ActionButton> actions = new ArrayList<>();
-		ActionButton back = button("Back to name", seen, response -> {
+		ActionButton back = button(Texts.plain("wizard.back-name"), seen, response -> {
 			fields.get(displayed).put("colours", coloursBefore);
 			colourStyle = null;
 			error = null;
@@ -468,30 +476,30 @@ public final class CreationWizard {
 		});
 		boolean choosing = colourStyle.equals("choose");
 		if (choosing) {
-			actions.add(button("Default colour", seen, response -> {
+			actions.add(button(Texts.plain("wizard.default-colour"), seen, response -> {
 				fields.get(displayed).put("colours", "");
 				colourStyle = null;
 				error = null;
 				render();
 			}));
 			if (colourCap() > 0) {
-				actions.add(button("Solid colour", seen, response -> chooseColourStyle("solid")));
-				if (colourCap() > 1) actions.add(button("Gradient", seen, response -> chooseColourStyle("gradient")));
-				actions.add(button("Custom hex", seen, response -> chooseColourStyle("custom")));
+				actions.add(button(Texts.plain("wizard.solid-colour"), seen, response -> chooseColourStyle("solid")));
+				if (colourCap() > 1) actions.add(button(Texts.plain("wizard.gradient"), seen, response -> chooseColourStyle("gradient")));
+				actions.add(button(Texts.plain("wizard.custom-hex"), seen, response -> chooseColourStyle("custom")));
 			}
 		} else {
 			List<String> colours = rawColours();
 			if (colourStyle.equals("custom")) {
-				body.add(message("Up to " + colourCap() + " hex colours, separated by spaces", NamedTextColor.GRAY));
-				inputs.add(input("colours", "Hex colours", remembered("colours", ""), 8 * 8, false));
+				body.add(message(Texts.part("wizard.hex-hint", "max", colourCap())));
+				inputs.add(input("colours", Texts.plain("wizard.hex-colours"), remembered("colours", ""), 8 * 8, false));
 			} else {
-				inputs.add(colourPicker("colour_0", colourStyle.equals("solid") ? "Colour" : "Start colour", colours.isEmpty() ? "#ffaa00" : colours.getFirst()));
-				if (colourStyle.equals("gradient")) inputs.add(colourPicker("colour_1", "End colour", colours.isEmpty() ? "#ffffff" : colours.getLast()));
+				inputs.add(colourPicker("colour_0", colourStyle.equals("solid") ? Texts.plain("wizard.colour") : Texts.plain("wizard.start-colour"), colours.isEmpty() ? "#ffaa00" : colours.getFirst()));
+				if (colourStyle.equals("gradient")) inputs.add(colourPicker("colour_1", Texts.plain("wizard.end-colour"), colours.isEmpty() ? "#ffffff" : colours.getLast()));
 			}
-			actions.add(button("Preview", seen, this::preview));
-			actions.add(button("Change style", seen, response -> { remember(response); colourStyle = "choose"; error = null; render(); }));
+			actions.add(button(Texts.plain("wizard.preview"), seen, this::preview));
+			actions.add(button(Texts.plain("wizard.change-style"), seen, response -> { remember(response); colourStyle = "choose"; error = null; render(); }));
 			actions.add(back);
-			actions.add(button("Use colours", seen, response -> {
+			actions.add(button(Texts.plain("wizard.colours"), seen, response -> {
 				remember(response);
 				String invalid = appearanceError();
 				if (invalid != null) { error(invalid); return; }
@@ -502,7 +510,7 @@ public final class CreationWizard {
 		}
 		if (error != null) body.add(message(error, NamedTextColor.RED));
 		player.showDialog(Dialog.create(builder -> builder.empty()
-				.base(DialogBase.builder(Component.text("Name colour", NamedTextColor.GOLD)).canCloseWithEscape(false).pause(false)
+				.base(DialogBase.builder(Texts.part("wizard.name-colour")).canCloseWithEscape(false).pause(false)
 						.afterAction(DialogBase.DialogAfterAction.NONE).body(body).inputs(inputs).build())
 				.type(DialogType.multiAction(actions, choosing ? back : null, 2))));
 	}
@@ -546,12 +554,12 @@ public final class CreationWizard {
 	private String appearanceError() {
 		if (displayed instanceof SetterStage setter && "name".equalsIgnoreCase(setter.getTarget())) {
 			List<String> raw = rawColours();
-			if (raw.stream().anyMatch(value -> NameColourParser.parse(value).isEmpty())) return "Use six-digit hex colours in the custom colour field.";
+			if (raw.stream().anyMatch(value -> NameColourParser.parse(value).isEmpty())) return Texts.plain("wizard.six-digit-hex-colours");
 			if (!raw.isEmpty()) return PermissionGroupService.validateNameColourHexes(player, raw, false).orElse(null);
 		}
 		if (displayed instanceof SetterStage setter && "description".equalsIgnoreCase(setter.getTarget())) {
 			String gender = remembered("gender", "").trim();
-			if (gender.length() > 24 || !gender.matches("[\\p{L}\\p{Nd} ._'\\-]*")) return "Gender may contain letters, numbers, spaces and - _ . ', up to 24 characters.";
+			if (gender.length() > 24 || !gender.matches("[\\p{L}\\p{Nd} ._'\\-]*")) return Texts.plain("wizard.gender-may-contain-letters");
 		}
 		return null;
 	}
@@ -563,24 +571,25 @@ public final class CreationWizard {
 			String value = reviewValue(stage);
 			body.add(DialogBody.plainMessage(Component.text(title(stage) + ": ", NamedTextColor.GRAY)
 					.append(component(value).colorIfAbsent(NamedTextColor.WHITE)).append(Component.text("  "))
-					.append(link(Component.text("[Edit]", NamedTextColor.AQUA).hoverEvent(Component.text("Edit " + title(stage))), seen,
+					.append(link(Texts.part("wizard.edit").hoverEvent(Texts.part("wizard.edit-hover", "stage", title(stage))), seen,
 							response -> creation.jumpToStageForEdit(stage.getId()))), WIDTH));
 		}
 		if (entries.size() > PAGE_SIZE) {
-			body.add(message("Review page " + (page + 1) + " of " + ((entries.size() + PAGE_SIZE - 1) / PAGE_SIZE), NamedTextColor.GRAY));
+			body.add(message(Texts.part("wizard.review-page", "page", (page + 1), "pages", ((entries.size() + PAGE_SIZE - 1) / PAGE_SIZE))));
 			body.add(pageLinks("entries", displayed, page, entries.size(), seen));
 		}
 	}
 
 	private String reviewValue(Stage stage) {
 		RPCharacter character = creation.getCharacter();
-		if (!confirmed.contains(stage)) return "Not confirmed";
+		if (!confirmed.contains(stage)) return Texts.plain("wizard.not-confirmed");
 		if (stage instanceof SetterStage setter) return switch (setter.getTarget().toLowerCase(Locale.ROOT)) {
 			case "name" -> DisplayIdentityService.colourPlain(character.getName(), character.getNameColour());
-			case "alias" -> character.getAlias() == null ? "Same as the real name" : character.getAlias();
-			case "description" -> character.getPersonaDescription() + "\nGender: " + (character.getGender() == null || character.getGender().isBlank() ? "Unspecified" : character.getGender());
+			case "alias" -> character.getAlias() == null ? Texts.plain("wizard.same-as-real-name") : character.getAlias();
+			case "description" -> character.getPersonaDescription() + "\n" + Texts.plain("wizard.gender-line", "gender",
+					character.getGender() == null || character.getGender().isBlank() ? Texts.plain("wizard.gender-none") : character.getGender());
 			case "age" -> AgeCalculator.formatAge(character.getBirthday());
-			case "real_age" -> PlayerManager.get(player).isEighteen() ? "18+" : "Under 18";
+			case "real_age" -> PlayerManager.get(player).isEighteen() ? "18+" : Texts.plain("wizard.under-18");
 			default -> fields.getOrDefault(stage, Map.of()).getOrDefault("value", "");
 		};
 		if (stage instanceof SelectionStage selection) {
@@ -589,16 +598,16 @@ public final class CreationWizard {
 					.filter(item -> item.getId().equalsIgnoreCase(character.getMMOClass())).map(item -> plain(item.getName()))
 					.findFirst().orElse(character.getMMOClass());
 			return character.getTraits().stream().filter(trait -> trait.getTraitData().getKey().equalsIgnoreCase(selection.getKey()))
-					.map(trait -> plain(TraitEffectResolver.resolveDisplayName(character, trait))).reduce((a, b) -> a + ", " + b).orElse("None");
+					.map(trait -> plain(TraitEffectResolver.resolveDisplayName(character, trait))).reduce((a, b) -> a + ", " + b).orElse(Texts.plain("wizard.none"));
 		}
 		if (stage instanceof AttributesStage attributes) {
 			AttributesStage saved = new AttributesStage(attributes);
 			saved.hydrateFromCharacter(character);
 			return saved.getAttributes().stream().map(attr -> pretty(attr) + " " + saved.getRank(attr))
-					.reduce((a, b) -> a + ", " + b).orElse("None");
+					.reduce((a, b) -> a + ", " + b).orElse(Texts.plain("wizard.none"));
 		}
 		if (stage instanceof ClueStage) return String.join("\n", character.getPlayerClues().stream().map(CreationWizard::plain).toList());
-		return "Completed";
+		return Texts.plain("wizard.completed");
 	}
 
 	private void submit() {
@@ -623,7 +632,7 @@ public final class CreationWizard {
 				question.setCurrentQuestion(index + 1);
 				if (index + 1 == question.getQuestions().size()) advance(question);
 				else { fields.remove(question); render(); }
-			} else error("Wrong answer. Try again.");
+			} else error(Texts.plain("wizard.wrong-answer-try-again"));
 		} else advance(displayed);
 	}
 
@@ -674,7 +683,9 @@ public final class CreationWizard {
 			ranks.put(attr, rank);
 			spent += rankCost(rank);
 		}
-		if (spent != stage.getPool()) return spent > stage.getPool() ? points(spent - stage.getPool()) + " over budget" : "Spend the remaining " + points(stage.getPool() - spent) + ".";
+		if (spent != stage.getPool()) return spent > stage.getPool()
+				? Texts.plain("wizard.points-over", "points", points(spent - stage.getPool()))
+				: Texts.plain("wizard.points-unspent", "points", points(stage.getPool() - spent));
 		for (String attr : stage.getAttributes()) while (stage.getRank(attr) > 0) stage.tryDecrease(attr);
 		for (String attr : stage.getAttributes()) while (stage.getRank(attr) < ranks.get(attr)) stage.tryIncrease(attr);
 		return null;
@@ -687,7 +698,7 @@ public final class CreationWizard {
 			for (String attr : candidate.getAttributes().stream().sorted(java.util.Comparator.comparingInt(candidate::getRank)).toList()) {
 				if (candidate.tryIncrease(attr)) { bought = true; break; }
 			}
-			if (!bought) { error("This point budget cannot fit the rank limits."); return; }
+			if (!bought) { error(Texts.plain("wizard.point-budget-cannot-fit")); return; }
 		}
 		Map<String, String> values = fields.computeIfAbsent(displayed, ignored -> new HashMap<>());
 		for (String attr : candidate.getAttributes()) values.put("rank_" + attr, Integer.toString(candidate.getRank(attr)));
@@ -719,7 +730,7 @@ public final class CreationWizard {
 	public boolean validateComplete() {
 		for (Stage stage : creation.getStages()) {
 			if (isAvailable(stage) && !(stage instanceof InfoStage) && !(stage instanceof SummaryStage) && !confirmed.contains(stage)) {
-				error("Review " + title(stage) + " before creating your character.");
+				error(Texts.plain("wizard.review-before-creating-character", "stage", title(stage)));
 				return false;
 			}
 		}
@@ -728,7 +739,7 @@ public final class CreationWizard {
 		if (invalid == null && character.getNameColour() != null) invalid = PermissionGroupService.validateNameColourHexes(player, character.getNameColour().getHexCodes(), false).orElse(null);
 		if (invalid == null) invalid = CreationRules.aliasError(character.getAlias());
 		if (invalid == null) invalid = CreationRules.classError(character.getMMOClass());
-		if (invalid == null) invalid = character.getRace() == null ? "Pick a race." : CreationRules.birthdayError(character, character.getBirthday());
+		if (invalid == null) invalid = character.getRace() == null ? Texts.plain("wizard.pick-race") : CreationRules.birthdayError(character, character.getBirthday());
 		if (invalid == null) invalid = CreationRules.descriptionError(character.getPersonaDescription());
 		if (invalid == null) invalid = CreationRules.cluesError(character.getPlayerClues(), character.getCluesNeeded());
 		if (invalid == null) invalid = CreationRules.traitsErrorInGame(character, PlayerManager.get(player), creation.getStages());
@@ -770,11 +781,11 @@ public final class CreationWizard {
 	private void cancelPrompt() {
 		int seen = ++revision;
 		player.showDialog(Dialog.create(builder -> builder.empty()
-				.base(DialogBase.builder(Component.text("Discard this character?", NamedTextColor.GOLD))
+				.base(DialogBase.builder(Texts.part("wizard.discard-character"))
 						.canCloseWithEscape(false).pause(false).afterAction(DialogBase.DialogAfterAction.NONE)
-						.body(List.of(message("Your unfinished choices will be lost.", NamedTextColor.GRAY))).build())
-				.type(DialogType.multiAction(List.of(button("Keep creating", seen, response -> render()),
-						button("Discard draft", seen, response -> creation.cancel())), null, 2))));
+						.body(List.of(message(Texts.part("wizard.unfinished-choices-lost")))).build())
+				.type(DialogType.multiAction(List.of(button(Texts.plain("wizard.keep-creating"), seen, response -> render()),
+						button(Texts.plain("wizard.discard-draft"), seen, response -> creation.cancel())), null, 2))));
 	}
 
 	private ActionButton button(String label, int seen, Consumer<DialogResponseView> callback) {
@@ -799,6 +810,10 @@ public final class CreationWizard {
 				multiline ? TextDialogInput.MultilineOptions.create(null, 60) : null);
 	}
 
+	private static DialogBody message(Component text) {
+		return DialogBody.plainMessage(text, WIDTH);
+	}
+
 	private static DialogBody message(String text, NamedTextColor colour) {
 		return DialogBody.plainMessage(component(text).colorIfAbsent(colour), WIDTH);
 	}
@@ -819,7 +834,7 @@ public final class CreationWizard {
 
 	private static String title(Stage stage) {
 		if (stage instanceof SetterStage setter) return pretty(setter.getTarget());
-		if (stage instanceof ClueStage) return "Character clues";
+		if (stage instanceof ClueStage) return Texts.plain("wizard.character-clues");
 		return pretty(stage.getId().replaceAll("^(creation_|character_)", "").replaceAll("_(selection|info|set)?_?stage$", ""));
 	}
 
@@ -839,10 +854,10 @@ public final class CreationWizard {
 		if (displayed instanceof SelectionStage selection && "trait".equalsIgnoreCase(item.getType())) context = previewContext(selection);
 		boolean removing = displayed instanceof SelectionStage selection && "trait".equalsIgnoreCase(item.getType())
 				&& picked(selection).contains(item.getId()) && (selection.getMaxSelections() > 1 || selection.getMinSelections() == 0);
-		lines.add((removing ? "Remove " : "") + item.getName());
+		lines.add(removing ? Texts.line("wizard.remove-option", "option", component(item.getName())) : item.getName());
 		if (item.getType().equalsIgnoreCase("race")) {
 			var race = RaceLoader.getByString(item.getId());
-			if (race != null) { lines.addAll(race.getDesc()); lines.add("Maximum age: " + race.getAgeMax()); }
+			if (race != null) { lines.addAll(race.getDesc()); lines.add(Texts.plain("wizard.maximum-age", "age", race.getAgeMax())); }
 		} else if (item.getType().equalsIgnoreCase("trait")) {
 			lines.addAll(TraitEffectResolver.resolveDescription(context, TraitLoader.getByString(item.getId())));
 		} else {
@@ -855,10 +870,10 @@ public final class CreationWizard {
 		}
 		if (item.hasDependency()) {
 			var dependency = item.getDependency();
-			lines.add(("all".equalsIgnoreCase(dependency.getMode()) ? "Requires all: " : "Requires one: ")
-					+ String.join(", ", dependency.getDependencies().stream().map(this::optionName).toList()));
+			lines.add(Texts.plain("all".equalsIgnoreCase(dependency.getMode()) ? "wizard.requires-all" : "wizard.requires-one",
+					"names", String.join(", ", dependency.getDependencies().stream().map(this::optionName).toList())));
 		}
-		if (item.hasExclusives()) lines.add("Incompatible with: " + String.join(", ", item.getExclusives().stream().map(this::optionName).toList()));
+		if (item.hasExclusives()) lines.add(Texts.plain("wizard.incompatible", "names", String.join(", ", item.getExclusives().stream().map(this::optionName).toList())));
 		return String.join("\n", lines);
 	}
 

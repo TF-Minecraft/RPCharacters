@@ -10,6 +10,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class ProfessionLoreBuilder {
 	private static final Pattern LEGACY_COST_LINE = Pattern.compile("(?i).*\\bcost\\b:.*");
@@ -39,7 +40,7 @@ public final class ProfessionLoreBuilder {
 		appendCost(lore, upgrade);
 		if (unlocked) {
 			lore.add(" ");
-			lore.add(t(RPTexts.GUI_INFO + "UNLOCKED"));
+			lore.add(Texts.line("profession-menu.unlocked"));
 		}
 		return lore;
 	}
@@ -90,14 +91,13 @@ public final class ProfessionLoreBuilder {
 			if (met) {
 				lore.add(t(RPTexts.GUI_SUCCESS + "✔ " + displayName));
 			} else {
-				lore.add(t(RPTexts.ERROR + "Requires " + displayName));
+				lore.add(Texts.line("profession-menu.requires", "upgrade", displayName));
 			}
 		}
 	}
 
 	private static void appendCost(List<String> lore, ProfessionUpgradeDefinition upgrade) {
 		lore.add(" ");
-		String pointLabel = upgrade.getCost() == 1 ? "Point" : "Points";
-		lore.add(t(RPTexts.GUI_WARN + "Cost: " + RPTexts.GUI_SUCCESS + upgrade.getCost() + " " + pointLabel));
+		lore.add(Texts.line(upgrade.getCost() == 1 ? "profession-menu.cost-one" : "profession-menu.cost", "cost", upgrade.getCost()));
 	}
 }

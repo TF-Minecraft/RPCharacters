@@ -112,11 +112,11 @@ class PlayerManagerEventsTest extends PlayerManagerFixture {
     @Test
     void willButtonOpensTheWillMenuOnlyForItsOwner() {
         try (var wills = mockStatic(net.tfminecraft.rpcharacters.will.WillMenu.class)) {
-            manager.selectionClick(menu("Character Info", InventoryManager.WILL_SLOT, new ItemStack(Material.PAPER), server.addPlayer("Other")));
-            manager.selectionClick(menu("Character Info", InventoryManager.WILL_SLOT, new ItemStack(Material.STONE), player));
-            manager.selectionClick(menu("Character Info", InventoryManager.WILL_SLOT, null, player));
+            manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, InventoryManager.WILL_SLOT, new ItemStack(Material.PAPER), server.addPlayer("Other")));
+            manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, InventoryManager.WILL_SLOT, new ItemStack(Material.STONE), player));
+            manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, InventoryManager.WILL_SLOT, null, player));
             wills.verifyNoInteractions();
-            manager.selectionClick(menu("Character Info", InventoryManager.WILL_SLOT, new ItemStack(Material.PAPER), player));
+            manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, InventoryManager.WILL_SLOT, new ItemStack(Material.PAPER), player));
             wills.verify(() -> net.tfminecraft.rpcharacters.will.WillMenu.open(player));
         }
     }
@@ -155,7 +155,7 @@ class PlayerManagerEventsTest extends PlayerManagerFixture {
         InventoryClickEvent unrelated = event(null, "Chest", 0, null);
         manager.selectionClick(unrelated);
         verify(unrelated, never()).setCancelled(anyBoolean());
-        InventoryClickEvent outside = menu("Character Menu", 10, null, player);
+        InventoryClickEvent outside = menu(RPCHolder.Menu.CHARACTERS, 10, null, player);
         when(outside.getClickedInventory()).thenReturn(null);
         manager.selectionClick(outside);
         verify(outside, never()).setCancelled(anyBoolean());
@@ -163,42 +163,42 @@ class PlayerManagerEventsTest extends PlayerManagerFixture {
         when(outside.getClickedInventory()).thenReturn(bottom);
         manager.selectionClick(outside);
         verify(outside, never()).setCancelled(anyBoolean());
-        manager.selectionClick(menu("Unrelated Menu", 0, null, player));
+        manager.selectionClick(menu(RPCHolder.Menu.STAGE, 0, null, player));
         assertTrue(inventories.constructed().isEmpty());
     }
 
     @Test
     void characterMenuOpensDeadAndLivingCharactersAndEnforcesCreationSlots() {
-        manager.selectionClick(menu("Character Menu", Cache.deadSlot, new ItemStack(Material.PAPER), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, Cache.deadSlot, new ItemStack(Material.PAPER), player));
         assertTrue(inventories.constructed().isEmpty());
         when(data.getCharacters(Status.DEAD)).thenReturn(List.of(character));
-        manager.selectionClick(menu("Character Menu", Cache.deadSlot, new ItemStack(Material.PAPER), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, Cache.deadSlot, new ItemStack(Material.PAPER), player));
         verify(lastInventory()).deadView(player, player);
-        manager.selectionClick(menu("Character Menu", 10, null, player));
-        manager.selectionClick(menu("Character Menu", 10, new ItemStack(Material.GRAY_STAINED_GLASS_PANE), player));
-        manager.selectionClick(menu("Character Menu", 10, new ItemStack(Material.BARRIER), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, 10, null, player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, 10, new ItemStack(Material.GRAY_STAINED_GLASS_PANE), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, 10, new ItemStack(Material.BARRIER), player));
         message("This character slot is locked.");
         Player other = server.addPlayer("Other");
-        manager.selectionClick(menu("Character Menu", 10, new ItemStack(Material.YELLOW_CONCRETE), other));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, 10, new ItemStack(Material.YELLOW_CONCRETE), other));
         slots.when(() -> CharacterSlotService.isSlotUnlocked(player, 0)).thenReturn(false);
-        manager.selectionClick(menu("Character Menu", 10, new ItemStack(Material.YELLOW_CONCRETE), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, 10, new ItemStack(Material.YELLOW_CONCRETE), player));
         slots.when(() -> CharacterSlotService.isSlotUnlocked(player, 0)).thenReturn(true);
         slots.when(() -> CharacterSlotService.hasFreeSlot(player, data)).thenReturn(false);
-        manager.selectionClick(menu("Character Menu", 10, new ItemStack(Material.YELLOW_CONCRETE), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, 10, new ItemStack(Material.YELLOW_CONCRETE), player));
         message("You don't have a free character slot!");
         slots.when(() -> CharacterSlotService.hasFreeSlot(player, data)).thenReturn(true);
         try (var creation = mockStatic(CreationManager.class)) {
-            manager.selectionClick(menu("Character Menu", 10, new ItemStack(Material.YELLOW_CONCRETE), player));
+            manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, 10, new ItemStack(Material.YELLOW_CONCRETE), player));
             creation.verify(() -> CreationManager.initiateCreation(player));
         }
-        manager.selectionClick(menu("Character Menu", 10, item(Material.ENDER_PEARL, "character"), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, 10, item(Material.ENDER_PEARL, "character"), player));
         verify(lastInventory()).characterView(player, character);
-        manager.selectionClick(menu("Character Menu", 10, item(Material.ENDER_PEARL, "missing"), player));
-        message("Cant find character");
-        manager.selectionClick(menu("Character Menu", 10, item(Material.ENDER_PEARL, "character"), null));
-        message("Cant find player, maybe they are offline?");
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, 10, item(Material.ENDER_PEARL, "missing"), player));
+        message("Can't find character");
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, 10, item(Material.ENDER_PEARL, "character"), null));
+        message("Can't find player, maybe they are offline?");
         Cache.characterSlots.add(0);
-        manager.selectionClick(menu("Character Menu", 0, item(Material.ENDER_PEARL, "character"), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTERS, 0, item(Material.ENDER_PEARL, "character"), player));
     }
 
     @Test
@@ -208,38 +208,38 @@ class PlayerManagerEventsTest extends PlayerManagerFixture {
             var meta = button.getItemMeta();
             meta.getPersistentDataContainer().set(new NamespacedKey(plugin, InventoryManager.OPEN_CLASS_PICK_KEY), PersistentDataType.BYTE, (byte) 1);
             button.setItemMeta(meta);
-            manager.selectionClick(menu("Character Info", InventoryManager.CLASS_PICK_SLOT, button, server.addPlayer("Other")));
-            manager.selectionClick(menu("Character Info", InventoryManager.CLASS_PICK_SLOT, new ItemStack(Material.NETHERITE_SWORD), player));
-            manager.selectionClick(menu("Character Info", InventoryManager.CLASS_PICK_SLOT, null, player));
-            InventoryClickEvent noMeta = menu("Character Info", InventoryManager.CLASS_PICK_SLOT, null, player);
+            manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, InventoryManager.CLASS_PICK_SLOT, button, server.addPlayer("Other")));
+            manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, InventoryManager.CLASS_PICK_SLOT, new ItemStack(Material.NETHERITE_SWORD), player));
+            manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, InventoryManager.CLASS_PICK_SLOT, null, player));
+            InventoryClickEvent noMeta = menu(RPCHolder.Menu.CHARACTER_INFO, InventoryManager.CLASS_PICK_SLOT, null, player);
             when(noMeta.getCurrentItem()).thenReturn(mock(ItemStack.class));
             manager.selectionClick(noMeta);
             gui.verifyNoInteractions();
-            manager.selectionClick(menu("Character Info", InventoryManager.CLASS_PICK_SLOT, button, player));
+            manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, InventoryManager.CLASS_PICK_SLOT, button, player));
             gui.verify(() -> ClassPickGui.open(player));
         }
     }
 
     @Test
     void characterInfoOpensProfileTraitsAndOwnedClues() {
-        manager.selectionClick(menu("Character Info", 26, new ItemStack(Material.ARROW), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, 26, new ItemStack(Material.ARROW), player));
         verify(lastInventory()).profileView(player, player);
-        manager.selectionClick(menu("Character Info", 26, new ItemStack(Material.ARROW), null));
-        message("Cant find player, maybe they are offline?");
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, 26, new ItemStack(Material.ARROW), null));
+        message("Can't find player, maybe they are offline?");
         manager.selectionClick(info(14, Material.PAPER, "character", player));
         verify(lastInventory()).traitsView(player, character);
         manager.selectionClick(info(14, Material.PAPER, "missing", player));
-        message("Cant find character");
+        message("Can't find character");
         manager.selectionClick(info(14, Material.PAPER, "character", null));
-        manager.selectionClick(menu("Character Info", 14, new ItemStack(Material.PAPER), player));
-        manager.selectionClick(menu("Character Info", 16, item(Material.BOOK, "character"), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, 14, new ItemStack(Material.PAPER), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, 16, item(Material.BOOK, "character"), player));
         verify(lastInventory()).cluesView(player, character);
-        manager.selectionClick(menu("Character Info", 16, item(Material.BOOK, "missing"), player));
-        manager.selectionClick(menu("Character Info", 16, item(Material.BOOK, "character"), server.addPlayer("Other")));
-        manager.selectionClick(menu("Character Info", 16, new ItemStack(Material.BOOK), player));
-        manager.selectionClick(menu("Character Info", 16, new ItemStack(Material.PAPER), player));
-        manager.selectionClick(menu("Character Info", 16, null, player));
-        InventoryClickEvent noMeta = menu("Character Info", 16, null, player);
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, 16, item(Material.BOOK, "missing"), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, 16, item(Material.BOOK, "character"), server.addPlayer("Other")));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, 16, new ItemStack(Material.BOOK), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, 16, new ItemStack(Material.PAPER), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, 16, null, player));
+        InventoryClickEvent noMeta = menu(RPCHolder.Menu.CHARACTER_INFO, 16, null, player);
         when(noMeta.getCurrentItem()).thenReturn(mock(ItemStack.class));
         manager.selectionClick(noMeta);
     }
@@ -253,18 +253,18 @@ class PlayerManagerEventsTest extends PlayerManagerFixture {
             manager.selectionClick(info(slot, action, "missing", player));
             manager.selectionClick(info(slot, action, "character", player));
             verify(lastInventory()).confirmView(player, slot == 8 ? ConfirmType.KILL : ConfirmType.SWITCH, character);
-            manager.selectionClick(menu("Confirm Action", 0, null, player));
-            manager.selectionClick(menu("Confirm Action", 15, null, player));
+            manager.selectionClick(menu(RPCHolder.Menu.CONFIRM, 0, null, player));
+            manager.selectionClick(menu(RPCHolder.Menu.CONFIRM, 15, null, player));
             verify(lastInventory()).characterView(player, character);
             assertTrue(confirmations().isEmpty());
             manager.selectionClick(info(slot, action, "character", player));
-            manager.selectionClick(menu("Confirm Action", 11, null, player));
+            manager.selectionClick(menu(RPCHolder.Menu.CONFIRM, 11, null, player));
             assertTrue(confirmations().isEmpty());
             assertTrue(lastCharacters().isEmpty());
         }
         deaths.verify(() -> PermadeathService.killCharacter(player, character, PermakillCause.CHARACTER_MENU));
         verify(data).setActiveCharacter(character);
-        manager.selectionClick(menu("Confirm Action", 11, null, player));
+        manager.selectionClick(menu(RPCHolder.Menu.CONFIRM, 11, null, player));
         assertTrue(confirmations().isEmpty());
     }
 
@@ -273,7 +273,7 @@ class PlayerManagerEventsTest extends PlayerManagerFixture {
         manager.selectionClick(info(4, Material.TOTEM_OF_UNDYING, "character", player));
         assertTrue(confirmations().isEmpty());
         permissions.when(() -> Permissions.isAdmin(player)).thenReturn(true);
-        manager.selectionClick(menu("Character Info", 4, new ItemStack(Material.TOTEM_OF_UNDYING), player));
+        manager.selectionClick(menu(RPCHolder.Menu.CHARACTER_INFO, 4, new ItemStack(Material.TOTEM_OF_UNDYING), player));
         manager.selectionClick(info(4, Material.PAPER, "character", player));
         manager.selectionClick(info(4, Material.TOTEM_OF_UNDYING, "character", null));
         manager.selectionClick(info(4, Material.TOTEM_OF_UNDYING, "missing", player));
@@ -288,7 +288,7 @@ class PlayerManagerEventsTest extends PlayerManagerFixture {
         assertEquals(ConfirmType.REVIVE, confirmations().get(player));
         verify(lastInventory()).confirmView(player, ConfirmType.REVIVE, character);
         try (var revive = mockStatic(StaffRevive.class)) {
-            manager.selectionClick(menu("Confirm Action", 11, null, player));
+            manager.selectionClick(menu(RPCHolder.Menu.CONFIRM, 11, null, player));
             revive.verify(() -> StaffRevive.run(manager, player, character, false));
         }
     }
@@ -353,32 +353,32 @@ class PlayerManagerEventsTest extends PlayerManagerFixture {
 
     @Test
     void traitAndDeadListsReturnToCharactersOrProfiles() {
-        manager.selectionClick(menu("Trait List", 0, null, player));
-        manager.selectionClick(menu("Trait List", 26, null, player));
-        InventoryClickEvent noMeta = menu("Trait List", 26, null, player);
+        manager.selectionClick(menu(RPCHolder.Menu.TRAITS, 0, null, player));
+        manager.selectionClick(menu(RPCHolder.Menu.TRAITS, 26, null, player));
+        InventoryClickEvent noMeta = menu(RPCHolder.Menu.TRAITS, 26, null, player);
         when(noMeta.getCurrentItem()).thenReturn(mock(ItemStack.class));
         manager.selectionClick(noMeta);
-        manager.selectionClick(menu("Trait List", 26, item(Material.ARROW, "character"), null));
-        manager.selectionClick(menu("Trait List", 26, item(Material.ARROW, "missing"), player));
-        manager.selectionClick(menu("Trait List", 26, item(Material.ARROW, "character"), player));
+        manager.selectionClick(menu(RPCHolder.Menu.TRAITS, 26, item(Material.ARROW, "character"), null));
+        manager.selectionClick(menu(RPCHolder.Menu.TRAITS, 26, item(Material.ARROW, "missing"), player));
+        manager.selectionClick(menu(RPCHolder.Menu.TRAITS, 26, item(Material.ARROW, "character"), player));
         verify(lastInventory()).characterView(player, character);
-        manager.selectionClick(menu("Dead Characters", 0, item(Material.ENDER_PEARL, "character"), null));
-        manager.selectionClick(menu("Dead Characters", 0, item(Material.ENDER_PEARL, "missing"), player));
-        manager.selectionClick(menu("Dead Characters", 0, item(Material.ENDER_PEARL, "character"), player));
+        manager.selectionClick(menu(RPCHolder.Menu.DEAD_CHARACTERS, 0, item(Material.ENDER_PEARL, "character"), null));
+        manager.selectionClick(menu(RPCHolder.Menu.DEAD_CHARACTERS, 0, item(Material.ENDER_PEARL, "missing"), player));
+        manager.selectionClick(menu(RPCHolder.Menu.DEAD_CHARACTERS, 0, item(Material.ENDER_PEARL, "character"), player));
         verify(lastInventory()).characterView(player, character);
-        manager.selectionClick(menu("Dead Characters", 26, new ItemStack(Material.ARROW), null));
-        manager.selectionClick(menu("Dead Characters", 26, new ItemStack(Material.ARROW), player));
+        manager.selectionClick(menu(RPCHolder.Menu.DEAD_CHARACTERS, 26, new ItemStack(Material.ARROW), null));
+        manager.selectionClick(menu(RPCHolder.Menu.DEAD_CHARACTERS, 26, new ItemStack(Material.ARROW), player));
         verify(lastInventory()).profileView(player, player);
     }
 
     @Test
     void emptyDeadListAndInfoActionSlotsAreHarmless() {
-        for (String title : List.of("Dead Characters", "Character Info")) {
+        for (RPCHolder.Menu title : List.of(RPCHolder.Menu.DEAD_CHARACTERS, RPCHolder.Menu.CHARACTER_INFO)) {
             for (int slot : List.of(0, 4, 6, 8)) {
                 permissions.when(() -> Permissions.isAdmin(player)).thenReturn(true);
                 InventoryClickEvent event = menu(title, slot, null, player);
                 assertDoesNotThrow(() -> manager.selectionClick(event), title + " slot " + slot);
-                if (title.equals("Character Info") && slot != 0) {
+                if (title == RPCHolder.Menu.CHARACTER_INFO && slot != 0) {
                     event.getInventory().setItem(10, item(Material.ENDER_PEARL, "character"));
                     assertDoesNotThrow(() -> manager.selectionClick(event), "Empty action with a valid character icon");
                     Inventory displayed = mock(Inventory.class);
@@ -394,12 +394,12 @@ class PlayerManagerEventsTest extends PlayerManagerFixture {
     @Test
     void characterMenusHandleOwnerDisconnectWithoutDereferencingMissingData() {
         tracked.clear();
-        for (String title : List.of("Character Menu", "Character Info", "Dead Characters", "Trait List")) {
-            int slot = title.equals("Character Info") ? 6 : title.equals("Trait List") ? 26 : 10;
-            InventoryClickEvent event = title.equals("Character Info")
+        for (RPCHolder.Menu title : List.of(RPCHolder.Menu.CHARACTERS, RPCHolder.Menu.CHARACTER_INFO, RPCHolder.Menu.DEAD_CHARACTERS, RPCHolder.Menu.TRAITS)) {
+            int slot = title == RPCHolder.Menu.CHARACTER_INFO ? 6 : title == RPCHolder.Menu.TRAITS ? 26 : 10;
+            InventoryClickEvent event = title == RPCHolder.Menu.CHARACTER_INFO
                 ? info(slot, Material.EMERALD, "character", player)
                 : menu(title, slot, item(Material.ENDER_PEARL, "character"), player);
-            assertDoesNotThrow(() -> manager.selectionClick(event), title);
+            assertDoesNotThrow(() -> manager.selectionClick(event), title.name());
         }
         assertTrue(inventories.constructed().isEmpty());
     }
@@ -542,18 +542,18 @@ class PlayerManagerEventsTest extends PlayerManagerFixture {
         return event;
     }
 
-    private InventoryClickEvent menu(String title, int slot, ItemStack current, Player owner) {
-        return event(new RPCHolder(owner), "§7" + title, slot, current);
+    private InventoryClickEvent menu(RPCHolder.Menu kind, int slot, ItemStack current, Player owner) {
+        return event(new RPCHolder(owner, kind), "Menu", slot, current);
     }
 
     private InventoryClickEvent info(int slot, Material action, String id, Player owner) {
-        InventoryClickEvent event = menu("Character Info", slot, new ItemStack(action), owner);
+        InventoryClickEvent event = menu(RPCHolder.Menu.CHARACTER_INFO, slot, new ItemStack(action), owner);
         event.getInventory().setItem(10, item(Material.ENDER_PEARL, id));
         return event;
     }
 
     private InventoryClickEvent clues(int slot, ItemStack item, Player owner, CharacterCreation creation, CreationGuiContext context) {
-        return event(new RPCHolder(owner, creation, context), "§7Clues (Aria)", slot, item);
+        return event(new RPCHolder(owner, RPCHolder.Menu.CLUES, creation, context), "Clues", slot, item);
     }
 
     private InventoryClickEvent event(RPCHolder holder, String title, int slot, ItemStack current) {

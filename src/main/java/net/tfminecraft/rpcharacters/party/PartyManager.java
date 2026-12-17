@@ -15,6 +15,7 @@ import org.bukkit.entity.Player;
 import net.tfminecraft.rpcharacters.loaders.PartyLoader;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class PartyManager {
 
@@ -86,73 +87,71 @@ public final class PartyManager {
 
 	public synchronized PartyResult create(UUID leaderId, String rawName) {
 		if (leaderId == null) {
-			return PartyResult.fail(PartyLoader.getInvalidName());
+			return PartyResult.fail(Texts.errorText("party.invalid-name"));
 		}
 		if (memberIndex.containsKey(leaderId)) {
-			return PartyResult.fail(PartyLoader.getAlreadyInParty());
+			return PartyResult.fail(Texts.errorText("party.already-in-party"));
 		}
 
 		String name = sanitizeName(rawName);
 		if (name == null) {
-			return PartyResult.fail(PartyLoader.getInvalidName());
+			return PartyResult.fail(Texts.errorText("party.invalid-name"));
 		}
 
 		Party party = new Party(UUID.randomUUID(), name, leaderId);
 		save(null, party);
 		partiesById.put(party.getId(), party);
 		memberIndex.put(leaderId, party);
-		return PartyResult.ok(PartyLoader.getCreated().replace("{name}", name));
+		return PartyResult.ok(Texts.successText("party.created", "name", name));
 	}
 
 	public synchronized PartyResult invite(UUID leaderId, UUID targetId) {
 		if (leaderId == null || targetId == null) {
-			return PartyResult.fail(PartyLoader.getTargetNotFound().replace("{player}", ""));
+			return PartyResult.fail(Texts.errorText("party.target-not-found", "player", ""));
 		}
 		if (leaderId.equals(targetId)) {
-			return PartyResult.fail(PartyLoader.getTargetInParty());
+			return PartyResult.fail(Texts.errorText("party.target-in-party"));
 		}
 
 		Party party = memberIndex.get(leaderId);
 		if (party == null) {
-			return PartyResult.fail(PartyLoader.getNotInParty());
+			return PartyResult.fail(Texts.errorText("party.not-in-party"));
 		}
 		if (!party.isLeader(leaderId)) {
-			return PartyResult.fail(PartyLoader.getNotLeader());
+			return PartyResult.fail(Texts.errorText("party.not-leader"));
 		}
 		if (memberIndex.containsKey(targetId)) {
-			return PartyResult.fail(PartyLoader.getTargetInParty());
+			return PartyResult.fail(Texts.errorText("party.target-in-party"));
 		}
 
 		PartyInvite existing = pendingInvites.get(targetId);
 		if (existing != null && !existing.isExpired()) {
-			return PartyResult.fail(PartyLoader.getTargetHasInvite());
+			return PartyResult.fail(Texts.errorText("party.target-has-invite"));
 		}
 
 		long expiresAt = System.currentTimeMillis() + PartyLoader.getInviteExpirySeconds() * 1000L;
 		pendingInvites.put(targetId, new PartyInvite(party.getId(), leaderId, targetId, expiresAt));
 		return PartyResult.withNotify(
 				PartyResult.Kind.OK,
-				PartyLoader.getInvitedLeader()
-						.replace("{player}", displayName(targetId))
-						.replace("{name}", party.getName()),
+				Texts.successText("party.invited-leader", "player", displayName(targetId), "name", party.getName()),
 				List.of(targetId));
 	}
 
 	public synchronized PartyResult join(UUID targetId) {
 		if (targetId == null) {
-			return PartyResult.fail(PartyLoader.getNoInvite());
+			return PartyResult.fail(Texts.errorText("party.no-invite"));
 		}
 		if (memberIndex.containsKey(targetId)) {
-			return PartyResult.fail(PartyLoader.getAlreadyInParty());
+			return PartyResult.fail(Texts.errorText("party.already-in-party"));
 		}
 
 		PartyInvite invite = pendingInvites.get(targetId);
 		if (invite == null) {
-			return PartyResult.fail(PartyLoader.getNoInvite());
+			return PartyResult.fail(Texts.errorText("party.no-invite"));
 		}
 		if (invite.isExpired()) {
 			pendingInvites.remove(targetId);
-			return PartyResult.fail(PartyLoader.getInviteExpired());
+			return PartyResult.fail(Texts.errorText("party.invite-expired"));
 		}
 
 		Party party = partiesById.get(invite.getPartyId());
@@ -168,52 +167,52 @@ public final class PartyManager {
 		notify.remove(targetId);
 		return PartyResult.withNotify(
 				PartyResult.Kind.MEMBER_JOINED,
-				PartyLoader.getJoined().replace("{name}", party.getName()),
+				Texts.successText("party.joined", "name", party.getName()),
 				notify);
 	}
 
 	public synchronized PartyResult leave(UUID memberId) {
-		if (memberId == null) return PartyResult.fail(PartyLoader.getNotInParty());
+		if (memberId == null) return PartyResult.fail(Texts.errorText("party.not-in-party"));
 		Party party = memberIndex.get(memberId);
 		if (party == null) {
-			return PartyResult.fail(PartyLoader.getNotInParty());
+			return PartyResult.fail(Texts.errorText("party.not-in-party"));
 		}
 
 		if (party.isLeader(memberId)) {
-			return disband(party, PartyLoader.getDisbanded());
+			return disband(party, Texts.line("party.disbanded"));
 		}
 
 		removeMember(party, memberId);
 		List<UUID> notify = new ArrayList<>(party.getMemberIds());
 		return PartyResult.withNotify(
 				PartyResult.Kind.MEMBER_LEFT,
-				PartyLoader.getMemberLeft().replace("{player}", displayName(memberId)),
+				Texts.line("party.member-left", "player", displayName(memberId)),
 				notify);
 	}
 
 	public synchronized PartyResult kick(UUID leaderId, UUID targetId) {
 		if (leaderId == null || targetId == null) {
-			return PartyResult.fail(PartyLoader.getTargetNotFound().replace("{player}", ""));
+			return PartyResult.fail(Texts.errorText("party.target-not-found", "player", ""));
 		}
 		if (leaderId.equals(targetId)) {
-			return PartyResult.fail(PartyLoader.getCannotKickSelf());
+			return PartyResult.fail(Texts.errorText("party.cannot-kick-self"));
 		}
 
 		Party party = memberIndex.get(leaderId);
 		if (party == null) {
-			return PartyResult.fail(PartyLoader.getNotInParty());
+			return PartyResult.fail(Texts.errorText("party.not-in-party"));
 		}
 		if (!party.isLeader(leaderId)) {
-			return PartyResult.fail(PartyLoader.getNotLeader());
+			return PartyResult.fail(Texts.errorText("party.not-leader"));
 		}
 		if (!party.isMember(targetId)) {
-			return PartyResult.fail(PartyLoader.getTargetNotFound().replace("{player}", displayName(targetId)));
+			return PartyResult.fail(Texts.errorText("party.target-not-found", "player", displayName(targetId)));
 		}
 
 		removeMember(party, targetId);
 		return PartyResult.withNotify(
 				PartyResult.Kind.MEMBER_KICKED,
-				PartyLoader.getMemberKicked().replace("{player}", displayName(targetId)),
+				Texts.line("party.member-kicked", "player", displayName(targetId)),
 				List.of(targetId));
 	}
 
@@ -238,11 +237,9 @@ public final class PartyManager {
 		if (party == null) {
 			return lines;
 		}
-		lines.add(PartyLoader.getInfoHeader()
-				.replace("{name}", party.getName())
-				.replace("{leader}", displayName(party.getLeaderId())));
+		lines.add(Texts.line("party.info-header", "name", party.getName(), "leader", displayName(party.getLeaderId())));
 		for (UUID memberId : party.getMemberIds()) {
-			lines.add(PartyLoader.getInfoLine().replace("{player}", displayName(memberId)));
+			lines.add(Texts.line("party.info-line", "player", displayName(memberId)));
 		}
 		return lines;
 	}
@@ -292,7 +289,7 @@ public final class PartyManager {
 
 	static String displayName(UUID playerId) {
 		if (playerId == null) {
-			return "Unknown";
+			return Texts.plain("party.unknown-player");
 		}
 		if (Bukkit.getServer() != null) {
 			Player online = Bukkit.getPlayer(playerId);

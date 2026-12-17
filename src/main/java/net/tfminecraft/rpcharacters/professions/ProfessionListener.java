@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -20,7 +19,7 @@ import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.RPCharacters;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public class ProfessionListener implements Listener {
 	public static final Map<Player, String> currentProfessionMenu = new HashMap<>();
@@ -35,7 +34,8 @@ public class ProfessionListener implements Listener {
 		if (event.getClickedInventory() == null || event.getCurrentItem() == null) {
 			return;
 		}
-		if (!event.getView().getTitle().equalsIgnoreCase(ChatColor.DARK_GRAY + "Profession Menu")) {
+		if (!(event.getView().getTopInventory().getHolder() instanceof ProfessionMenuHolder holder)
+				|| holder.profession() != null) {
 			return;
 		}
 		event.setCancelled(true);
@@ -69,7 +69,8 @@ public class ProfessionListener implements Listener {
 		if (menuName == null) {
 			return;
 		}
-		if (!event.getView().getTitle().equalsIgnoreCase(ChatColor.DARK_GRAY + menuName + " Menu")) {
+		if (!(event.getView().getTopInventory().getHolder() instanceof ProfessionMenuHolder holder)
+				|| holder.profession() == null) {
 			return;
 		}
 		event.setCancelled(true);
@@ -107,22 +108,20 @@ public class ProfessionListener implements Listener {
 			ProfessionUpgradeDefinition upgrade, InventoryClickEvent event) {
 		if ((long) character.getTotalSpentPoints() + upgrade.getCost() > Cache.professionMaxSpendingPoints
 				&& !character.hasProfessionUpgrade(upgrade.getId())) {
-			RPTexts.send(player, RPTexts.ERROR + "You already have the maximum amount of upgrades!");
+			Texts.error(player, "profession.already-maximum-amount-upgrades");
 			player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 			return;
 		}
 		if (character.hasProfessionUpgrade(upgrade.getId())) {
 			for (ProfessionUpgradeDefinition other : profession.getUpgrades()) {
 				if (character.hasProfessionUpgrade(other.getId()) && other.getRequirements().contains(upgrade.getId())) {
-					RPTexts.send(player, RPTexts.ERROR
-							+ "Cannot remove this upgrade as it is a requirement for another upgrade!");
+					Texts.error(player, "profession.cannot-remove-upgrade-as");
 					return;
 				}
 			}
 			player.closeInventory();
-			RPTexts.send(player, RPTexts.ERROR + "Are you sure you want to remove this upgrade? Points are not refunded!");
-			RPTexts.send(player, RPTexts.WARN + "To confirm type " + RPTexts.COMMAND + "/profession confirm"
-					+ RPTexts.WARN + " within 60 seconds");
+			Texts.warning(player, "profession.sure-want-remove-upgrade");
+			Texts.confirm(player, "profession.confirm-type-profession-confirm");
 			pendingRemoval.put(player, upgrade);
 			new BukkitRunnable() {
 				@Override
@@ -133,13 +132,13 @@ public class ProfessionListener implements Listener {
 			return;
 		}
 		if (ProfessionPointService.getFreePoints(player, profession.getId()) < upgrade.getCost()) {
-			RPTexts.send(player, RPTexts.ERROR + "You cannot afford this upgrade!");
+			Texts.error(player, "profession.cannot-afford-upgrade");
 			player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 			return;
 		}
 		for (String requirement : upgrade.getRequirements()) {
 			if (!character.hasProfessionUpgrade(requirement)) {
-				RPTexts.send(player, RPTexts.ERROR + "You have not yet unlocked the upgrades this requires!");
+				Texts.error(player, "profession.not-yet-unlocked-upgrades");
 				player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 				return;
 			}
@@ -147,8 +146,7 @@ public class ProfessionListener implements Listener {
 		character.addProfessionUpgrade(upgrade.getId());
 		ProfessionIntegrator.applyUpgrade(player, upgrade);
 		RPCharacters.getPlayerManager().savePlayer(player);
-		RPTexts.send(player, RPTexts.WARN + "Purchased " + upgrade.getMenuItem().getItemMeta().getDisplayName()
-				+ RPTexts.WARN + " for " + RPTexts.SUCCESS + upgrade.getCost() + RPTexts.WARN + " points.");
+		Texts.success(player, "profession.purchased-points", "upgrade", upgrade.getMenuItem().getItemMeta().getDisplayName(), "cost", upgrade.getCost());
 		player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1f);
 		event.getClickedInventory().setItem(event.getSlot(),
 				ProfessionInventoryManager.unlockedItem(upgrade, character));

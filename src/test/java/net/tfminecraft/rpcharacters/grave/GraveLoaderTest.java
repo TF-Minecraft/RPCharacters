@@ -36,18 +36,15 @@ class GraveLoaderTest {
     @AfterEach void restore() { tlibs.close(); state.close(); MockBukkit.unmock(); }
     void load(String yaml) throws Exception { loader.load(Files.writeString(directory.resolve("grave.yml"), yaml).toFile()); }
 
-    @Test void defaultConfigurationProvidesWorkingGravesAndReadableMessages() {
+    @Test void defaultConfigurationProvidesWorkingGraves() {
         assertTrue(GraveLoader.isEnabled()); assertTrue(GraveLoader.isProtectByDefault()); assertTrue(GraveLoader.isHologramShowKiller());
         assertEquals(20, GraveLoader.getSnapshotIntervalTicks()); assertEquals(0, GraveLoader.getExpireSeconds());
         assertEquals(Material.CHEST, GraveLoader.getMaterial()); assertEquals(1.2, GraveLoader.getHologramOffsetY()); assertEquals(32, GraveLoader.getHologramRadius());
-        assertEquals("&7Despawns in &e{time}", GraveLoader.getHologramTimerFormat()); assertEquals("&7Despawning...", GraveLoader.getHologramTimerExpiring());
         assertTrue(GraveLoader.getExcludedSlots().isEmpty()); assertTrue(GraveLoader.isInsuranceEnabled()); assertTrue(GraveLoader.isInsuranceConsume());
         assertEquals("&7Bound to your grave at &f{x}, {y}, {z}", GraveLoader.getInsuranceBoundLore());
-        assertEquals("&cThis grave is locked.", GraveLoader.getMessageLocked());
-        assertEquals(17, messages().size()); assertTrue(messages().values().stream().allMatch(value -> value != null && !value.isBlank()));
     }
 
-    @Test void configuredSettingsAndEveryMessageAreExposedWithoutLosingPlaceholders() throws Exception {
+    @Test void configuredSettingsAreExposed() throws Exception {
         YamlConfiguration config = new YamlConfiguration(); config.loadFromString("""
             enabled: false
             protect-by-default: false
@@ -57,19 +54,14 @@ class GraveLoaderTest {
             material: BARREL
             hologram-offset-y: 2.5
             hologram-radius: 12.0
-            hologram-timer-format: '{time} remains'
-            hologram-timer-expiring: Leaving
             insurance: {item: ' v.PAPER ', consume: false, bound-lore: '{world} {x}'}
             """);
-        for (String key : messages().keySet()) config.set("messages." + key, "custom " + key + " {x}");
         load(config.saveToString());
         assertFalse(GraveLoader.isEnabled()); assertFalse(GraveLoader.isProtectByDefault()); assertFalse(GraveLoader.isHologramShowKiller());
         assertEquals(7, GraveLoader.getSnapshotIntervalTicks()); assertEquals(90, GraveLoader.getExpireSeconds()); assertEquals(Material.BARREL, GraveLoader.getMaterial());
         assertEquals(2.5, GraveLoader.getHologramOffsetY()); assertEquals(12, GraveLoader.getHologramRadius());
-        assertEquals("{time} remains", GraveLoader.getHologramTimerFormat()); assertEquals("Leaving", GraveLoader.getHologramTimerExpiring());
         assertFalse(GraveLoader.isInsuranceConsume()); assertEquals("{world} {x}", GraveLoader.getInsuranceBoundLore());
         assertTrue(GraveLoader.isInsuranceItem(new ItemStack(Material.PAPER))); assertFalse(GraveLoader.isInsuranceItem(new ItemStack(Material.STONE)));
-        messages().forEach((key, value) -> assertEquals("custom " + key + " {x}", value, key));
     }
 
     @Test void exclusionsRespectValidSlotsGlobalItemsAndPerSlotItemPaths() throws Exception {
@@ -103,7 +95,6 @@ class GraveLoaderTest {
         load(""); assertFalse(GraveLoader.isInsuranceRequireTicketAtDeath());
         load("insurance: {require-ticket-at-death: true}\n"); assertTrue(GraveLoader.isInsuranceRequireTicketAtDeath());
         load(""); assertFalse(GraveLoader.isInsuranceRequireTicketAtDeath());
-        assertEquals("&eYou have no grave to recover.", GraveLoader.getMessageInsuranceNoGrave());
     }
 
     @Test void invalidMaterialAndDurationsUseDefaultsAndInsuranceCanBeDisabled() throws Exception {
@@ -120,27 +111,9 @@ class GraveLoaderTest {
     }
 
     @Test void removingConfiguredStringsRestoresDocumentedDefaultsOnReload() throws Exception {
-        Map<String, String> defaults = messages(); String timer = GraveLoader.getHologramTimerFormat(), expiring = GraveLoader.getHologramTimerExpiring();
         String lore = GraveLoader.getInsuranceBoundLore();
         YamlConfiguration config = new YamlConfiguration();
-        for (String key : defaults.keySet()) config.set("messages." + key, "custom " + key);
-        config.set("hologram-timer-format", "custom"); config.set("hologram-timer-expiring", "custom");
         config.set("insurance.item", ""); config.set("insurance.bound-lore", "custom"); load(config.saveToString()); load("");
-        assertEquals(defaults, messages()); assertEquals(timer, GraveLoader.getHologramTimerFormat()); assertEquals(expiring, GraveLoader.getHologramTimerExpiring());
         assertEquals(lore, GraveLoader.getInsuranceBoundLore()); assertTrue(GraveLoader.isInsuranceEnabled());
-    }
-
-    static Map<String, String> messages() {
-        Map<String, String> messages = new LinkedHashMap<>();
-        messages.put("locked", GraveLoader.getMessageLocked()); messages.put("recovered", GraveLoader.getMessageRecovered());
-        messages.put("looted", GraveLoader.getMessageLooted()); messages.put("inventory-full", GraveLoader.getMessageInventoryFull());
-        messages.put("empty", GraveLoader.getMessageEmpty()); messages.put("placed", GraveLoader.getMessagePlaced());
-        messages.put("unlock-hint", GraveLoader.getMessageUnlockHint()); messages.put("insurance-none", GraveLoader.getMessageInsuranceNone());
-        messages.put("insurance-gone", GraveLoader.getMessageInsuranceGone()); messages.put("insurance-bound", GraveLoader.getMessageInsuranceBound());
-        messages.put("unlocked-evil-rp", GraveLoader.getMessageUnlockedByStrike()); messages.put("unlock-none", GraveLoader.getMessageUnlockNone());
-        messages.put("unlock-already", GraveLoader.getMessageUnlockAlready()); messages.put("unlock-success", GraveLoader.getMessageUnlockSuccess());
-        messages.put("killer-only", GraveLoader.getMessageKillerOnly()); messages.put("unlock-killer-only", GraveLoader.getMessageUnlockKillerOnly());
-        messages.put("killer-only", GraveLoader.getMessageKillerOnly()); messages.put("unlock-killer-only", GraveLoader.getMessageUnlockKillerOnly());
-        messages.put("rob-hint", GraveLoader.getMessageRobHint()); return messages;
     }
 }

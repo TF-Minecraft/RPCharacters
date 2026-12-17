@@ -74,7 +74,7 @@ class MmoCoreLevelChangeTest {
 			if (expectedPoints > 0) {
 				verify(account).addAccountProfessionPoints("mining", expectedPoints);
 				verify(manager).savePlayer(player);
-				verify(player).sendMessage("§7Gained §e" + expectedPoints + " §aMining§7 "
+				verify(player).sendMessage("Gained " + expectedPoints + " Mining "
 						+ (expectedPoints == 1 ? "point!" : "points!"));
 			} else {
 				verifyNoInteractions(account, manager, player);

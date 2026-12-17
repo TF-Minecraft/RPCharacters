@@ -193,6 +193,7 @@ class ArcanumRollTest {
 		RPCharacter character = character(0, osenis, keyless);
 		assertEquals(List.of(), ArcanumRoll.replacedBy(character, keyless));
 		assertFalse(StageEditLock.isSealed(celestial, character));
+		assertTrue(StageEditLock.sealedMessage().contains("Aspect of Arcanum"));
 		assertFalse(StageEditLock.isSealed(mock(Stage.class), character));
 		assertFalse(StageEditLock.isSealed(celestial, null));
 	}

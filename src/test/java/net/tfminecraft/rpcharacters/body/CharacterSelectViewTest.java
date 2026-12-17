@@ -293,7 +293,7 @@ class CharacterSelectViewTest {
 		assertEquals("Lady Wren", text((Component) strip().get("Lady Wren").hoverEvent().value()));
 		assertEquals(HoverEvent.Action.SHOW_TEXT, strip().get("‹").hoverEvent().action());
 		assertEquals(SkinPortrait.ROW_WIDTH, ui.last().portraitPart().width());
-		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.LOADING), ui.last().portrait());
+		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.loading()), ui.last().portrait());
 		assertEquals(List.of(wrenId + "|" + ACCOUNT_SKIN.url()), requested);
 		assertEquals("‹   Lady Wren   Rowan   New character   ›\nLady Wren\nHuman • Sword master • Age 27\n"
 				+ "Ironhand • Last played 2d 2h ago\nMemorials (2)\n\nEnd character", ui.last().bodyText());
@@ -398,7 +398,7 @@ class CharacterSelectViewTest {
 		CharacterSelectView.open(player, data, actions);
 		assertTrue(ui.last().bodyText().contains("Rowan\nRowan can be played again in 2d 4h."));
 		assertEquals("Rowan can be played again in 2d 4h.", text(button("▶ Play").tooltip()).lines().findFirst().orElseThrow());
-		assertEquals(CharacterSelectView.DIM, button("▶ Play").label().color());
+		assertEquals(net.kyori.adventure.text.format.TextColor.color(0x7A7A7A), button("▶ Play").label().color());
 		assertNotNull(ui.last().strip());
 		click("▶ Play");
 		verify(actions, never()).play(any());
@@ -420,7 +420,7 @@ class CharacterSelectViewTest {
 		assertEquals(CharacterSelectView.bust(wrenSkin), ui.last().portrait());
 
 		link("rowan");
-		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.LOADING), ui.last().portrait());
+		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.loading()), ui.last().portrait());
 		link("wren");
 		assertEquals(CharacterSelectView.bust(wrenSkin), ui.last().portrait());
 		int shown = ui.opened.size();
@@ -428,7 +428,7 @@ class CharacterSelectViewTest {
 		drain();
 		assertEquals(shown, ui.opened.size(), "rowan is no longer focused, so nothing repaints");
 		link("rowan");
-		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.NO_PORTRAIT), ui.last().portrait());
+		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.noPortrait()), ui.last().portrait());
 		link("›");
 		link("‹");
 		link("wren");
@@ -460,14 +460,14 @@ class CharacterSelectViewTest {
 		};
 		CharacterSelectView.open(player, data, actions);
 		drain();
-		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.NO_PORTRAIT), ui.last().portrait());
+		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.noPortrait()), ui.last().portrait());
 		link("b");
 		drain();
-		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.NO_PORTRAIT), ui.last().portrait());
+		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.noPortrait()), ui.last().portrait());
 		link("c");
 		drain();
-		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.NO_PORTRAIT), ui.last().portrait());
-		assertTrue(text(ui.last().portrait()).endsWith(CharacterSelectView.NO_PORTRAIT));
+		assertEquals(CharacterSelectView.placeholder(CharacterSelectView.noPortrait()), ui.last().portrait());
+		assertTrue(text(ui.last().portrait()).endsWith(CharacterSelectView.noPortrait()));
 	}
 
 	@Test
@@ -684,7 +684,7 @@ class CharacterSelectViewTest {
 		CharacterSelectView.open(player, data, actions);
 		link("New character");
 		ActionButton create = button("Create character");
-		assertEquals(CharacterSelectView.TEAL, create.label().color());
+		assertEquals(net.kyori.adventure.text.format.TextColor.color(0xC9A24F), create.label().color());
 
 		groups.when(() -> PermissionGroupService.hasCharacterSwitchCooldown(player, data)).thenReturn(true);
 		groups.when(() -> PermissionGroupService.getRemainingCooldownMinutes(player, data)).thenReturn(1501);
@@ -692,7 +692,7 @@ class CharacterSelectViewTest {
 		verify(actions, never()).create();
 		assertTrue(ui.last().bodyText().startsWith("New character available in 1d 1h 1m.\n"));
 		assertEquals("New character available in 1d 1h 1m", text(button("Create character").tooltip()).lines().findFirst().orElseThrow());
-		assertEquals(CharacterSelectView.DIM, button("Create character").label().color());
+		assertEquals(net.kyori.adventure.text.format.TextColor.color(0x7A7A7A), button("Create character").label().color());
 
 		when(player.hasPermission(CharacterSelectView.NO_COOLDOWN_PERMISSION)).thenReturn(true);
 		CharacterSelectView.open(player, data, actions);
@@ -787,7 +787,7 @@ class CharacterSelectViewTest {
 		CharacterSelectView.open(player, data, actions);
 		click("▶ Play");
 		assertTrue(ui.last().bodyText().contains("For 1 day after"));
-		assertFalse(ui.last().bodyText().contains(CharacterSelectView.TERMS_CHANGED));
+		assertFalse(ui.last().bodyText().contains(CharacterSelectView.termsChanged()));
 		cooldown.set(new CharacterSelectView.SwitchCooldown(7, "Miras"));
 		click("Switch");
 		verify(actions, never()).play(any());
@@ -796,7 +796,7 @@ class CharacterSelectViewTest {
 				+ "⚠ Switching starts your 7-day character switch cooldown."), ui.last().bodyText());
 		// A refresh keeps the re-asked page and its notice, and its new Switch still works.
 		CharacterSelectView.refreshAll();
-		assertTrue(ui.last().bodyText().startsWith(CharacterSelectView.TERMS_CHANGED + "\n"), ui.last().bodyText());
+		assertTrue(ui.last().bodyText().startsWith(CharacterSelectView.termsChanged() + "\n"), ui.last().bodyText());
 		click("Switch");
 		verify(actions).play(wren);
 
@@ -823,10 +823,10 @@ class CharacterSelectViewTest {
 		click("▶ Play");
 		cooldown.set(new CharacterSelectView.SwitchCooldown(3, "Miras"));
 		click("Switch");
-		assertTrue(ui.last().bodyText().startsWith(CharacterSelectView.TERMS_CHANGED + "\n"), ui.last().bodyText());
+		assertTrue(ui.last().bodyText().startsWith(CharacterSelectView.termsChanged() + "\n"), ui.last().bodyText());
 		click("Back");
 		assertEquals("Choose your character", text(ui.last().base().title()));
-		assertFalse(ui.last().bodyText().contains(CharacterSelectView.TERMS_CHANGED), ui.last().bodyText());
+		assertFalse(ui.last().bodyText().contains(CharacterSelectView.termsChanged()), ui.last().bodyText());
 		verify(actions, times(1)).play(wren);
 	}
 
@@ -842,7 +842,7 @@ class CharacterSelectViewTest {
 		cooldown.set(null);
 		CharacterSelectView.refreshAll();
 		assertEquals("Choose your character", text(ui.last().base().title()));
-		assertFalse(ui.last().bodyText().contains(CharacterSelectView.TERMS_CHANGED), ui.last().bodyText());
+		assertFalse(ui.last().bodyText().contains(CharacterSelectView.termsChanged()), ui.last().bodyText());
 
 		cooldown.set(new CharacterSelectView.SwitchCooldown(7, "Miras"));
 		click("▶ Play");
@@ -865,7 +865,7 @@ class CharacterSelectViewTest {
 		CharacterSelectView.refreshAll();
 		assertEquals("Choose your character", text(ui.last().base().title()));
 		assertTrue(ui.last().bodyText().contains("Your current roleplay situation must finish first."), ui.last().bodyText());
-		assertEquals(CharacterSelectView.DIM, button("▶ Play").label().color());
+		assertEquals(net.kyori.adventure.text.format.TextColor.color(0x7A7A7A), button("▶ Play").label().color());
 		verify(actions, never()).play(any());
 	}
 
@@ -1181,7 +1181,7 @@ class CharacterSelectViewTest {
 		click("End for good");
 		verify(actions, never()).endCharacter(any());
 		assertEquals("End Wren?", text(ui.last().base().title()));
-		assertEquals(CharacterSelectView.END_TOO_SOON + "\nAre you sure? This cannot be undone.", ui.last().bodyText());
+		assertEquals(CharacterSelectView.endTooSoon() + "\nAre you sure? This cannot be undone.", ui.last().bodyText());
 		assertEquals(List.of("Back", "End for good"), labels());
 		now.addAndGet(1);
 		click("End for good");
@@ -1421,7 +1421,7 @@ class CharacterSelectViewTest {
 		assertEquals(0xFF46525A, figure.getRGB(6, 3));
 		assertEquals(0xFF333D3F, figure.getRGB(1, 10));
 		assertEquals(0, figure.getRGB(6, 25) >>> 24, "no legs below the bust");
-		Component loading = CharacterSelectView.placeholder(CharacterSelectView.LOADING);
+		Component loading = CharacterSelectView.placeholder(CharacterSelectView.loading());
 		assertEquals(CharacterSelectView.BUST_ROWS - 1, text(loading).chars().filter(ch -> ch == '\n').count());
 		assertEquals(CharacterSelectView.BUST_ROWS - 1,
 				text(CharacterSelectView.bust(figure)).chars().filter(ch -> ch == '\n').count());

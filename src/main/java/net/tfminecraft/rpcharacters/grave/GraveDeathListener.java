@@ -25,7 +25,7 @@ import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.pvp.PvpStartDeathPolicy;
 import net.tfminecraft.rpcharacters.pvp.PvpStartSessions;
 import net.tfminecraft.rpcharacters.pvp.PvpStrikeService;
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class GraveDeathListener implements Listener {
 
@@ -134,8 +134,8 @@ public final class GraveDeathListener implements Listener {
 		if (!stash.isEmpty()) {
 			excludedStash.put(victim.getUniqueId(), stash);
 		}
-		sendPlaced(victim, chestBlock, killerOnly ? GraveLoader.getMessageKillerOnly()
-				: unlocked ? GraveLoader.getMessageUnlockedByStrike() : GraveLoader.getMessageUnlockHint(), binding.bound());
+		sendPlaced(victim, chestBlock, killerOnly ? Texts.warningText("grave.killer-only")
+				: unlocked ? Texts.warningText("grave.unlocked-evil-rp") : Texts.line("grave.unlock-hint"), binding.bound());
 		event.setDroppedExp(0);
 		event.getDrops().clear();
 	}
@@ -276,23 +276,13 @@ public final class GraveDeathListener implements Listener {
 
 	private void sendPlaced(Player player, Block chest, String hint, boolean insured) {
 		List<String> notices = new ArrayList<>();
-		String template = GraveLoader.getMessagePlaced();
-		if (template != null && !template.isBlank()) {
-			String world = chest.getWorld() != null ? chest.getWorld().getName() : "unknown";
-			String text = template
-					.replace("{x}", Integer.toString(chest.getX()))
-					.replace("{y}", Integer.toString(chest.getY()))
-					.replace("{z}", Integer.toString(chest.getZ()))
-					.replace("{world}", world);
-			notices.add(StringFormatter.formatHex(text.replace('&', '\u00A7')));
+		String world = chest.getWorld() != null ? chest.getWorld().getName() : "unknown";
+		notices.add(Texts.line("grave.placed", "x", chest.getX(), "y", chest.getY(), "z", chest.getZ(), "world", world));
+		notices.add(hint);
+		if (insured) {
+			notices.add(Texts.successText("grave.insurance-bound"));
 		}
-		if (hint != null && !hint.isBlank()) {
-			notices.add(StringFormatter.formatHex(hint.replace('&', '\u00A7')));
-		}
-		String bound = GraveLoader.getMessageInsuranceBound();
-		if (insured && bound != null && !bound.isBlank()) {
-			notices.add(StringFormatter.formatHex(bound.replace('&', '\u00A7')));
-		}
+		notices.removeIf(String::isBlank);
 		if (!notices.isEmpty()) {
 			placedNotice.put(player.getUniqueId(), notices);
 		}

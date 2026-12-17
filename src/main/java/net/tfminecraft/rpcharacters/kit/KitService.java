@@ -19,7 +19,7 @@ import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.RPCharacters;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.api.ProvinceSystemClient;
 import net.tfminecraft.rpcharacters.ingest.KitCustomiseIngestService;
 
@@ -100,21 +100,21 @@ public final class KitService {
 		String kitId = kitIdRaw != null ? kitIdRaw.trim().toLowerCase(Locale.ROOT) : "";
 		KitDefinition kit = KitLoader.getKit(kitId);
 		if (kit == null || kitId.isEmpty()) {
-			RPTexts.send(player, RPTexts.ERROR + "Unknown kit. Usage: /rpcharacter kit <id>");
+			Texts.error(player, "kit.unknown-kit-usage-rpcharacter");
 			return;
 		}
 		if (!PlayerManager.exists(player)) {
-			RPTexts.send(player, RPTexts.ERROR + "No character data loaded.");
+			Texts.error(player, "kit.no-character-data-loaded");
 			return;
 		}
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()) {
-			RPTexts.send(player, RPTexts.ERROR + "You need an active character to claim a kit.");
+			Texts.error(player, "kit.need-active-character-claim");
 			return;
 		}
 		RPCharacter character = pd.getActiveCharacter();
 		if (character == null) {
-			RPTexts.send(player, RPTexts.ERROR + "You need an active character to claim a kit.");
+			Texts.error(player, "kit.need-active-character-claim");
 			return;
 		}
 
@@ -125,12 +125,12 @@ public final class KitService {
 		UUID playerId = player.getUniqueId();
 		Claim claim = new Claim(character.getId(), kitId);
 		if (claimsInFlight.putIfAbsent(playerId, claim) != null) {
-			RPTexts.send(player, RPTexts.WARN + "Your kit claim is already in progress.");
+			Texts.info(player, "kit.kit-claim-already-progress");
 			return;
 		}
 
 		String characterId = character.getId();
-		RPTexts.send(player, RPTexts.MUTED + "Checking your kit...");
+		Texts.info(player, "kit.checking-kit");
 		Runnable fetch = () -> {
 			boolean scheduledMain = false;
 			try {
@@ -203,7 +203,7 @@ public final class KitService {
 				Bukkit.getScheduler().runTask(RPCharacters.plugin, () -> {
 					Player online = Bukkit.getPlayer(playerId);
 					if (online != null && online.isOnline()) {
-						RPTexts.send(online, RPTexts.ERROR + "Could not check your kit. Try again.");
+						Texts.error(online, "kit.could-not-check-kit");
 					}
 				});
 			} finally {
@@ -252,7 +252,7 @@ public final class KitService {
 		}
 		if (kit.isOncePerCharacter()) {
 			if (status == KitStatus.GRANTED) {
-				RPTexts.send(player, RPTexts.ERROR + "This character has already claimed that kit.");
+				Texts.error(player, "kit.character-already-claimed-kit");
 				return false;
 			}
 
@@ -260,8 +260,7 @@ public final class KitService {
 
 		if (isCooldownActive(pd, kitId)) {
 			int hours = cooldownRemainingHoursCeil(pd, kitId);
-			RPTexts.send(player, RPTexts.WARN
-					+ "You must wait " + hours + " hours before claiming that kit again.");
+			Texts.info(player, "kit.must-wait-hours-before", "hours", hours);
 			return false;
 		}
 		return true;
@@ -280,38 +279,35 @@ public final class KitService {
 			return;
 		}
 		if (!PlayerManager.exists(player)) {
-			RPTexts.send(player, RPTexts.ERROR + "No character data loaded.");
+			Texts.error(player, "kit.no-character-data-loaded");
 			return;
 		}
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()) {
-			RPTexts.send(player, RPTexts.ERROR + "You need an active character to claim a kit.");
+			Texts.error(player, "kit.need-active-character-claim");
 			return;
 		}
 		RPCharacter character = pd.getActiveCharacter();
 		if (character == null
 				|| expectedCharacterId == null
 				|| !expectedCharacterId.equalsIgnoreCase(character.getId())) {
-			RPTexts.send(player, RPTexts.ERROR + "Your active character changed. Claim the kit again.");
+			Texts.error(player, "kit.active-character-changed-claim");
 			return;
 		}
 		KitDefinition kit = KitLoader.getKit(kitId);
 		if (kit == null) {
-			RPTexts.send(player, RPTexts.ERROR + "Unknown kit. Usage: /rpcharacter kit <id>");
+			Texts.error(player, "kit.unknown-kit-usage-rpcharacter");
 			return;
 		}
 		if (!prepareLocalClaim(player, pd, character, kit, kitId)) {
 			return;
 		}
 		if (pendingSkin) {
-			RPTexts.send(player, RPTexts.WARN
-					+ "A custom kit item is still waiting for approval.");
+			Texts.info(player, "kit.custom-kit-item-still");
 			return;
 		}
 		if (pendingPack) {
-			RPTexts.send(player, RPTexts.WARN
-					+ "A custom kit skin is still pending pack. "
-					+ "It will be added within 24 hours - try claiming again after that.");
+			Texts.info(player, "kit.custom-kit-skin-still");
 			return;
 		}
 
@@ -368,8 +364,7 @@ public final class KitService {
 			);
 		}
 		if (!KitCustomiseApplyService.requiredSkinsReady(character, editableKeys)) {
-			RPTexts.send(player, RPTexts.WARN
-					+ "Kit is not ready yet, awaiting skins.");
+			Texts.info(player, "kit.kit-not-ready-yet");
 			return;
 		}
 
@@ -378,7 +373,7 @@ public final class KitService {
 			RPCharacters.plugin.getLogger().warning(
 					"[kit-claim] skipped for " + player.getName() + ": kit '" + kitId + "' has no items."
 			);
-			RPTexts.send(player, RPTexts.ERROR + "That kit is not configured. Contact staff.");
+			Texts.error(player, "kit.kit-not-configured-contact");
 			return;
 		}
 
@@ -391,8 +386,7 @@ public final class KitService {
 					RPCharacters.plugin.getLogger().warning(
 							"[kit-claim] aborted kit='" + kitId + "' custom path='" + def.getPath() + "'"
 					);
-					RPTexts.send(player, RPTexts.ERROR
-							+ "That customised kit item could not be built. Your kit has not been claimed. Contact staff.");
+					Texts.error(player, "kit.customised-kit-item-could");
 					return;
 				}
 				RPCharacters.plugin.getLogger().warning(
@@ -407,7 +401,7 @@ public final class KitService {
 			RPCharacters.plugin.getLogger().warning(
 					"[kit-claim] aborted for " + player.getName() + " kit=" + kitId + ": no stacks produced."
 			);
-			RPTexts.send(player, RPTexts.ERROR + "That kit could not be built. Contact staff.");
+			Texts.error(player, "kit.kit-could-not-built");
 			return;
 		}
 
@@ -432,9 +426,9 @@ public final class KitService {
 		RPCharacters.getPlayerManager().savePlayer(player);
 		net.tfminecraft.rpcharacters.ingest.RosterSyncService.pushRosterForPlayer(player);
 
-		RPTexts.send(player, RPTexts.SUCCESS + "You claimed the " + kit.getDisplayName() + " kit!");
+		Texts.reward(player, "kit.claimed-kit", "kit", kit.getDisplayName());
 		if (dropped) {
-			RPTexts.send(player, RPTexts.WARN + "Some kit items did not fit and were dropped at your feet.");
+			Texts.warning(player, "kit.some-kit-items-did");
 		}
 	}
 

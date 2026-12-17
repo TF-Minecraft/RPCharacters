@@ -15,6 +15,7 @@ import net.tfminecraft.rpcharacters.identity.MaskService;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Pull wardrobe from PS, cache, apply on join/switch/mask.
@@ -325,7 +326,7 @@ public final class WardrobeService {
 	) {
 		PlayerData pd = PlayerManager.get(player);
 		if (player == null || !player.isOnline() || pd == null || !pd.hasActiveCharacter()) {
-			callback.done("You need an active character.");
+			callback.done(Texts.errorText("wardrobe.need-active-character"));
 			return;
 		}
 		RPCharacter character = pd.getActiveCharacter();
@@ -345,13 +346,13 @@ public final class WardrobeService {
 				PlayerData current = PlayerManager.get(online);
 				if (current == null || current.getActiveCharacter() != character
 						|| session != null && !net.tfminecraft.tlibs.character.Characters.isCurrent(session)) {
-					callback.done("Your active character changed. Try again.");
+					callback.done(Texts.errorText("wardrobe.character-changed"));
 					return;
 				}
 				if (!result.ok) {
 					RPCharacters.plugin.getLogger().warning(
 						"Wardrobe description save failed for " + uuid + "/" + characterId + ": " + result.error);
-					callback.done("Could not save the description. Try again in a moment.");
+					callback.done(Texts.errorText("wardrobe.description-not-saved"));
 					return;
 				}
 				// Change only this skin's text, so a pull or equip still in flight keeps the rest.
@@ -386,29 +387,29 @@ public final class WardrobeService {
 	) {
 		if (player == null || !player.isOnline()) {
 			if (callback != null) {
-				callback.done("Player is offline.");
+				callback.done(Texts.errorText("wardrobe.offline"));
 			}
 			return;
 		}
 		String slotKey = normalizeSwappable(slot);
 		if (slotKey == null) {
 			if (callback != null) {
-				callback.done("Unknown skin slot. Use base, extra_1 to extra_" + (WardrobeSlots.MAX_SWAPPABLE - 1)
-					+ ", or a skin number from 1 to " + WardrobeSlots.MAX_SWAPPABLE + ".");
+				callback.done(Texts.errorText("wardrobe.unknown-slot", "extra", WardrobeSlots.MAX_SWAPPABLE - 1,
+					"max", WardrobeSlots.MAX_SWAPPABLE));
 			}
 			return;
 		}
 		WardrobeSnapshot snapshot = WardrobeCache.get(player);
 		if (snapshot == null) {
 			if (callback != null) {
-				callback.done("Wardrobe is still loading. Try again in a moment.");
+				callback.done(Texts.errorText("wardrobe.still-loading"));
 			}
 			return;
 		}
 		WardrobeSlotData data = snapshot.getSlot(slotKey);
 		if (data == null || !data.isUnlocked() || !data.isFilled() || !data.canApply()) {
 			if (callback != null) {
-				callback.done("That skin slot is empty or locked. Upload skins on the website.");
+				callback.done(Texts.errorText("wardrobe.slot-empty-or-locked"));
 			}
 			return;
 		}
@@ -416,7 +417,7 @@ public final class WardrobeService {
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()) {
 			if (callback != null) {
-				callback.done("You need an active character.");
+				callback.done(Texts.errorText("wardrobe.need-active-character"));
 			}
 			return;
 		}
@@ -424,7 +425,7 @@ public final class WardrobeService {
 		String characterId = character.getId();
 		if (!characterId.equalsIgnoreCase(snapshot.getCharacterId())) {
 			if (callback != null) {
-				callback.done("Wardrobe is still loading. Try again in a moment.");
+				callback.done(Texts.errorText("wardrobe.still-loading"));
 			}
 			return;
 		}
@@ -439,7 +440,7 @@ public final class WardrobeService {
 				Player online = Bukkit.getPlayer(playerId);
 				if (online != player || !online.isOnline()) {
 					if (callback != null) {
-						callback.done("Player went offline.");
+						callback.done(Texts.errorText("wardrobe.went-offline"));
 					}
 					return;
 				}
@@ -447,14 +448,15 @@ public final class WardrobeService {
 				if (current == null || current.getActiveCharacter() != character
 						|| session != null && !net.tfminecraft.tlibs.character.Characters.isCurrent(session)) {
 					if (callback != null) {
-						callback.done("Your active character changed. Open the wardrobe again.");
+						callback.done(Texts.errorText("wardrobe.character-changed-reopen"));
 					}
 					return;
 				}
 				if (!result.ok) {
 					if (callback != null) {
 						callback.done(
-							result.error != null ? result.error : "Could not set active skin."
+							Texts.errorText("wardrobe.not-set", "reason",
+								result.error != null ? result.error : Texts.plain("wardrobe.not-set-reason"))
 						);
 					}
 					return;

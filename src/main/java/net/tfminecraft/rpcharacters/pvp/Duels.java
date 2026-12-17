@@ -36,11 +36,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.identity.DisplayIdentityService;
 import net.tfminecraft.rpcharacters.loaders.DuelLoader;
@@ -48,6 +43,8 @@ import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.permadeath.PermadeathBattleExemption;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
+import net.tfminecraft.tlibs.feedback.MessageType;
 
 /**
  * Friendly duels. Only damage between the two duellists belongs to the duel: it is given
@@ -61,14 +58,14 @@ public final class Duels {
 	enum Ending {
 		WON(true, null),
 		YIELDED(true, null),
-		TIMEOUT(true, "reason-timeout"),
-		APART(true, "reason-apart"),
-		LEFT(true, "reason-left"),
-		FIGHT(true, "reason-fight"),
-		BATTLE(true, "reason-battle"),
-		GAMEMODE(true, "reason-gamemode"),
-		DIED(true, "reason-died"),
-		STOPPED(true, "reason-stopped"),
+		TIMEOUT(true, "duel.reason-timeout"),
+		APART(true, "duel.reason-apart"),
+		LEFT(true, "duel.reason-left"),
+		FIGHT(true, "duel.reason-fight"),
+		BATTLE(true, "duel.reason-battle"),
+		GAMEMODE(true, "duel.reason-gamemode"),
+		DIED(true, "duel.reason-died"),
+		STOPPED(true, "duel.reason-stopped"),
 		/** Someone else joined in, so only the duel's own damage is given back. */
 		INTERRUPTED(false, null);
 
@@ -126,7 +123,7 @@ public final class Duels {
 
 	static void challenge(Player challenger, Player target) {
 		if (challenger.getUniqueId().equals(target.getUniqueId())) {
-			send(challenger, "self");
+			Texts.error(challenger, "duel.self");
 			return;
 		}
 		Challenge theirs = challengesByChallenger.get(target.getUniqueId());
@@ -144,27 +141,22 @@ public final class Duels {
 		if (earlier != null && !earlier.target().equals(target.getUniqueId())) {
 			Player old = Bukkit.getPlayer(earlier.target());
 			if (old != null) {
-				send(old, "withdrawn-target", "{name}", name(challenger));
+				Texts.info(old, "duel.withdrawn-target", "name", name(challenger));
 			}
 		}
 		challengesByChallenger.put(challenger.getUniqueId(), new Challenge(challenger.getUniqueId(),
 				target.getUniqueId(), System.currentTimeMillis() + DuelLoader.getChallengeMs(), DuelBanner.plant(challenger, target)));
-		send(challenger, "challenge-sent", "{name}", name(target),
-				"{seconds}", String.valueOf(DuelLoader.getChallengeSeconds()));
+		Texts.info(challenger, "duel.challenge-sent", "name", name(target),
+				"seconds", DuelLoader.getChallengeSeconds());
 		String id = challenger.getUniqueId().toString();
-		target.sendMessage(LegacyComponentSerializer.legacySection()
-				.deserialize(RPTexts.formatDisplay(text("challenge-received", "{name}", name(challenger))))
-				.append(Component.text(" "))
-				.append(button("[Accept]", NamedTextColor.GREEN, "/duel accept " + id, "Start the duel"))
-				.append(Component.text(" "))
-				.append(button("[Decline]", NamedTextColor.RED, "/duel decline " + id, "Turn it down")));
+		Texts.confirm(target, "duel.challenge-received", "name", name(challenger), "id", id);
 	}
 
 	static void accept(Player target, String from) {
 		Challenge challenge = challengeTo(target, from);
 		Player challenger = challenge == null ? null : Bukkit.getPlayer(challenge.challenger());
 		if (challenger == null) {
-			send(target, "no-challenge");
+			Texts.error(target, "duel.no-challenge");
 			return;
 		}
 		if (!canDuel(target, challenger)) {
@@ -178,36 +170,36 @@ public final class Duels {
 	static void decline(Player target, String from) {
 		Challenge challenge = challengeTo(target, from);
 		if (challenge == null) {
-			send(target, "no-challenge");
+			Texts.error(target, "duel.no-challenge");
 			return;
 		}
 		challengesByChallenger.remove(challenge.challenger());
 		challenge.banner().remove();
 		Player challenger = Bukkit.getPlayer(challenge.challenger());
 		if (challenger != null) {
-			send(challenger, "declined-challenger", "{name}", name(target));
-			send(target, "declined-target", "{name}", name(challenger));
+			Texts.info(challenger, "duel.declined-challenger", "name", name(target));
+			Texts.info(target, "duel.declined-target", "name", name(challenger));
 		}
 	}
 
 	static void cancel(Player challenger) {
 		Challenge challenge = challengesByChallenger.remove(challenger.getUniqueId());
 		if (challenge == null) {
-			send(challenger, "nothing-to-cancel");
+			Texts.error(challenger, "duel.nothing-to-cancel");
 			return;
 		}
 		challenge.banner().remove();
 		Player target = Bukkit.getPlayer(challenge.target());
 		if (target != null) {
-			send(target, "withdrawn-target", "{name}", name(challenger));
-			send(challenger, "withdrawn-challenger", "{name}", name(target));
+			Texts.info(target, "duel.withdrawn-target", "name", name(challenger));
+			Texts.info(challenger, "duel.withdrawn-challenger", "name", name(target));
 		}
 	}
 
 	static void yield(Player player) {
 		Duel duel = duelsByPlayer.get(player.getUniqueId());
 		if (duel == null) {
-			send(player, "not-duelling");
+			Texts.error(player, "duel.not-duelling");
 			return;
 		}
 		end(duel, Ending.YIELDED, player);
@@ -394,8 +386,8 @@ public final class Duels {
 			Player challenger = Bukkit.getPlayer(challenge.challenger());
 			Player target = Bukkit.getPlayer(challenge.target());
 			if (challenger != null && target != null) {
-				send(challenger, "challenge-expired-challenger", "{name}", name(target));
-				send(target, "challenge-expired-target", "{name}", name(challenger));
+				Texts.info(challenger, "duel.challenge-expired-challenger", "name", name(target));
+				Texts.info(target, "duel.challenge-expired-target", "name", name(challenger));
 			}
 		}
 		for (Duel duel : activeDuels()) {
@@ -445,7 +437,7 @@ public final class Duels {
 		duelsByPlayer.put(second.getUniqueId(), duel);
 		int countdown = DuelLoader.getCountdownSeconds();
 		for (int count = countdown; count >= 1; count--) {
-			String shown = text("countdown", "{count}", String.valueOf(count));
+			String shown = Texts.line("duel.countdown", "count", count);
 			duel.addTask(Bukkit.getScheduler().runTaskLater(RPCharacters.plugin,
 					() -> {
 						if (duelsByPlayer.get(duel.first()) == duel) {
@@ -469,11 +461,11 @@ public final class Duels {
 			return;
 		}
 		duel.startFight(System.currentTimeMillis());
-		titleBoth(duel, text("fight-title"));
+		titleBoth(duel, Texts.line("duel.fight-title"));
 		soundBoth(duel, Sound.BLOCK_BELL_USE, .6f, 1.3f);
-		send(first, "started", "{name}", name(second));
-		send(second, "started", "{name}", name(first));
-		announce(first, second, text("announce-start", "{a}", name(first), "{b}", name(second)));
+		Texts.info(first, "duel.started", "name", name(second));
+		Texts.info(second, "duel.started", "name", name(first));
+		announce(first, second, "duel.announce-start", "a", name(first), "b", name(second));
 	}
 
 	/** {@code subject} is the player the ending is about: the loser, the one who left, and so on. */
@@ -507,41 +499,41 @@ public final class Duels {
 			}
 			String winnerName = duel.nameOf(winner.getUniqueId());
 			boolean yielded = ending == Ending.YIELDED;
-			send(winner, yielded ? "yield-winner" : "won", "{name}", subjectName);
-			send(subject, yielded ? "yield-loser" : "lost", "{name}", winnerName);
-			result(winner, "victory-title", yielded ? "yield-victory-subtitle" : "victory-subtitle",
+			Texts.success(winner, yielded ? "duel.yield-winner" : "duel.won", "name", subjectName);
+			Texts.info(subject, yielded ? "duel.yield-loser" : "duel.lost", "name", winnerName);
+			result(winner, "duel.victory-title", yielded ? "duel.yield-victory-subtitle" : "duel.victory-subtitle",
 					yielded ? Sound.ENTITY_PLAYER_LEVELUP : Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f,
-					"{name}", subjectName);
-			result(subject, yielded ? "yield-title" : "defeat-title", yielded ? "yield-subtitle" : "defeat-subtitle",
-					Sound.BLOCK_NOTE_BLOCK_BASS, .8f, "{name}", winnerName);
-			announce(winner, subject, text(yielded ? "announce-yield" : "announce-win",
-					"{winner}", winnerName, "{loser}", subjectName));
+					"name", subjectName);
+			result(subject, yielded ? "duel.yield-title" : "duel.defeat-title", yielded ? "duel.yield-subtitle" : "duel.defeat-subtitle",
+					Sound.BLOCK_NOTE_BLOCK_BASS, .8f, "name", winnerName);
+			announce(winner, subject, yielded ? "duel.announce-yield" : "duel.announce-win",
+					"winner", winnerName, "loser", subjectName);
 			return;
 		}
 		if (ending == Ending.INTERRUPTED) {
-			sendAbout(duel, first, "interrupted", "{victim}", subjectName);
-			sendAbout(duel, second, "interrupted", "{victim}", subjectName);
+			sendAbout(duel, first, MessageType.WARNING, "duel.interrupted", "victim", subjectName);
+			sendAbout(duel, second, MessageType.WARNING, "duel.interrupted", "victim", subjectName);
 			for (Player player : new Player[] { first, second }) {
-				result(player, "interrupted-title", "interrupted-subtitle", Sound.BLOCK_NOTE_BLOCK_BASS, 1,
-						"{victim}", subjectName);
+				result(player, "duel.interrupted-title", "duel.interrupted-subtitle", Sound.BLOCK_NOTE_BLOCK_BASS, 1,
+						"victim", subjectName);
 			}
 			return;
 		}
-		String reason = text(ending.reasonKey, "{name}", subjectName);
+		Component reason = Texts.part(ending.reasonKey, "name", subjectName);
 		// Whoever left or died doesn't need telling.
 		boolean subjectGone = ending == Ending.LEFT || ending == Ending.DIED;
 		for (Player player : new Player[] { first, second }) {
 			if (!(subjectGone && player == subject)) {
-				sendAbout(duel, player, "draw", "{reason}", reason);
-				result(player, "draw-title", "draw-subtitle", Sound.BLOCK_NOTE_BLOCK_BASS, 1,
-						"{reason}", reason);
+				sendAbout(duel, player, MessageType.INFO, "duel.draw", "reason", reason);
+				result(player, "duel.draw-title", "duel.draw-subtitle", Sound.BLOCK_NOTE_BLOCK_BASS, 1,
+						"reason", reason);
 			}
 		}
 	}
 
-	private static void sendAbout(Duel duel, Player to, String key, String placeholder, String value) {
+	private static void sendAbout(Duel duel, Player to, MessageType type, String key, String placeholder, Object value) {
 		if (to != null) {
-			send(to, key, "{name}", duel.nameOf(duel.opponentOf(to.getUniqueId())), placeholder, value);
+			Texts.get(key, type, "name", duel.nameOf(duel.opponentOf(to.getUniqueId())), placeholder, value).send(to);
 		}
 	}
 
@@ -561,19 +553,19 @@ public final class Duels {
 	private static boolean canDuel(Player self, Player other) {
 		String mine = whyNot(self);
 		if (mine != null) {
-			send(self, "you-busy", "{why}", text(mine));
+			Texts.error(self, "duel.you-busy", "why", Texts.plain(mine));
 			return false;
 		}
 		String theirs = whyNot(other);
 		if (theirs != null) {
-			send(self, "other-busy", "{name}", name(other), "{why}", text(theirs));
+			Texts.error(self, "duel.other-busy", "name", name(other), "why", Texts.plain(theirs));
 			return false;
 		}
 		int range = DuelLoader.getChallengeRange();
 		Location a = self.getLocation();
 		Location b = other.getLocation();
 		if (a.getWorld() != b.getWorld() || a.distanceSquared(b) > (double) range * range) {
-			send(self, "too-far", "{name}", name(other), "{range}", String.valueOf(range));
+			Texts.error(self, "duel.too-far", "name", name(other), "range", range);
 			return false;
 		}
 		return true;
@@ -583,23 +575,23 @@ public final class Duels {
 	private static String whyNot(Player player) {
 		PlayerData data = PlayerManager.get(player);
 		if (data == null || !data.hasActiveCharacter()) {
-			return "why-character";
+			return "duel.why-character";
 		}
 		if (duelsByPlayer.containsKey(player.getUniqueId())) {
-			return "why-duelling";
+			return "duel.why-duelling";
 		}
 		if (!fightsInGameMode(player)) {
-			return "why-gamemode";
+			return "duel.why-gamemode";
 		}
 		if (player.isDead() || downed.test(player)) {
-			return "why-down";
+			return "duel.why-down";
 		}
 		if (PvpSituations.involves(player.getUniqueId())
 				|| PvpStartSessions.isActive(player.getUniqueId(), System.currentTimeMillis())) {
-			return "why-fight";
+			return "duel.why-fight";
 		}
 		if (PermadeathBattleExemption.isInStartedBattle(player)) {
-			return "why-battle";
+			return "duel.why-battle";
 		}
 		return null;
 	}
@@ -758,15 +750,15 @@ public final class Duels {
 		}
 	}
 
-	private static void result(Player player, String title, String subtitle, Sound sound, float pitch, String... replacements) {
+	private static void result(Player player, String title, String subtitle, Sound sound, float pitch, Object... values) {
 		if (player == null || !player.isOnline()) {
 			return;
 		}
-		RPTexts.title(player, text(title, replacements), text(subtitle, replacements), 5, 60, 15);
+		RPTexts.title(player, Texts.line(title, values), Texts.line(subtitle, values), 5, 60, 15);
 		player.playSound(player.getLocation(), sound, SoundCategory.PLAYERS, .7f, pitch);
 	}
 
-	private static void announce(Player first, Player second, String raw) {
+	private static void announce(Player first, Player second, String key, Object... values) {
 		int radius = DuelLoader.getAnnounceRadius();
 		if (radius <= 0) {
 			return;
@@ -777,32 +769,13 @@ public final class Duels {
 			UUID id = nearby.getUniqueId();
 			if (!id.equals(first.getUniqueId()) && !id.equals(second.getUniqueId())
 					&& nearby.getLocation().distanceSquared(at) <= radiusSq) {
-				RPTexts.send(nearby, raw);
+				Texts.info(nearby, key, values);
 			}
 		}
 	}
 
 	private static String name(Player player) {
 		return DisplayIdentityService.resolveDisplay(player);
-	}
-
-	private static String text(String key, String... replacements) {
-		String raw = DuelLoader.message(key);
-		for (int i = 0; i + 1 < replacements.length; i += 2) {
-			raw = raw.replace(replacements[i], replacements[i + 1]);
-		}
-		return raw;
-	}
-
-	private static void send(Player player, String key, String... replacements) {
-		RPTexts.send(player, text(key, replacements));
-	}
-
-	private static Component button(String label, NamedTextColor color, String command, String hover) {
-		return Component.text(label, color)
-				.decorate(TextDecoration.BOLD)
-				.clickEvent(ClickEvent.runCommand(command))
-				.hoverEvent(HoverEvent.showText(Component.text(hover, NamedTextColor.GRAY)));
 	}
 
 	static void clear() {

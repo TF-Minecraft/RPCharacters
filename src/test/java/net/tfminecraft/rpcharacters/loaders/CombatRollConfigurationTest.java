@@ -17,16 +17,8 @@ class CombatRollConfigurationTest {
     @AfterEach void restore() { state.close(); MockBukkit.unmock(); }
     File yaml(String text) throws Exception { return Files.writeString(directory.resolve("settings.yml"), text).toFile(); }
 
-    @Test void pvpDurationsPoliciesAndMessagesLoadTogether() throws Exception {
-        Map<String,Supplier<String>> messages = new LinkedHashMap<>();
-        messages.put("start-warning", PvpLoader::getStartWarning); messages.put("countdown", PvpLoader::getCountdown);
-        messages.put("started-title", PvpLoader::getStartedTitle); messages.put("situation-duration", PvpLoader::getSituationDuration);
-        messages.put("ended-title", PvpLoader::getEndedTitle); messages.put("ended-subtitle", PvpLoader::getEndedSubtitle);
-        messages.put("start-cancelled", PvpLoader::getStartCancelled); messages.put("no-situation", PvpLoader::getNoSituation);
-        messages.put("lethal", PvpLoader::getLethal); messages.put("nonlethal", PvpLoader::getNonlethal);
-        messages.put("usage", PvpLoader::getUsage); messages.put("no-character", PvpLoader::getNoCharacter);
-        messages.put("current", PvpLoader::getCurrent); messages.put("players-only", PvpLoader::getPlayersOnly);
-        StringBuilder config = new StringBuilder("""
+    @Test void pvpDurationsAndPoliciesLoadTogether() throws Exception {
+        new PvpLoader().load(yaml("""
             start-radius: 24
             start-warn-seconds: 8
             start-countdown-from: 4
@@ -35,15 +27,11 @@ class CombatRollConfigurationTest {
             blindness-amplifier: 3
             freeze-period-ticks: 2
             strikes: {decision-seconds: 45, same-target-cooldown-hours: 36, decay: {enabled: true, days: 21}}
-            messages:
-            """);
-        messages.keySet().forEach(key -> config.append("  ").append(key).append(": '").append(key).append(" {player}'\n"));
-        new PvpLoader().load(yaml(config.toString()));
+            """));
         assertEquals(24, PvpLoader.getStartRadius()); assertEquals(8, PvpLoader.getStartWarnSeconds()); assertEquals(4, PvpLoader.getStartCountdownFrom());
         assertEquals(20, PvpLoader.getStartActiveMinutes()); assertEquals(1200000, PvpLoader.getStartActiveMs()); assertEquals(40, PvpLoader.getKnockoutSeconds());
         assertEquals(3, PvpLoader.getBlindnessAmplifier()); assertEquals(2, PvpLoader.getFreezePeriodTicks()); assertEquals(45, PvpLoader.getDecisionSeconds());
         assertEquals(45000, PvpLoader.getDecisionMs()); assertEquals(36, PvpLoader.getSameTargetCooldownHours()); assertEquals(36 * 3_600_000L, PvpLoader.getSameTargetCooldownMs()); assertTrue(PvpLoader.isStrikeDecayEnabled()); assertEquals(1814400000L, PvpLoader.getStrikeDecayMs());
-        messages.forEach((key,read) -> assertEquals(key + " {player}", read.get(), key));
         new PvpLoader().load(yaml("{}")); assertEquals(16, PvpLoader.getStartRadius()); assertFalse(PvpLoader.isStrikeDecayEnabled()); assertEquals(14*86400000L, PvpLoader.getStrikeDecayMs()); assertEquals(24, PvpLoader.getSameTargetCooldownHours()); assertEquals(24 * 3_600_000L, PvpLoader.getSameTargetCooldownMs());
     }
 

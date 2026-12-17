@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.pvp;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -23,9 +24,9 @@ class PvpCommandTest extends PvpRuntimeFixture {
     void countdown(){runNext();runNext();runNext();}
 
     @Test void commandRoutingUsageAndLethalModeNeedsAConfirmedWarningAndIsNeverSaved() {
-        when(command.getName()).thenReturn("other");assertFalse(handler.onCommand(victim,command,"pvp",new String[0]));when(command.getName()).thenReturn("PVP");var console=mock(CommandSender.class);assertTrue(handler.onCommand(console,command,"pvp",new String[0]));verify(console).sendMessage(contains("Players only"));command();assertTrue(text(victim).contains("nonlethal"));
+        when(command.getName()).thenReturn("other");assertFalse(handler.onCommand(victim,command,"pvp",new String[0]));when(command.getName()).thenReturn("PVP");var console=mock(CommandSender.class);assertTrue(handler.onCommand(console,command,"pvp",new String[0]));Said.once(console,"Only players can use this command.");command();assertTrue(text(victim).contains("nonlethal"));
         command("lethal");assertFalse(character.isPvpLethal(),"Lethal needs a confirmation");assertTrue(text(victim).contains("Lethal PvP"));assertTrue(text(victim).contains("can't spare, wound or maim"));
-        var button=components.get(victim).getLast();assertEquals(Set.of("/pvp lethal confirm"),PvpStrikeServiceTest.commands(button));assertTrue(PlainTextComponentSerializer.plainText().serialize(button).contains("within 30 seconds"));
+        var button=Said.components(victim).getLast();assertEquals(Set.of("/pvp lethal confirm"),PvpStrikeServiceTest.commands(button));assertTrue(PlainTextComponentSerializer.plainText().serialize(button).contains("within 30 seconds"));
         command("lethal","CONFIRM");assertTrue(character.isPvpLethal());assertTrue(text(victim).contains("now in lethal PvP"));command("lethal");assertTrue(text(victim).contains("already in lethal"));
         command("unknown");assertTrue(text(victim).contains("lethal"));command("nonlethal");assertFalse(character.isPvpLethal());
         command("lethal","confirm");assertFalse(character.isPvpLethal());assertTrue(text(victim).contains("first, then confirm within 30 seconds"));
@@ -37,7 +38,7 @@ class PvpCommandTest extends PvpRuntimeFixture {
     @Test void aConfirmationExpiresAndOnlyCoversTheCharacterThatWasWarned() {
         config.when(PvpLoader::getLethalConfirmMs).thenReturn(-1L);command("lethal");command("lethal","confirm");assertFalse(character.isPvpLethal());
         config.when(PvpLoader::getLethalConfirmMs).thenReturn(60_000L);command("lethal");var switched=new RPCharacter(victim);data.addCharacter(switched);doReturn(switched).when(data).getActiveCharacter();command("lethal","confirm");assertFalse(switched.isPvpLethal());assertFalse(character.isPvpLethal());
-        config.when(PvpLoader::getLethalWarning).thenReturn("one\\ntwo\nthree");messages.get(victim).clear();command("lethal");assertEquals(List.of("one","two","three"),messages.get(victim));
+        
     }
 
     @Test void everyCharacterSessionStartsNonlethalAndQuittingDropsTheRequest() {
@@ -53,11 +54,11 @@ class PvpCommandTest extends PvpRuntimeFixture {
     }
 
     @Test void countdownIncludesOnlyNearbyPlayersAndStartsTimedSessions() {
-        start();assertEquals(List.of(20L,40L,60L),allTasks.stream().map(PendingTask::delay).toList());assertTrue(text(victim).contains("3 seconds"));assertTrue(text(killer).contains("1 minutes"));assertTrue(text(other).isEmpty());tutorials.verify(()->net.tfminecraft.rpcharacters.tutorial.TutorialService.show(eq(victim),anyString(),anyMap()));assertFalse(PvpStartSessions.isActive(victim.getUniqueId(),System.currentTimeMillis()));countdown();assertTrue(text(victim).contains("§c2"));assertTrue(PvpStartSessions.isActive(victim.getUniqueId(),System.currentTimeMillis()));assertTrue(PvpStartSessions.isActive(killer.getUniqueId(),System.currentTimeMillis()));assertFalse(PvpStartSessions.isActive(other.getUniqueId(),System.currentTimeMillis()));assertEquals(1,delayed.size());assertEquals(1200,delayed.getFirst().delay());verify(victim).sendTitle(contains("PVP STARTED"),eq(" "),eq(10),eq(60),eq(20));runNext();assertNull(PvpSituations.openFor(victim.getUniqueId()));assertFalse(PvpStartSessions.isActive(victim.getUniqueId(),System.currentTimeMillis()));verify(victim).sendTitle(contains("PVP SITUATION ENDED"),anyString(),eq(10),eq(400),eq(20));
+        start();assertEquals(List.of(20L,40L,60L),allTasks.stream().map(PendingTask::delay).toList());assertTrue(text(victim).contains("3 seconds"));assertTrue(text(killer).contains("1 minutes"));assertTrue(text(other).isEmpty());tutorials.verify(()->net.tfminecraft.rpcharacters.tutorial.TutorialService.show(eq(victim),anyString(),anyMap()));assertFalse(PvpStartSessions.isActive(victim.getUniqueId(),System.currentTimeMillis()));countdown();assertTrue(text(victim).contains("2"));assertTrue(PvpStartSessions.isActive(victim.getUniqueId(),System.currentTimeMillis()));assertTrue(PvpStartSessions.isActive(killer.getUniqueId(),System.currentTimeMillis()));assertFalse(PvpStartSessions.isActive(other.getUniqueId(),System.currentTimeMillis()));assertEquals(1,delayed.size());assertEquals(1200,delayed.getFirst().delay());verify(victim).sendTitle(contains("PvP started"),eq(" "),eq(10),eq(60),eq(20));runNext();assertNull(PvpSituations.openFor(victim.getUniqueId()));assertFalse(PvpStartSessions.isActive(victim.getUniqueId(),System.currentTimeMillis()));verify(victim).sendTitle(contains("PvP situation ended"),anyString(),eq(10),eq(400),eq(20));
     }
 
     @Test void closedCountdownCallbacksCannotRestartOrBroadcastForACancelledFight() {
-        start();var queued=new ArrayList<>(delayed);command("end");assertNull(PvpSituations.openFor(victim.getUniqueId()));assertTrue(text(victim).contains("cancelled"));for(var task:queued){verify(task.task()).cancel();task.run().run();}assertFalse(PvpStartSessions.isActive(victim.getUniqueId(),System.currentTimeMillis()));verify(victim,never()).sendTitle(contains("STARTED"),anyString(),anyInt(),anyInt(),anyInt());command("end");assertTrue(text(victim).contains("no PvP situation"));
+        start();var queued=new ArrayList<>(delayed);command("end");assertNull(PvpSituations.openFor(victim.getUniqueId()));assertTrue(text(victim).contains("cancelled"));for(var task:queued){verify(task.task()).cancel();task.run().run();}assertFalse(PvpStartSessions.isActive(victim.getUniqueId(),System.currentTimeMillis()));verify(victim,never()).sendTitle(contains("started"),anyString(),anyInt(),anyInt(),anyInt());command("end");assertTrue(text(victim).contains("no PvP situation"));
     }
 
     @Test void reissuingStartCancelsPreviousTasksAndKeepsOnlyNewSituation() {
@@ -69,7 +70,7 @@ class PvpCommandTest extends PvpRuntimeFixture {
     }
 
     @Test void deadAndLoggedOutPlayersDoNotReceiveEndTitlesAndQuittingEndsSession() {
-        start();countdown();var death=mock(PlayerDeathEvent.class);when(death.getEntity()).thenReturn(victim);handler.onDeath(death);when(killer.isOnline()).thenReturn(false);command("end");verify(victim,never()).sendTitle(contains("ENDED"),anyString(),anyInt(),anyInt(),anyInt());verify(killer,never()).sendTitle(contains("ENDED"),anyString(),anyInt(),anyInt(),anyInt());
+        start();countdown();var death=mock(PlayerDeathEvent.class);when(death.getEntity()).thenReturn(victim);handler.onDeath(death);when(killer.isOnline()).thenReturn(false);command("end");verify(victim,never()).sendTitle(contains("ended"),anyString(),anyInt(),anyInt(),anyInt());verify(killer,never()).sendTitle(contains("ended"),anyString(),anyInt(),anyInt(),anyInt());
         var quit=mock(PlayerQuitEvent.class);when(quit.getPlayer()).thenReturn(victim);handler.onQuit(quit);assertFalse(PvpStartSessions.isActive(victim.getUniqueId(),System.currentTimeMillis()));
     }
 
@@ -83,7 +84,7 @@ class PvpCommandTest extends PvpRuntimeFixture {
 
     @Test void shutdownPreservesCombatMarksOwnedByAnotherOpenSituation() {
         start();countdown();var otherSituation=new PvpSituation(killer.getUniqueId(),List.of(victim.getUniqueId()));otherSituation.markStarted();PvpSituations.track(otherSituation);handler.shutdown();
-        assertTrue(PvpStartSessions.isActive(victim.getUniqueId(),System.currentTimeMillis()));assertFalse(PvpStartSessions.isActive(killer.getUniqueId(),System.currentTimeMillis()));assertSame(otherSituation,PvpSituations.openFor(killer.getUniqueId()));verify(victim,never()).sendTitle(contains("ENDED"),anyString(),anyInt(),anyInt(),anyInt());
+        assertTrue(PvpStartSessions.isActive(victim.getUniqueId(),System.currentTimeMillis()));assertFalse(PvpStartSessions.isActive(killer.getUniqueId(),System.currentTimeMillis()));assertSame(otherSituation,PvpSituations.openFor(killer.getUniqueId()));verify(victim,never()).sendTitle(contains("ended"),anyString(),anyInt(),anyInt(),anyInt());
     }
 
     @Test void sessionAndSituationPublicGuardsLeaveExistingStateIntact() {

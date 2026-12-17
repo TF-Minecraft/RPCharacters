@@ -39,6 +39,7 @@ import net.tfminecraft.rpcharacters.paidchange.Payment;
 import net.tfminecraft.rpcharacters.paidchange.Payments;
 import net.tfminecraft.rpcharacters.utils.AgeFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Class and subclass picks for the active character, in place of MMOCore class points. A
@@ -241,15 +242,13 @@ public final class ClassPickService {
 		}
 		Quote quote = quote(character, option);
 		if (quote.freePathSwitch()) {
-			return RPTexts.MUTED + "Uses your free path switch for " + RPTexts.WARN
-					+ AgeFormatter.formatCountdown(settings.freeSwitchCooldownMs());
+			return Texts.line("class.uses-free-path-switch", "time", AgeFormatter.formatCountdown(settings.freeSwitchCooldownMs()));
 		}
 		if (quote.cost().signum() == 0) {
 			return null; // free anyway (an open class lock window or a free subclass pick): no wait to show
 		}
 		// A priced path switch only happens while the free one is on cooldown.
-		return RPTexts.MUTED + "Free path switch again in " + RPTexts.WARN
-				+ AgeFormatter.formatCountdown(freePathSwitchRemainingMs(character));
+		return Texts.line("class.free-path-switch-again", "time", AgeFormatter.formatCountdown(freePathSwitchRemainingMs(character)));
 	}
 
 	/**
@@ -455,9 +454,7 @@ public final class ClassPickService {
 			countPaid(character);
 		} else if (debit == Payments.Debit.APPLIED) {
 			Payment payment = pending.payment();
-			return refund(owner, character) ? RPTexts.SUCCESS + "Your class didn't change, so "
-					+ PaidChangeService.formatCents(payment.cents()) + " went back to your "
-					+ payment.account().displayName() + "." : refundLater(payment);
+			return refund(owner, character) ? Texts.successText("class.class-didnt-change-so", "amount", PaidChangeService.formatCents(payment.cents()), "account", payment.account().displayName()) : refundLater(payment);
 		}
 		return null;
 	}
@@ -476,8 +473,7 @@ public final class ClassPickService {
 	}
 
 	private static String refundLater(Payment payment) {
-		return RPTexts.ERROR + "Your " + PaidChangeService.formatCents(payment.cents())
-				+ " class change refund couldn't go through yet. It will be retried when you next join.";
+		return Texts.errorText("class.class-change-refund-couldnt", "amount", PaidChangeService.formatCents(payment.cents()));
 	}
 
 	private static void tell(Player player, String message) {
@@ -500,23 +496,23 @@ public final class ClassPickService {
 		String name = result.target() == null ? "" : className(result.target());
 		return switch (result.status()) {
 			case CHOSEN -> {
-				String paid = result.paidFrom() == null ? ""
-						: " Paid " + PaidChangeService.formatDenars(result.cost()) + " from your "
-								+ result.paidFrom().displayName() + ".";
-				yield RPTexts.SUCCESS + "You are now a " + name + RPTexts.SUCCESS + "." + paid;
+				if (result.paidFrom() == null) {
+					yield Texts.successText("class.now", "name", name);
+				}
+				yield Texts.successText("class.now-paid", "name", name, "amount", PaidChangeService.formatDenars(result.cost()),
+						"account", result.paidFrom().displayName());
 			}
-			case DISABLED -> RPTexts.ERROR + "Class picks are turned off on this server.";
-			case NO_CHARACTER -> RPTexts.ERROR + "You need an active character to pick a class.";
-			case BUSY -> RPTexts.ERROR + "Finish your character session first.";
-			case UNKNOWN_CLASS -> RPTexts.ERROR + "That class can't be picked.";
-			case ASSIGNED_CLASS -> RPTexts.ERROR + "Your class is bound to your character and can't be changed.";
-			case CURRENT_CLASS -> RPTexts.WARN + "You are already a " + name + RPTexts.WARN + ".";
-			case LEVEL_TOO_LOW -> RPTexts.ERROR + name + RPTexts.ERROR + " unlocks at level " + requiredLevel(result.target()) + ".";
-			case UNAVAILABLE -> RPTexts.ERROR + "You can't pay for a class change right now. Try again later.";
-			case INSUFFICIENT_FUNDS -> RPTexts.ERROR + "Changing your class costs " + PaidChangeService.formatDenars(result.cost())
-					+ ". You don't have that much in your pouch or the bank.";
-			case NOT_APPLIED -> RPTexts.ERROR + "Your class couldn't be changed right now. Try again in a moment."
-					+ (result.cost().signum() > 0 && result.paidFrom() == null ? " You were not charged." : "");
+			case DISABLED -> Texts.errorText("class.class-picks-turned-off");
+			case NO_CHARACTER -> Texts.errorText("class.need-active-character-pick");
+			case BUSY -> Texts.errorText("class.finish-character-session-first");
+			case UNKNOWN_CLASS -> Texts.errorText("class.class-cant-picked");
+			case ASSIGNED_CLASS -> Texts.errorText("class.class-bound-character-cant");
+			case CURRENT_CLASS -> Texts.line("class.already", "name", name);
+			case LEVEL_TOO_LOW -> Texts.errorText("class.unlocks-level", "name", name, "level", requiredLevel(result.target()));
+			case UNAVAILABLE -> Texts.errorText("class.cant-pay-class-change");
+			case INSUFFICIENT_FUNDS -> Texts.errorText("class.changing-class-costs-dont", "amount", PaidChangeService.formatDenars(result.cost()));
+			case NOT_APPLIED -> Texts.errorText(result.cost().signum() > 0 && result.paidFrom() == null
+					? "class.not-changed-not-charged" : "class.not-changed");
 		};
 	}
 
@@ -534,32 +530,33 @@ public final class ClassPickService {
 		List<String> lines = new ArrayList<>();
 		lines.add(heading);
 		if (settings.infinitePoints()) {
-			lines.add(RPTexts.MUTED + "Class picks: " + RPTexts.WARN + "Free");
+			lines.add(Texts.line("class.class-picks-free"));
 			return lines;
 		}
 		if (freeSubclassOpen(character)) {
-			lines.add(RPTexts.MUTED + "First subclass: " + RPTexts.WARN + "Free");
+			lines.add(Texts.line("class.first-subclass-free"));
 		}
 		pathSwitchLine(character).ifPresent(lines::add);
 		Stage stage = classStage();
 		PaidChangeRule rule = PaidChangeService.ruleFor(stage);
 		if (rule == null) {
-			lines.add(RPTexts.MUTED + "Other picks: " + RPTexts.WARN + priceText(settings.changeCost()));
+			lines.add(Texts.line("class.other-picks", "amount", priceText(settings.changeCost())));
 			return lines;
 		}
 		int paid = character.getPaidChangeCount(rule.getStageId());
 		long freeFor = StageEditLock.lockRemainingMs(stage, character);
 		if (StageEditLock.canEdit(character.getOwner(), stage, character)) {
-			lines.add(RPTexts.MUTED + "Class changes: " + RPTexts.WARN + "Free"
-					+ (freeFor > 0 ? RPTexts.MUTED + " for " + RPTexts.WARN + AgeFormatter.formatCountdown(freeFor) : ""));
+			lines.add(freeFor > 0
+					? Texts.line("class.changes-free-for", "time", AgeFormatter.formatCountdown(freeFor))
+					: Texts.line("class.changes-free"));
 			if (freeFor <= 0) {
 				return lines;
 			}
 		} else {
-			lines.add(RPTexts.MUTED + "Class changes: " + RPTexts.WARN + priceText(rule.costAfter(paid)));
+			lines.add(Texts.line("class.class-changes", "amount", priceText(rule.costAfter(paid))));
 			paid++;
 		}
-		lines.add(RPTexts.MUTED + "Then: " + RPTexts.WARN + priceText(rule.costAfter(paid)));
+		lines.add(Texts.line("class.then", "amount", priceText(rule.costAfter(paid))));
 		return lines;
 	}
 
@@ -570,12 +567,13 @@ public final class ClassPickService {
 			return Optional.empty();
 		}
 		long remaining = freePathSwitchRemainingMs(character);
-		return Optional.of(RPTexts.MUTED + "Path switch: " + RPTexts.WARN
-				+ (remaining > 0L ? "Free in " + AgeFormatter.formatCountdown(remaining) : "Free now"));
+		return Optional.of(remaining > 0L
+				? Texts.line("class.path-switch-in", "time", AgeFormatter.formatCountdown(remaining))
+				: Texts.line("class.path-switch-free"));
 	}
 
 	/** Price text for a lore line: "Free" or "200 denars". */
 	public static String priceText(BigDecimal cost) {
-		return cost.signum() <= 0 ? "Free" : PaidChangeService.formatDenars(cost);
+		return cost.signum() <= 0 ? Texts.plain("class.free") : PaidChangeService.formatDenars(cost);
 	}
 }

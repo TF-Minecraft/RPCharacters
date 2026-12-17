@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.clues.discovery;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import java.util.*;
@@ -34,7 +35,7 @@ class ClueDiscoveryRuntimeTest {
     @Test void bootstrapInitialisesOnceClampsAndHandlesMissingAccounts() {
         players.when(() -> PlayerManager.get(player)).thenReturn(null);InvestigationPointService.bootstrap(player);InvestigationPointService.regen(player);assertFalse(InvestigationPointService.hasPoints(player,1));assertFalse(InvestigationPointService.spend(player,1));assertTrue(InvestigationPointService.spend(player,0));
         players.when(() -> PlayerManager.get(player)).thenReturn(data);InvestigationPointService.bootstrap(player);assertEquals(20,data.getInvestigationPoints());assertNotNull(data.getLastInvestigationRegenMs());assertTrue(InvestigationPointService.spend(player,3));assertEquals(17,data.getInvestigationPoints());assertFalse(InvestigationPointService.spend(player,18));assertTrue(InvestigationPointService.hasPoints(player,17));assertFalse(InvestigationPointService.hasPoints(player,18));
-        settings.setInvestigationPointsMax(4);InvestigationPointService.bootstrap(player);assertEquals(4,data.getInvestigationPoints());settings.setMessageNoInvestigationPoints("Rest");InvestigationPointService.sendNoPointsMessage(player);texts.verify(() -> RPTexts.send(player,"Rest"));settings.setMessageNoInvestigationPoints(" ");InvestigationPointService.sendNoPointsMessage(player);texts.verifyNoMoreInteractions();
+        settings.setInvestigationPointsMax(4);InvestigationPointService.bootstrap(player);assertEquals(4,data.getInvestigationPoints());InvestigationPointService.sendNoPointsMessage(player);Said.onActionBar(player,"Out of focus. Rest up first.");
     }
     @Test void regenerationKeepsRemainderAndAppliesCharacterAttributes() {
         data.setInvestigationPoints(0);data.setLastInvestigationRegenMs(null);InvestigationPointService.regen(player);assertNotNull(data.getLastInvestigationRegenMs());assertEquals(0,data.getInvestigationPoints());
@@ -72,8 +73,8 @@ class ClueDiscoveryRuntimeTest {
     @Test void discoveryHonoursGatesAndRefreshesViewerOnlyOnFirstSuccess() {
         var clue=clue();settings.setPassiveDiscoveryEnabled(false);assertFalse(ClueDiscoveryService.tryPassiveDiscovery(player,character,clue));settings.setActiveDiscoveryEnabled(false);assertFalse(ClueDiscoveryService.tryActiveDiscovery(player,character,clue,null));settings.setPassiveDiscoveryEnabled(true);settings.setActiveDiscoveryEnabled(true);settings.setPassiveBaseChance(0);assertFalse(ClueDiscoveryService.tryPassiveDiscovery(player,character,clue));
         assertFalse(ClueDiscoveryService.tryPassiveDiscovery(null,character,clue));assertFalse(ClueDiscoveryService.tryPassiveDiscovery(player,null,clue));assertFalse(ClueDiscoveryService.tryPassiveDiscovery(player,character,null));clue.setPotency(0);assertFalse(ClueDiscoveryService.tryPassiveDiscovery(player,character,clue));clue.setPotency(.01);assertFalse(ClueDiscoveryService.tryPassiveDiscovery(player,character,clue));clue.setPotency(1);
-        settings.setActiveBaseChance(1);settings.setMessageDiscovered("Found");assertTrue(ClueDiscoveryService.tryActiveDiscovery(player,character,clue,null));assertTrue(clue.isDiscoveredBy(UUID.fromString(character.getId())));assertFalse(ClueDiscoveryService.tryActiveDiscovery(player,character,clue,null));verify(manager).markDirty();verify(visuals).refreshViewer(player);texts.verify(() -> RPTexts.send(player,"Found"));
-        settings.setPassiveBaseChance(1);settings.setMessageDiscovered("");assertTrue(ClueDiscoveryService.tryPassiveDiscovery(player,character,clue()));texts.verifyNoMoreInteractions();
+        settings.setActiveBaseChance(1);assertTrue(ClueDiscoveryService.tryActiveDiscovery(player,character,clue,null));assertTrue(clue.isDiscoveredBy(UUID.fromString(character.getId())));assertFalse(ClueDiscoveryService.tryActiveDiscovery(player,character,clue,null));verify(manager).markDirty();verify(visuals).refreshViewer(player);Said.once(player,"*Something seems off.*");
+        settings.setPassiveBaseChance(1);assertTrue(ClueDiscoveryService.tryPassiveDiscovery(player,character,clue()));Said.times(2,player,"*Something seems off.*");
     }
     @Test void legacyInvalidCharacterIdsCannotDiscoverButStillDisturbNearbyClues() {
         var cfg=new org.bukkit.configuration.file.YamlConfiguration();cfg.set("name","Human");var race=new net.tfminecraft.rpcharacters.objects.races.Race("human",cfg);

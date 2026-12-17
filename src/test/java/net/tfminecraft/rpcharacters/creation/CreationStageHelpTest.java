@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.creation;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -34,7 +35,7 @@ class CreationStageHelpTest {
     }
 
     @Test void infoRecapUsesFirstVisibleTitleAndPreservesNestedCopy(){
-        var info=mock(InfoStage.class);when(info.getId()).thenReturn("intro_stage");when(info.getMessages()).thenReturn(Arrays.asList(null," ","chat(Details)","title(§a)","TITLE(§bVisible title)","chat(Wait {hours} hours (three days))","Plain copy","chat(Unclosed"));help(info);assertTrue(output().contains("Stage: Visible title"));assertTrue(output().contains("Wait 72 hours (three days)"));assertTrue(output().contains("- Plain copy"));assertTrue(output().contains("- chat(Unclosed"));verify(info,never()).execute(any(),any());
+        var info=mock(InfoStage.class);when(info.getId()).thenReturn("intro_stage");when(info.getMessages()).thenReturn(Arrays.asList(null," ","chat(Details)","title(§a)","TITLE(§bVisible title)","chat(Wait {hours} hours (three days))","Plain copy","chat(Unclosed"));help(info);assertTrue(output().contains("Stage: Visible title"));assertTrue(output().contains("Wait 72 hours (three days)"));assertTrue(output().contains("■ Plain copy"));assertTrue(output().contains("■ chat(Unclosed"));verify(info,never()).execute(any(),any());
         when(info.getMessages()).thenReturn(List.of("chat(Only body)"));help(info);assertTrue(output().contains("Stage: Intro"));
     }
 
@@ -44,7 +45,7 @@ class CreationStageHelpTest {
     }
 
     @Test void clueRecapUsesCurrentCountsOrSafeMissingCharacterFallback(){
-        var stage=new ClueStage(base("clue_stage"),config("message","chat(Type clue {current}/{needed})"));help(stage);assertTrue(output().contains("Type clue 2/3"));assertTrue(output().contains("5 to 80 characters"));when(creation.getCharacter()).thenReturn(null);help(stage);assertTrue(output().contains("Type clue {current}/{needed}"));
+        var stage=new ClueStage(base("clue_stage"),config("message","chat(Type clue {current}/{needed})"));help(stage);assertTrue(output().contains("Type clue 2/3"));assertTrue(output().contains("5 to 80 characters"));when(creation.getCharacter()).thenReturn(null);help(stage);assertTrue(output().contains("Type clue {current}/{needed}"));Said.clear();
     }
 
     @Test void quizRecapOnlyRevealsCurrentQuestionAndValidControls(){

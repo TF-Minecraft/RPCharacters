@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.profile;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -102,17 +103,17 @@ class ProfileManagerTest {
         players.when(() -> PlayerManager.get(target)).thenReturn(null);
         ProfileManager.showProfile(viewer, target, true);
         assertTrue(events.getFirst().isCancelled()); assertNull(events.getFirst().getTargetCharacter());
-        assertTrue(message().contains("no active character")); dialogs.verifyNoInteractions();
+        Said.part(viewer, "no active character"); dialogs.verifyNoInteractions();
     }
 
     @Test void permissionAndMaskDenialsDoNotDisplayOrStartCooldown() {
         Cache.profileViewCooldownSeconds = 30; grant(false);
         ProfileManager.showProfile(viewer, target, true);
-        assertTrue(events.getLast().isCancelled()); assertTrue(message().contains("permission"));
+        assertTrue(events.getLast().isCancelled()); Said.part(viewer, "permission");
         grant(true); masks.when(() -> MaskService.isMasked(target)).thenReturn(true);
         ProfileManager.showProfile(viewer, target, true);
-        assertTrue(events.getLast().isCancelled()); assertTrue(message().contains("concealed"));
-        assertFalse(ProfileViewCooldownManager.get().isOnCooldown(viewer, 30)); assertNull(viewer.nextMessage());
+        assertTrue(events.getLast().isCancelled()); Said.part(viewer, "concealed");
+        assertFalse(ProfileViewCooldownManager.get().isOnCooldown(viewer, 30));
     }
 
     @Test void interactionChecksHandTargetSneakingAndHeldItems() {
@@ -150,7 +151,7 @@ class ProfileManagerTest {
         ProfileManager.showProfile(viewer, target, true); message(); message();
         assertTrue(ProfileViewCooldownManager.get().isOnCooldown(viewer, 30));
         ProfileManager.showProfile(viewer, target, true);
-        assertTrue(events.getLast().isCancelled()); assertTrue(message().contains("Wait")); assertNull(viewer.nextMessage());
+        assertTrue(events.getLast().isCancelled()); Said.part(viewer, "Wait"); assertNull(viewer.nextMessage());
     }
 
     @Test void displayIgnoresMissingEndpointsAndCancelledEventsAreNotRendered() {

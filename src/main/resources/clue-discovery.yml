@@ -48,9 +48,3 @@ readability:
   full-clarity: 0.85
   min-audible: 0.12
   too-faint-placeholder: '&7*You find a trace, but cannot make it out.*'
-
-messages:
-  discovered: '&7*Something seems off.*'
-  no-investigation-points: '&cOut of focus. Rest up first.'
-  attribute-too-low: '&cYou are not perceptive enough to use this lens.'
-  no-clue-nearby: ''

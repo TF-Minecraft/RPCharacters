@@ -14,7 +14,7 @@ import org.bukkit.inventory.ItemStack;
 import net.tfminecraft.rpcharacters.loaders.SkillPointTomeLoader;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.SkillPointTomeDefinition;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.mmocore.ClassService;
 
 public class SkillPointTomeListener implements Listener {
@@ -39,19 +39,18 @@ public class SkillPointTomeListener implements Listener {
 
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()) {
-			RPTexts.send(player, RPTexts.ERROR + "You need an active character to use skill point tomes.");
+			Texts.denied(player, "tome.need-active-character-skill");
 			return;
 		}
 
 		event.setCancelled(true);
 		if (!ClassService.tryGrantItemSkillPoints(player, tome.getSkillPoints())) {
-			RPTexts.send(player, RPTexts.ERROR + "You can't use skill point tomes right now.");
+			Texts.denied(player, "tome.cant-skill-point-tomes");
 			return;
 		}
 
 		int points = tome.getSkillPoints();
-		String label = points == 1 ? "skill point" : "skill points";
-		RPTexts.send(player, RPTexts.SUCCESS + "+" + points + " " + label + " for all your characters");
+		Texts.reward(player, points == 1 ? "tome.skill-point" : "tome.skill-points", "points", points);
 		player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.4f);
 
 		if (item.getAmount() <= 1) {

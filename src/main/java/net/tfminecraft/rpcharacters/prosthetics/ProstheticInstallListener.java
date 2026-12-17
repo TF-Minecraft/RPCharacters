@@ -33,6 +33,7 @@ import net.tfminecraft.rpcharacters.objects.trait.Trait;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.utils.ProstheticTraitRules;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.utils.TraitChangeService;
 
 public final class ProstheticInstallListener implements Listener {
@@ -67,13 +68,13 @@ public final class ProstheticInstallListener implements Listener {
 		}
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()) {
-			RPTexts.send(player, RPTexts.ERROR + "You need an active character to install prosthetics.");
+			Texts.denied(player, "prosthetic.need-active-character-install");
 			return;
 		}
 
 		RPCharacter character = pd.getActiveCharacter();
 		if (character.getStatus() != Status.ALIVE) {
-			RPTexts.send(player, RPTexts.ERROR + "You need a living character to install prosthetics.");
+			Texts.denied(player, "prosthetic.need-living-character-install");
 			return;
 		}
 		ProstheticReplacement replacement = match.getReplacement();
@@ -90,9 +91,9 @@ public final class ProstheticInstallListener implements Listener {
 					player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
 				}
 			}
-			case ALREADY_OWNED -> RPTexts.send(player, RPTexts.MUTED + "You already have that prosthetic.");
+			case ALREADY_OWNED -> Texts.denied(player, "prosthetic.already-prosthetic");
 			case REPLACE -> openReplaceConfirm(player, character, ownedId, match);
-			case NONE -> RPTexts.send(player, RPTexts.MUTED + "You see no injury that would require this.");
+			case NONE -> Texts.denied(player, "prosthetic.see-no-injury-would");
 		}
 	}
 
@@ -154,7 +155,7 @@ public final class ProstheticInstallListener implements Listener {
 		}
 
 		Inventory inventory = RPCharacters.plugin.getServer().createInventory(
-				new ProstheticConfirmHolder(player), 27, RPTexts.formatGui(RPTexts.MUTED + "Replace prosthetic?"));
+				new ProstheticConfirmHolder(player), 27, Texts.menuTitle("prosthetic.replace-prosthetic"));
 		inventory.setItem(CONFIRM_SLOT, confirmItem(fromTrait, toTrait));
 		inventory.setItem(CANCEL_SLOT, cancelItem());
 		ItemStack fill = filler();
@@ -176,16 +177,16 @@ public final class ProstheticInstallListener implements Listener {
 
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()) {
-			RPTexts.send(player, RPTexts.ERROR + "You need an active character to install prosthetics.");
+			Texts.error(player, "prosthetic.need-active-character-install-2");
 			return;
 		}
 		RPCharacter character = pd.getActiveCharacter();
 		if (character.getStatus() != Status.ALIVE) {
-			RPTexts.send(player, RPTexts.ERROR + "You need a living character to install prosthetics.");
+			Texts.error(player, "prosthetic.need-living-character-install-2");
 			return;
 		}
 		if (!character.getId().equals(pending.characterId())) {
-			RPTexts.send(player, RPTexts.ERROR + "That prosthetic swap is no longer valid.");
+			Texts.error(player, "prosthetic.prosthetic-swap-no-longer");
 			return;
 		}
 
@@ -194,11 +195,11 @@ public final class ProstheticInstallListener implements Listener {
 		if (match == null
 				|| !match.getTraitId().equalsIgnoreCase(pending.toTraitId())
 				|| !match.getItemPath().equalsIgnoreCase(pending.itemPath())) {
-			RPTexts.send(player, RPTexts.ERROR + "You need to keep holding the prosthetic to install it.");
+			Texts.error(player, "prosthetic.need-keep-holding-prosthetic");
 			return;
 		}
 		if (!ownsTrait(character, pending.fromTraitId())) {
-			RPTexts.send(player, RPTexts.ERROR + "That prosthetic swap is no longer valid.");
+			Texts.error(player, "prosthetic.prosthetic-swap-no-longer");
 			return;
 		}
 
@@ -234,12 +235,12 @@ public final class ProstheticInstallListener implements Listener {
 	private static ItemStack confirmItem(Trait fromTrait, Trait toTrait) {
 		ItemStack item = new ItemStack(Material.GREEN_CONCRETE, 1);
 		ItemMeta meta = item.getItemMeta();
-		meta.setDisplayName(RPTexts.formatGui(RPTexts.GUI_SUCCESS + "Confirm"));
+		meta.setDisplayName(Texts.button("confirm"));
 		meta.setLore(List.of(
-				RPTexts.formatGui(RPTexts.MUTED + "This will remove " + fromTrait.getName()),
-				RPTexts.formatGui(RPTexts.MUTED + "and install " + toTrait.getName() + RPTexts.MUTED + "."),
-				RPTexts.formatGui(RPTexts.ERROR + "Your current prosthetic is destroyed."),
-				RPTexts.formatGui(RPTexts.ERROR + "It is not returned as an item.")));
+				Texts.line("prosthetic.remove", "name", fromTrait.getName()),
+				Texts.line("prosthetic.install", "name", toTrait.getName()),
+				Texts.line("prosthetic.current-prosthetic-destroyed"),
+				Texts.line("prosthetic.not-returned-as-item")));
 		item.setItemMeta(meta);
 		return item;
 	}
@@ -249,7 +250,7 @@ public final class ProstheticInstallListener implements Listener {
 	private static ItemStack cancelItem() {
 		ItemStack item = new ItemStack(Material.RED_CONCRETE, 1);
 		ItemMeta meta = item.getItemMeta();
-		meta.setDisplayName(RPTexts.formatGui(RPTexts.ERROR + "Cancel"));
+		meta.setDisplayName(Texts.button("cancel"));
 		item.setItemMeta(meta);
 		return item;
 	}

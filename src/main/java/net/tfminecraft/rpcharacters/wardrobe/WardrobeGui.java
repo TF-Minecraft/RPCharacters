@@ -24,13 +24,13 @@ import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * In-game wardrobe picker: green = filled, yellow = empty, red = locked.
  */
 public final class WardrobeGui {
 
-	public static final String TITLE_RAW = RPTexts.MUTED + "Wardrobe";
 
 	/** Middle row of the 27-slot menu, one button per swappable slot (base, Skin 2 … Skin 5). */
 	private static final int[] BUTTON_SLOTS = { 11, 12, 13, 14, 15 };
@@ -50,10 +50,7 @@ public final class WardrobeGui {
 			Inventory expectedInventory = player.getOpenInventory().getTopInventory();
 			PlayerData owner = PlayerManager.get(player);
 			RPCharacter expectedCharacter = owner != null ? owner.getActiveCharacter() : null;
-			RPTexts.send(
-				player,
-				RPTexts.WARN + "Loading wardrobe… Opening when ready."
-			);
+			Texts.info(player, "wardrobe-menu.loading-wardrobe-opening-when");
 			WardrobeService.refreshActiveAsync(player, () -> {
 				if (!player.isOnline()
 						|| player.getOpenInventory().getTopInventory() != expectedInventory) {
@@ -66,10 +63,7 @@ public final class WardrobeGui {
 				if (WardrobeCache.get(player) != null) {
 					openNow(player);
 				} else {
-					RPTexts.send(
-						player,
-						RPTexts.ERROR + "Could not load wardrobe. Try again."
-					);
+					Texts.error(player, "wardrobe-menu.could-not-load-wardrobe");
 				}
 			});
 			return;
@@ -89,7 +83,7 @@ public final class WardrobeGui {
 		Inventory inv = Bukkit.createInventory(
 			holder,
 			27,
-			RPTexts.formatGui(TITLE_RAW)
+			Texts.menuTitle("wardrobe-menu.wardrobe")
 		);
 		holder.setInventory(inv);
 		List<String> slotIds = WardrobeSlots.swappable();
@@ -159,28 +153,26 @@ public final class WardrobeGui {
 		List<String> lore = new ArrayList<>();
 
 		if (!unlocked) {
-			meta.setDisplayName(RPTexts.formatGui(RPTexts.ERROR + "LOCKED"));
+			meta.setDisplayName(Texts.line("wardrobe-menu.locked"));
 			lore.add(RPTexts.formatGui(RPTexts.MUTED + label));
 			lore.add(getUnlockRequirementLore(minSlotsFor(slotId)));
 			if (data != null && data.isFilled()) {
-				lore.add(RPTexts.formatGui(RPTexts.MUTED + "Your saved skin stays here"));
+				lore.add(Texts.line("wardrobe-menu.saved-skin-stays-here"));
 			}
 		} else if (filled) {
 			meta.setDisplayName(RPTexts.formatGui(RPTexts.SUCCESS + label));
 			if (active) {
-				lore.add(RPTexts.formatGui(RPTexts.SUCCESS + "Active"));
+				lore.add(Texts.line("wardrobe-menu.active"));
 			} else {
-				lore.add(RPTexts.formatGui(RPTexts.MUTED + "Click to equip"));
+				lore.add(Texts.line("wardrobe-menu.click-equip"));
 			}
 			if (snapshot.supportsDescriptions()) {
 				addDescriptionLore(lore, slotId, data);
 			}
 		} else {
 			meta.setDisplayName(RPTexts.formatGui(RPTexts.WARN + label));
-			lore.add(RPTexts.formatGui(RPTexts.MUTED + "Empty"));
-			lore.add(RPTexts.formatGui(
-				RPTexts.MUTED + "Upload on the website (character → Wardrobe)"
-			));
+			lore.add(Texts.line("wardrobe-menu.empty"));
+			lore.add(Texts.line("wardrobe-menu.upload-website-character-wardrobe"));
 		}
 
 		meta.setLore(lore);
@@ -197,20 +189,20 @@ public final class WardrobeGui {
 	static void addDescriptionLore(List<String> lore, String slotId, WardrobeSlotData data) {
 		lore.add(RPTexts.spacer());
 		if (WardrobeSnapshot.SLOT_BASE.equals(slotId)) {
-			lore.add(RPTexts.formatGui(RPTexts.MUTED + "Uses your character description"));
-			lore.add(RPTexts.formatGui(RPTexts.MUTED + "(/rpcharacter description)"));
+			lore.add(Texts.line("wardrobe-menu.uses-character-description"));
+			lore.add(Texts.line("wardrobe-menu.rpcharacter-description"));
 			return;
 		}
 		String description = data != null ? data.getDescription() : null;
 		if (description == null) {
-			lore.add(RPTexts.formatGui(RPTexts.MUTED + "Uses your character description"));
+			lore.add(Texts.line("wardrobe-menu.uses-character-description"));
 		} else {
-			lore.add(RPTexts.formatGui(RPTexts.GUI_WARN + "Description while worn:"));
+			lore.add(Texts.line("wardrobe-menu.description-while-worn"));
 			for (String line : ClueFormatter.wrapLore(RPTexts.MUTED + description)) {
 				lore.add(RPTexts.formatGui(line));
 			}
 		}
-		lore.add(RPTexts.formatGui(RPTexts.MUTED + "Shift-click to set a description"));
+		lore.add(Texts.line("wardrobe-menu.shift-click-set-description"));
 	}
 
 	static boolean isUnlocked(
@@ -253,15 +245,13 @@ public final class WardrobeGui {
 		Optional<PermissionGroupDefinition> group =
 			getMinimumVisibleUnlockGroup(minSlots);
 		if (group.isEmpty()) {
-			return RPTexts.formatGui(RPTexts.MUTED + "You need a higher rank+");
+			return Texts.line("wardrobe-menu.need-higher-rank");
 		}
 		String rawName = group.get().getDisplayName();
 		if (rawName == null || rawName.isBlank()) {
 			rawName = group.get().getId();
 		}
-		return RPTexts.formatGui(
-			RPTexts.MUTED + "You need " + formatGroupDisplayName(rawName) + "+"
-		);
+		return Texts.line("wardrobe-menu.need-rank", "rank", formatGroupDisplayName(rawName));
 	}
 
 	static String formatGroupDisplayName(String raw) {
@@ -275,13 +265,12 @@ public final class WardrobeGui {
 		Optional<PermissionGroupDefinition> group =
 			getMinimumVisibleUnlockGroup(minSlots);
 		if (group.isEmpty()) {
-			return RPTexts.ERROR + "You need a higher rank+";
+			return Texts.errorText("wardrobe-menu.need-higher-rank-chat");
 		}
 		String rawName = group.get().getDisplayName();
 		if (rawName == null || rawName.isBlank()) {
 			rawName = group.get().getId();
 		}
-		return RPTexts.ERROR + "You need "
-			+ formatGroupDisplayName(rawName) + "+";
+		return Texts.errorText("wardrobe-menu.need-rank-chat", "rank", formatGroupDisplayName(rawName));
 	}
 }

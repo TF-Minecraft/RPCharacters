@@ -58,6 +58,7 @@ import net.tfminecraft.rpcharacters.enums.CharacterSessionMode;
 
 import net.tfminecraft.rpcharacters.utils.ProstheticTraitRules;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.persona.CharacterSlotService;
 
 
@@ -276,7 +277,7 @@ public class CharacterCreation {
 
 		if (template == null) {
 
-			RPTexts.send(p, RPTexts.ERROR + "Unknown stage id.");
+			Texts.error(p, "creation.unknown-stage-id");
 
 			return null;
 
@@ -286,7 +287,7 @@ public class CharacterCreation {
 
 		if (fresh == null) {
 
-			RPTexts.send(p, RPTexts.ERROR + "Could not preview that stage.");
+			Texts.error(p, "creation.could-not-preview-stage");
 
 			return null;
 
@@ -334,7 +335,7 @@ public class CharacterCreation {
 
 			info.execute(p, cc);
 
-			RPTexts.send(p, RPTexts.COMMAND + "/rpcharacter next");
+			Texts.info(p, "creation.next-command");
 
 		} else if (fresh instanceof ClueStage clue) {
 
@@ -352,17 +353,13 @@ public class CharacterCreation {
 
 			CreationManager.activeCreators.remove(p);
 
-			RPTexts.send(p, RPTexts.ERROR + "That stage type cannot be previewed.");
+			Texts.error(p, "creation.stage-type-cannot-previewed");
 
 			return null;
 
 		}
 
-		RPTexts.send(p, RPTexts.MUTED + "Stage preview: " + RPTexts.WARN + stageId.trim()
-
-				+ RPTexts.MUTED + ". Confirm or " + RPTexts.COMMAND + "/rpcharacter cancel"
-
-				+ RPTexts.MUTED + " to exit.");
+		Texts.info(p, "creation.stage-preview-confirm-rpcharacter", "stage", stageId.trim());
 
 		return cc;
 
@@ -517,7 +514,7 @@ public class CharacterCreation {
 					return;
 				}
 			}
-			wizard.error("That step is not available to this character.");
+			wizard.error(Texts.plain("creation.step-unavailable"));
 			return;
 		}
 
@@ -531,7 +528,7 @@ public class CharacterCreation {
 
 		if (template == null) {
 
-			RPTexts.send(p, RPTexts.ERROR + "Could not open editor for that choice.");
+			Texts.error(p, "creation.could-not-open-editor");
 
 			return;
 
@@ -551,7 +548,7 @@ public class CharacterCreation {
 
 			// A held payment is settled by comparing the character. Any edit now could pass for it.
 
-			RPTexts.send(p, RPTexts.ERROR + "Your last refund hasn't gone through yet. Try again after you rejoin.");
+			Texts.error(p, "creation.last-refund-hasnt-gone");
 
 			return;
 
@@ -559,7 +556,7 @@ public class CharacterCreation {
 
 		if (StageEditLock.isSealed(template, character)) {
 
-			RPTexts.send(p, StageEditLock.SEALED_MESSAGE);
+			RPTexts.send(p, StageEditLock.sealedMessage());
 
 			return;
 
@@ -575,7 +572,7 @@ public class CharacterCreation {
 
 		if (fresh == null) {
 
-			RPTexts.send(p, RPTexts.ERROR + "Could not open editor for that choice.");
+			Texts.error(p, "creation.could-not-open-editor");
 
 			PaidChangeService.settle(this);
 
@@ -607,7 +604,7 @@ public class CharacterCreation {
 
 			info.execute(p, this);
 
-			RPTexts.send(p, RPTexts.COMMAND + "/rpcharacter next");
+			Texts.info(p, "creation.next-command");
 
 		} else {
 
@@ -615,7 +612,7 @@ public class CharacterCreation {
 
 			editStage = null;
 
-			RPTexts.send(p, RPTexts.ERROR + "That choice cannot be edited from the summary.");
+			Texts.error(p, "creation.choice-cannot-edited-summary");
 
 			PaidChangeService.settle(this);
 
@@ -841,7 +838,7 @@ public class CharacterCreation {
 
 		if (!character.hasEnoughClues()) {
 
-			RPTexts.send(p, RPTexts.ERROR + "Missing clues.");
+			Texts.error(p, "creation.missing-clues");
 
 			return;
 
@@ -849,7 +846,7 @@ public class CharacterCreation {
 
 		if (character.getName() == null || character.getName().isBlank()) {
 
-			RPTexts.send(p, RPTexts.ERROR + "Name not set.");
+			Texts.error(p, "creation.name-not-set");
 
 			return;
 
@@ -857,7 +854,7 @@ public class CharacterCreation {
 
 		if (!character.hasMMOClass()) {
 
-			RPTexts.send(p, RPTexts.ERROR + "Class not set.");
+			Texts.error(p, "creation.class-not-set");
 
 			return;
 
@@ -865,7 +862,7 @@ public class CharacterCreation {
 
 		if (character.getRace() == null) {
 
-			RPTexts.send(p, RPTexts.ERROR + "Race not set.");
+			Texts.error(p, "creation.race-not-set");
 
 			return;
 
@@ -873,7 +870,7 @@ public class CharacterCreation {
 
 		if (character.getBirthday() == null || character.getBirthday().isBlank()) {
 
-			RPTexts.send(p, RPTexts.ERROR + "Age not set.");
+			Texts.error(p, "creation.age-not-set");
 
 			return;
 
@@ -883,7 +880,7 @@ public class CharacterCreation {
 
 		if (description == null || description.isBlank()) {
 
-			RPTexts.send(p, RPTexts.ERROR + "Description not set.");
+			Texts.error(p, "creation.description-not-set");
 
 			return;
 
@@ -893,7 +890,7 @@ public class CharacterCreation {
 
 		if (!CharacterSlotService.hasFreeSlot(p, pd)) {
 
-			CreationWizard.sendError(p, this, "No free character slot. A web create may have taken it.");
+			CreationWizard.sendError(p, this, Texts.plain("creation.slot-taken"));
 			if (wizard == null) {
 				cancel();
 				p.closeInventory();
@@ -946,9 +943,9 @@ public class CharacterCreation {
 
 		if (wizard == null) p.closeInventory();
 
-		if (wizard == null) RPTexts.title(p, RPTexts.SUCCESS + "Finished!", RPTexts.WARN + "Character " + RPTexts.MUTED + character.getName() + RPTexts.WARN + " created!", 5, 50, 5);
+		if (wizard == null) RPTexts.title(p, Texts.successText("creation.finished"), Texts.line("creation.character-created", "character", character.getName()), 5, 50, 5);
 
-		if (wizard == null) RPTexts.send(p, RPTexts.MUTED + "Edit later with " + RPTexts.COMMAND + "/rpcharacter edit" + RPTexts.MUTED + ".");
+		if (wizard == null) Texts.info(p, "creation.edit-later-rpcharacter-edit");
 
 	}
 
@@ -998,7 +995,7 @@ public class CharacterCreation {
 
 		p.closeInventory();
 
-		RPTexts.send(p, RPTexts.SUCCESS + "Stage preview ended.");
+		Texts.success(p, "creation.stage-preview-ended");
 
 	}
 
@@ -1038,7 +1035,7 @@ public class CharacterCreation {
 
 		if (targetIdx < 0) {
 
-			CreationWizard.sendError(p, this, RPTexts.ERROR + "There is no previous stage.");
+			CreationWizard.sendError(p, this, Texts.errorText("creation.there-no-previous-stage"));
 
 			return;
 
@@ -1179,11 +1176,11 @@ public class CharacterCreation {
 
 			ClassService.applyClass(p, oldclass.getId());
 
-			RPTexts.send(p, RPTexts.ERROR + "Your class was set back to " + oldclass.getName());
+			Texts.error(p, "creation.class-set-back", "class", oldclass.getName());
 
 		}
 
-		if (wizard == null) RPTexts.title(p, RPTexts.ERROR + "Cancelled!", RPTexts.WARN + "Character creation cancelled", 5, 50, 5);
+		if (wizard == null) RPTexts.title(p, Texts.errorText("creation.cancelled"), Texts.line("creation.character-creation-cancelled"), 5, 50, 5);
 
 		s.cancel();
 		if (wizard != null && p.isOnline() && RPCharacters.getCharacterBodies() != null

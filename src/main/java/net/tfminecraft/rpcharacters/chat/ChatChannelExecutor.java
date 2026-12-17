@@ -6,14 +6,14 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import net.tfminecraft.rpcharacters.managers.CreationManager;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class ChatChannelExecutor implements CommandExecutor {
 
 	@Override
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 		if (!(sender instanceof Player player)) {
-			RPTexts.send(sender, RPTexts.ERROR + "Players only.");
+			Texts.playersOnly(sender);
 			return true;
 		}
 
@@ -28,7 +28,7 @@ public final class ChatChannelExecutor implements CommandExecutor {
 		}
 
 		if (!parsed.hasMessage()) {
-			RPTexts.send(player, RPTexts.ERROR + "Usage: /" + parsed.label() + " <message>");
+			Texts.usage(player, "chat.usage-message", "label", parsed.label());
 			return true;
 		}
 

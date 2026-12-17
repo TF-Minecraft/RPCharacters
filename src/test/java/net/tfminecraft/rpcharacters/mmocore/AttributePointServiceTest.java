@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.mmocore;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -62,7 +63,7 @@ class AttributePointServiceTest extends MmoServiceFixture {
     }
 
     @Test void syncAndDelayedSyncReconcilePoolsAndReportAllocation(){
-        instance("strength",5,2);attributePointsBalance.set(4);accountAttributes.set(0);Cache.attributePointsAdminDebugMessages=true;AttributePointService.syncAttributePoints(player,player);assertEquals(7,accountAttributes.get());assertEquals(4,attributePointsBalance.get());texts.verify(() -> RPTexts.sendPrefixed(eq(player),contains("strength +3")));clearInvocations(manager);AttributePointService.syncAttributePoints(player);verify(manager,never()).savePlayer(player);instances.clear();AttributePointService.syncAttributePoints(player,player);texts.verify(() -> RPTexts.sendPrefixed(eq(player),contains("Allocation: ")),times(2));texts.verify(() -> RPTexts.sendPrefixed(eq(player),contains("none")));Cache.attributePointsAdminDebugMessages=false;AttributePointService.syncAttributePoints(player,player);
+        instance("strength",5,2);attributePointsBalance.set(4);accountAttributes.set(0);Cache.attributePointsAdminDebugMessages=true;AttributePointService.syncAttributePoints(player,player);assertEquals(7,accountAttributes.get());assertEquals(4,attributePointsBalance.get());Said.part(player,"strength +3");clearInvocations(manager);AttributePointService.syncAttributePoints(player);verify(manager,never()).savePlayer(player);instances.clear();AttributePointService.syncAttributePoints(player,player);assertEquals(2,Said.all(player).stream().filter(text->text.contains("Allocation: ")).count());Said.part(player,"none");Cache.attributePointsAdminDebugMessages=false;AttributePointService.syncAttributePoints(player,player);
         AttributePointService.scheduleSyncAttributePoints(player);AttributePointService.scheduleSyncAttributePoints(player,player);assertEquals(2,later.size());when(player.isOnline()).thenReturn(false);later.removeFirst().run();when(player.isOnline()).thenReturn(true);later.removeFirst().run();assertEquals(accountAttributes.get(),attributePointsBalance.get());
     }
 

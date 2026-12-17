@@ -14,7 +14,7 @@ import org.bukkit.inventory.ItemStack;
 import net.tfminecraft.rpcharacters.loaders.AttributePointTomeLoader;
 import net.tfminecraft.rpcharacters.objects.AttributePointTomeDefinition;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.mmocore.AttributePointService;
 
 public class AttributePointTomeListener implements Listener {
@@ -39,19 +39,18 @@ public class AttributePointTomeListener implements Listener {
 
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null || !pd.hasActiveCharacter()) {
-			RPTexts.send(player, RPTexts.ERROR + "You need an active character to use attribute point tomes.");
+			Texts.denied(player, "tome.need-active-character-attribute");
 			return;
 		}
 
 		event.setCancelled(true);
 		if (!AttributePointService.tryGrantItemAttributePoints(player, tome.getAttributePoints())) {
-			RPTexts.send(player, RPTexts.ERROR + "You can't use attribute point tomes right now.");
+			Texts.denied(player, "tome.cant-attribute-point-tomes");
 			return;
 		}
 
 		int points = tome.getAttributePoints();
-		String label = points == 1 ? "attribute point" : "attribute points";
-		RPTexts.send(player, RPTexts.SUCCESS + "+" + points + " " + label + " for all your characters");
+		Texts.reward(player, points == 1 ? "tome.attribute-point" : "tome.attribute-points", "points", points);
 		player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.4f);
 
 		if (item.getAmount() <= 1) {

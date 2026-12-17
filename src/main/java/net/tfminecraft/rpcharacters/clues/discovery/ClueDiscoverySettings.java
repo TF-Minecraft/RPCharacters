@@ -44,11 +44,6 @@ public final class ClueDiscoverySettings {
 	private double readabilityMinAudible = 0.12;
 	private String readabilityTooFaintPlaceholder = "&7*You find a trace, but cannot make it out.*";
 
-	private String messageDiscovered = "&7*Something seems off.*";
-	private String messageNoInvestigationPoints = "&cOut of focus. Rest up first.";
-	private String messageAttributeTooLow = "&cYou are not perceptive enough to use this lens.";
-	private String messageNoClueNearby = "";
-
 	public int getInvestigationPointsMax() {
 		return investigationPointsMax;
 	}
@@ -320,37 +315,5 @@ public final class ClueDiscoverySettings {
 	public void setReadabilityTooFaintPlaceholder(String readabilityTooFaintPlaceholder) {
 		this.readabilityTooFaintPlaceholder = readabilityTooFaintPlaceholder != null
 				? readabilityTooFaintPlaceholder : "";
-	}
-
-	public String getMessageDiscovered() {
-		return messageDiscovered;
-	}
-
-	public void setMessageDiscovered(String messageDiscovered) {
-		this.messageDiscovered = messageDiscovered != null ? messageDiscovered : "";
-	}
-
-	public String getMessageNoInvestigationPoints() {
-		return messageNoInvestigationPoints;
-	}
-
-	public void setMessageNoInvestigationPoints(String messageNoInvestigationPoints) {
-		this.messageNoInvestigationPoints = messageNoInvestigationPoints != null ? messageNoInvestigationPoints : "";
-	}
-
-	public String getMessageAttributeTooLow() {
-		return messageAttributeTooLow;
-	}
-
-	public void setMessageAttributeTooLow(String messageAttributeTooLow) {
-		this.messageAttributeTooLow = messageAttributeTooLow != null ? messageAttributeTooLow : "";
-	}
-
-	public String getMessageNoClueNearby() {
-		return messageNoClueNearby;
-	}
-
-	public void setMessageNoClueNearby(String messageNoClueNearby) {
-		this.messageNoClueNearby = messageNoClueNearby != null ? messageNoClueNearby : "";
 	}
 }
