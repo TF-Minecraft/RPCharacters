@@ -33,7 +33,7 @@ class FocusCommandTest {
         handler.onCommand(sender, command, "focus", new String[] {"reload"});
         verify(plugin, never()).reloadFocusConfig();
         assertEquals(List.of(), handler.onTabComplete(sender, command, "focus", new String[] {"restore", ""}));
-        verify(sender).sendMessage("You don't have permission to do that.");
+        verify(sender).sendMessage(org.mockito.ArgumentMatchers.contains("You don't have permission to do that."));
     }
 
     @Test

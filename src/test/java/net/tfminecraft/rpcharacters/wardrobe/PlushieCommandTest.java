@@ -1,6 +1,5 @@
 package net.tfminecraft.rpcharacters.wardrobe;
 
-import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -156,7 +155,7 @@ class PlushieCommandTest {
 		CommandSender console = mock(CommandSender.class);
 		when(console.hasPermission(PlushieCommand.PERMISSION)).thenReturn(true);
 		command.onCommand(console, null, "plushie", new String[] {"Grinkle"});
-		Said.once(console, "Only players can use this command.");
+		org.mockito.Mockito.verify(console).sendMessage(org.mockito.ArgumentMatchers.contains("Only players can use this command."));
 		when(player.hasPermission(PlushieCommand.PERMISSION)).thenReturn(true);
 		run();
 		for (String number : List.of("0", "-1", "6", "999999999999999999999")) run("Grinkle", number);

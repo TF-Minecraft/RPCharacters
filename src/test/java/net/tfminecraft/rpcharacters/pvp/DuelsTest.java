@@ -335,7 +335,7 @@ class DuelsTest extends PvpRuntimeFixture {
 
     @Test void commandRoutingAndCompletion() {
         when(command.getName()).thenReturn("other");assertFalse(handler.onCommand(victim,command,"duel",new String[0]));when(command.getName()).thenReturn("Duel");
-        var console=mock(CommandSender.class);assertTrue(handler.onCommand(console,command,"duel",new String[0]));Said.once(console,"Only players can use this command.");
+        var console=mock(CommandSender.class);assertTrue(handler.onCommand(console,command,"duel",new String[0]));org.mockito.Mockito.verify(console).sendMessage(org.mockito.ArgumentMatchers.contains("Only players can use this command."));
         command(victim,"help");assertTrue(text(victim).contains("Usage: /duel"));
         Locale.setDefault(Locale.forLanguageTag("tr-TR"));assertEquals(List.of("accept","decline","cancel","yield","help"),handler.onTabComplete(victim,command,"duel",new String[]{""}));assertEquals(List.of("yield"),handler.onTabComplete(victim,command,"duel",new String[]{"Y"}));assertTrue(handler.onTabComplete(victim,command,"duel",new String[]{"Kil"}).isEmpty(),"Never completes player names");assertTrue(handler.onTabComplete(victim,command,"duel",new String[]{"accept",""}).isEmpty());
         new DuelLoader().load(folder.resolve("missing.yml").toFile());assertEquals(16,DuelLoader.getChallengeRange());assertEquals(32,DuelLoader.getLeashRange());assertEquals(3,DuelLoader.getCountdownSeconds());assertEquals(30_000L,DuelLoader.getChallengeMs());

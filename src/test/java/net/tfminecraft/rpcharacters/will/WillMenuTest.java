@@ -644,7 +644,7 @@ class WillMenuTest {
             menu.verify(() -> WillMenu.open(player));
             var console = mock(org.bukkit.command.CommandSender.class);
             assertTrue(new WillCommand().onCommand(console, null, "will", new String[0]));
-            verify(console).sendMessage("Only players can use this command.");
+            verify(console).sendMessage(org.mockito.ArgumentMatchers.contains("Only players can use this command."));
         }
         Player stranger = player(0);
         identity.when(() -> Characters.currentSession(stranger)).thenReturn(Optional.of(session));

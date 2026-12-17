@@ -24,7 +24,7 @@ class PvpCommandTest extends PvpRuntimeFixture {
     void countdown(){runNext();runNext();runNext();}
 
     @Test void commandRoutingUsageAndLethalModeNeedsAConfirmedWarningAndIsNeverSaved() {
-        when(command.getName()).thenReturn("other");assertFalse(handler.onCommand(victim,command,"pvp",new String[0]));when(command.getName()).thenReturn("PVP");var console=mock(CommandSender.class);assertTrue(handler.onCommand(console,command,"pvp",new String[0]));Said.once(console,"Only players can use this command.");command();assertTrue(text(victim).contains("nonlethal"));
+        when(command.getName()).thenReturn("other");assertFalse(handler.onCommand(victim,command,"pvp",new String[0]));when(command.getName()).thenReturn("PVP");var console=mock(CommandSender.class);assertTrue(handler.onCommand(console,command,"pvp",new String[0]));org.mockito.Mockito.verify(console).sendMessage(org.mockito.ArgumentMatchers.contains("Only players can use this command."));command();assertTrue(text(victim).contains("nonlethal"));
         command("lethal");assertFalse(character.isPvpLethal(),"Lethal needs a confirmation");assertTrue(text(victim).contains("Lethal PvP"));assertTrue(text(victim).contains("can't spare, wound or maim"));
         var button=Said.components(victim).getLast();assertEquals(Set.of("/pvp lethal confirm"),PvpStrikeServiceTest.commands(button));assertTrue(PlainTextComponentSerializer.plainText().serialize(button).contains("within 30 seconds"));
         command("lethal","CONFIRM");assertTrue(character.isPvpLethal());assertTrue(text(victim).contains("now in lethal PvP"));command("lethal");assertTrue(text(victim).contains("already in lethal"));

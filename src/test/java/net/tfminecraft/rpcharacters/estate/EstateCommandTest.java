@@ -1,6 +1,5 @@
 package net.tfminecraft.rpcharacters.estate;
 
-import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -62,7 +61,7 @@ class EstateCommandTest {
         run(player, "collect");
         verify(player).sendMessage("Play the character that inherited, then collect.");
         run(console, "collect");
-        Said.once(console, "Only players can use this command.");
+        org.mockito.Mockito.verify(console).sendMessage(org.mockito.ArgumentMatchers.contains("Only players can use this command."));
         run(player, "list");
         run(player);
         verify(player, times(2)).sendMessage("Use /estate collect to collect an inheritance.");

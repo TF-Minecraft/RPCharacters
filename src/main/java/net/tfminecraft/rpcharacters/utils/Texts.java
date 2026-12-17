@@ -104,11 +104,16 @@ public final class Texts {
 	}
 
 	public static void noPermission(CommandSender to) {
-		messages.shared(SharedText.NO_PERMISSION).send(to);
+		silent(to, SharedText.NO_PERMISSION);
 	}
 
 	public static void playersOnly(CommandSender to) {
-		messages.shared(SharedText.PLAYERS_ONLY).send(to);
+		silent(to, SharedText.PLAYERS_ONLY);
+	}
+
+	/** Shared wording without the error note: these refusals have never made a sound here. */
+	private static void silent(CommandSender to, SharedText text) {
+		to.sendMessage(messages.shared(text).legacy());
 	}
 
 	/** A part of another text, a dialog or floating text. */

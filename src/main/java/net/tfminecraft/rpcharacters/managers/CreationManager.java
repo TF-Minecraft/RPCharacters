@@ -384,6 +384,18 @@ public class CreationManager implements Listener{
 	/** Shared selection rules for inventory menus and the creation wizard. */
 	public static String toggleSelection(Player player, SelectionStage stage, CharacterCreation creation,
 			SelectableItem item) {
+		Denial denial = tryToggle(player, stage, creation, item);
+		return denial == null ? null : denial.text();
+	}
+
+	public enum DenialKind { CONFLICT, FULL, TOO_EXPENSIVE, REQUIREMENTS, OTHER }
+
+	/** Why a pick was refused; the wording can change in messages.yml, the kind cannot. */
+	public record Denial(DenialKind kind, String text) {}
+
+	/** {@link #toggleSelection} with the kind of refusal, or null when the pick was made. */
+	public static Denial tryToggle(Player player, SelectionStage stage, CharacterCreation creation,
+			SelectableItem item) {
 		RPCharacter character = creation == null ? PlayerManager.get(player).getActiveCharacter() : creation.getCharacter();
 		Set<String> traitIds = conflictTraitIds(character, stage, creation);
 		boolean replace = !item.isSelected() && stage.getMaxSelections() == 1
@@ -393,25 +405,25 @@ public class CreationManager implements Listener{
 		if (replace) stage.getSelection().forEach(chosen -> nextIds.remove(chosen.getId()));
 		if (!item.isSelected()) {
 			for (SelectableItem stored : stage.getSelection()) {
-				if (!replace && stored.isExclusive(item)) return Texts.errorText("creation.one-more-incompatible-traits");
+				if (!replace && stored.isExclusive(item)) return new Denial(DenialKind.CONFLICT, Texts.errorText("creation.one-more-incompatible-traits"));
 			}
 			for (String traitId : nextIds) {
 				Trait trait = TraitLoader.getByString(traitId);
 				if (item.isExclusive(traitId) || trait != null && trait.getTraitData() != null
 						&& trait.getTraitData().isExclusive(item.getId())) {
-					return Texts.errorText("creation.one-more-incompatible-traits");
+					return new Denial(DenialKind.CONFLICT, Texts.errorText("creation.one-more-incompatible-traits"));
 				}
 			}
-			if (stage.getSelections() >= stage.getMaxSelections() && !replace) return Texts.errorText("creation.cannot-make-any-more");
+			if (stage.getSelections() >= stage.getMaxSelections() && !replace) return new Denial(DenialKind.FULL, Texts.errorText("creation.cannot-make-any-more"));
 			long available = stage.getPoints();
 			if (replace) for (SelectableItem chosen : stage.getSelection()) available += chosen.getCost();
-			if (item.getCost() > available) return Texts.errorText("creation.cannot-afford-trait");
+			if (item.getCost() > available) return new Denial(DenialKind.TOO_EXPENSIVE, Texts.errorText("creation.cannot-afford-trait"));
 			if (item.hasDependency() && !dependencyMet(item.getDependency(), character, nextIds, creation, stage)) {
-				return Texts.errorText("creation.lacking-requirements");
+				return new Denial(DenialKind.REQUIREMENTS, Texts.errorText("creation.lacking-requirements"));
 			}
 			if ("trait".equalsIgnoreCase(item.getType())) {
 				Trait trait = TraitLoader.getByString(item.getId());
-				if (trait != null && !PlaytimeGate.canSelectTrait(player, trait)) return PlaytimeGate.denialMessage(player, trait);
+				if (trait != null && !PlaytimeGate.canSelectTrait(player, trait)) return new Denial(DenialKind.OTHER, PlaytimeGate.denialMessage(player, trait));
 			}
 		} else {
 			nextIds.remove(item.getId());
@@ -431,7 +443,8 @@ public class CreationManager implements Listener{
 						? dependencyMet(dependency, character, resultingIds, creation, stage)
 						: dependencyStillMet(dependency, character, traitIds, item.getId(), creation, stage))) {
 					String message = Texts.errorText("creation.trait-dependent-trait-remove", "trait", trait.getName());
-					return creation != null && creation.getWizard() != null ? message : dependency.toString() + "\n" + message;
+					return new Denial(DenialKind.OTHER,
+							creation != null && creation.getWizard() != null ? message : dependency.toString() + "\n" + message);
 				}
 			}
 		}

@@ -328,12 +328,11 @@ public final class CreationWizard {
 		}
 		SelectableItem copy = candidate.getOptions().stream().filter(option -> option.getId().equals(item.getId())).findFirst().orElseThrow();
 		AttributeData before = new AttributeData(creation.getTempData());
-		String denial;
-		try { denial = CreationManager.toggleSelection(player, candidate, creation, copy); }
+		CreationManager.Denial denial;
+		try { denial = CreationManager.tryToggle(player, candidate, creation, copy); }
 		finally { creation.getTempData().clearAll(); creation.getTempData().mergeFrom(before); }
 		if (denial == null) return null;
-		String reason = plain(denial);
-		if (reason.equals(Texts.plain("creation.one-more-incompatible-traits"))) {
+		if (denial.kind() == CreationManager.DenialKind.CONFLICT) {
 			Set<String> conflicts = new HashSet<>(stage.getMaxSelections() == 1 ? Set.of() : selected);
 			creation.getCharacter().getTraits().stream().filter(trait -> !"trait".equalsIgnoreCase(stage.getTarget())
 					|| !trait.getTraitData().getKey().equalsIgnoreCase(stage.getKey())).forEach(trait -> conflicts.add(trait.getId()));
@@ -343,16 +342,16 @@ public final class CreationWizard {
 			}).map(this::optionName).sorted().toList();
 			return Texts.plain("wizard.option-conflicts", "names", String.join(", ", names));
 		}
-		if (reason.equals(Texts.plain("creation.lacking-requirements"))) {
+		if (denial.kind() == CreationManager.DenialKind.REQUIREMENTS) {
 			String needed = String.join(", ", item.getDependency().getDependencies().stream().map(this::optionName).toList());
 			return Texts.plain("all".equalsIgnoreCase(item.getDependency().getMode()) ? "wizard.option-requires"
 					: "wizard.option-requires-one", "names", needed);
 		}
-		if (reason.equals(Texts.plain("creation.cannot-afford-trait"))) return Texts.plain("wizard.option-too-expensive",
+		if (denial.kind() == CreationManager.DenialKind.TOO_EXPENSIVE) return Texts.plain("wizard.option-too-expensive",
 				"cost", points(item.getCost()), "left", candidate.getPoints());
-		if (reason.equals(Texts.plain("creation.cannot-make-any-more"))) return Texts.plain("wizard.option-picks-filled",
+		if (denial.kind() == CreationManager.DenialKind.FULL) return Texts.plain("wizard.option-picks-filled",
 				"count", stage.getMaxSelections());
-		return Texts.plain("wizard.option-disabled", "reason", reason);
+		return Texts.plain("wizard.option-disabled", "reason", plain(denial.text()));
 	}
 
 	private DialogBody pageLinks(String kind, Stage stage, int page, int total, int seen) {
