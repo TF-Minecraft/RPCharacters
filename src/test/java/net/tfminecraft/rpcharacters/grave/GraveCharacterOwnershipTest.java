@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.grave;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -158,12 +159,12 @@ class GraveCharacterOwnershipTest extends GraveRuntimeFixture {
             assertEquals(5, grave.getExperience());
             assertEquals(0, player.getTotalExperience());
             assertEquals(ticket, player.getInventory().getItemInMainHand());
-            assertEquals("§clocked", player.nextMessage());
+            Said.onActionBar(player, "This grave is locked.");
 
             characters.when(() -> Characters.currentSession(player)).thenReturn(Optional.empty());
             new GraveInsuranceListener().onPlayerInteract(insuranceEvent());
             assertSame(grave, manager.getById(grave.getId()));
-            assertEquals("§clocked", player.nextMessage());
+            Said.onActionBar(player, "This grave is locked.");
 
             characters.when(() -> Characters.currentSession(player)).thenReturn(Optional.of(session(alice)));
             new GraveInsuranceListener().onPlayerInteract(insuranceEvent());

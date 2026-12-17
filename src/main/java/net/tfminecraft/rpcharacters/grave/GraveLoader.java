@@ -30,8 +30,6 @@ public final class GraveLoader implements LoaderInterface {
 	private static Material material = Material.CHEST;
 	private static double hologramOffsetY = 1.2;
 	private static double hologramRadius = 32.0;
-	private static String hologramTimerFormat = "&7Despawns in &e{time}";
-	private static String hologramTimerExpiring = "&7Despawning...";
 	private static Set<Integer> excludedSlots = new HashSet<>();
 	private static List<String> excludedItems = new ArrayList<>();
 	private static Map<Integer, List<String>> excludedSlotItems = new HashMap<>();
@@ -40,25 +38,6 @@ public final class GraveLoader implements LoaderInterface {
 	private static boolean insuranceConsume = true;
 	private static boolean insuranceRequireTicketAtDeath = false;
 	private static String insuranceBoundLore = "&7Bound to your grave at &f{x}, {y}, {z}";
-
-	private static String messageLocked = "&cThis grave is locked.";
-	private static String messageRecovered = "&aYou recovered your belongings.";
-	private static String messageLooted = "&aYou looted this grave.";
-	private static String messageInventoryFull = "&eSome items did not fit and were dropped.";
-	private static String messageEmpty = "&7There is nothing left here.";
-	private static String messagePlaced = "&eYour grave was placed at &f{x}, {y}, {z} &ein {world}.";
-	private static String messageUnlockHint = "&eRun &f/grave unlock &eto let others loot this grave.";
-	private static String messageInsuranceNone = "&eThis ticket is not bound to a grave. Carry it when you die to insure that grave.";
-	private static String messageInsuranceNoGrave = "&eYou have no grave to recover.";
-	private static String messageInsuranceGone = "&eThe grave this ticket was bound to is gone.";
-	private static String messageInsuranceBound = "&aOne of your insurance tickets is now bound to this grave. Right click it to recover your items.";
-	private static String messageUnlockedByStrike = "&cYou were in an evil RP session, so your grave is unlocked. Anyone can loot it.";
-	private static String messageUnlockNone = "&eYou have no grave to unlock.";
-	private static String messageUnlockAlready = "&eYour grave is already unlocked.";
-	private static String messageKillerOnly = "&cYour character died from a strike. Only your killer can open this grave.";
-	private static String messageUnlockKillerOnly = "&cOnly the killer can open this grave. It can't be unlocked.";
-	private static String messageUnlockSuccess = "&aYour grave is now unlocked. Anyone can loot it.";
-	private static String messageRobHint = "&aRight click to rob";
 
 	@Override
 	public void load(File configFile) {
@@ -76,8 +55,6 @@ public final class GraveLoader implements LoaderInterface {
 		expireSeconds = Math.max(0, config.getInt("expire-seconds", 0));
 		hologramOffsetY = config.getDouble("hologram-offset-y", 1.2);
 		hologramRadius = config.getDouble("hologram-radius", 32.0);
-		hologramTimerFormat = config.getString("hologram-timer-format", "&7Despawns in &e{time}");
-		hologramTimerExpiring = config.getString("hologram-timer-expiring", "&7Despawning...");
 
 		Material parsed = Material.matchMaterial(config.getString("material", "CHEST"));
 		material = parsed != null ? parsed : Material.CHEST;
@@ -91,25 +68,6 @@ public final class GraveLoader implements LoaderInterface {
 		insuranceConsume = config.getBoolean("insurance.consume", true);
 		insuranceRequireTicketAtDeath = config.getBoolean("insurance.require-ticket-at-death", false);
 		insuranceBoundLore = config.getString("insurance.bound-lore", "&7Bound to your grave at &f{x}, {y}, {z}");
-
-		messageLocked = config.getString("messages.locked", "&cThis grave is locked.");
-		messageRecovered = config.getString("messages.recovered", "&aYou recovered your belongings.");
-		messageLooted = config.getString("messages.looted", "&aYou looted this grave.");
-		messageInventoryFull = config.getString("messages.inventory-full", "&eSome items did not fit and were dropped.");
-		messageEmpty = config.getString("messages.empty", "&7There is nothing left here.");
-		messagePlaced = config.getString("messages.placed", "&eYour grave was placed at &f{x}, {y}, {z} &ein {world}.");
-		messageUnlockHint = config.getString("messages.unlock-hint", "&eRun &f/grave unlock &eto let others loot this grave.");
-		messageInsuranceNone = config.getString("messages.insurance-none", "&eThis ticket is not bound to a grave. Carry it when you die to insure that grave.");
-		messageInsuranceNoGrave = config.getString("messages.insurance-no-grave", "&eYou have no grave to recover.");
-		messageInsuranceGone = config.getString("messages.insurance-gone", "&eThe grave this ticket was bound to is gone.");
-		messageInsuranceBound = config.getString("messages.insurance-bound", "&aOne of your insurance tickets is now bound to this grave. Right click it to recover your items.");
-		messageUnlockedByStrike = config.getString("messages.unlocked-evil-rp", "&cYou were in an evil RP session, so your grave is unlocked. Anyone can loot it.");
-		messageUnlockNone = config.getString("messages.unlock-none", "&eYou have no grave to unlock.");
-		messageUnlockAlready = config.getString("messages.unlock-already", "&eYour grave is already unlocked.");
-		messageKillerOnly = config.getString("messages.killer-only", "&cYour character died from a strike. Only your killer can open this grave.");
-		messageUnlockKillerOnly = config.getString("messages.unlock-killer-only", "&cOnly the killer can open this grave. It can't be unlocked.");
-		messageUnlockSuccess = config.getString("messages.unlock-success", "&aYour grave is now unlocked. Anyone can loot it.");
-		messageRobHint = config.getString("messages.rob-hint", "&aRight click to rob");
 	}
 
 	private static Set<Integer> parseExcludedSlots(List<Integer> configured) {
@@ -206,14 +164,6 @@ public final class GraveLoader implements LoaderInterface {
 		return hologramRadius;
 	}
 
-	public static String getHologramTimerFormat() {
-		return hologramTimerFormat;
-	}
-
-	public static String getHologramTimerExpiring() {
-		return hologramTimerExpiring;
-	}
-
 	public static Set<Integer> getExcludedSlots() {
 		return Collections.unmodifiableSet(excludedSlots);
 	}
@@ -232,46 +182,6 @@ public final class GraveLoader implements LoaderInterface {
 			}
 		}
 		return false;
-	}
-
-	public static String getMessageLocked() {
-		return messageLocked;
-	}
-
-	public static String getMessageRecovered() {
-		return messageRecovered;
-	}
-
-	public static String getMessageLooted() {
-		return messageLooted;
-	}
-
-	public static String getMessageInventoryFull() {
-		return messageInventoryFull;
-	}
-
-	public static String getMessageEmpty() {
-		return messageEmpty;
-	}
-
-	public static String getMessagePlaced() {
-		return messagePlaced;
-	}
-
-	public static String getMessageUnlockedByStrike() {
-		return messageUnlockedByStrike;
-	}
-
-	public static String getMessageKillerOnly() {
-		return messageKillerOnly;
-	}
-
-	public static String getMessageUnlockKillerOnly() {
-		return messageUnlockKillerOnly;
-	}
-
-	public static String getMessageUnlockHint() {
-		return messageUnlockHint;
 	}
 
 	public static boolean isInsuranceEnabled() {
@@ -295,37 +205,5 @@ public final class GraveLoader implements LoaderInterface {
 
 	public static String getInsuranceBoundLore() {
 		return insuranceBoundLore;
-	}
-
-	public static String getMessageInsuranceNone() {
-		return messageInsuranceNone;
-	}
-
-	public static String getMessageInsuranceNoGrave() {
-		return messageInsuranceNoGrave;
-	}
-
-	public static String getMessageInsuranceGone() {
-		return messageInsuranceGone;
-	}
-
-	public static String getMessageInsuranceBound() {
-		return messageInsuranceBound;
-	}
-
-	public static String getMessageUnlockNone() {
-		return messageUnlockNone;
-	}
-
-	public static String getMessageUnlockAlready() {
-		return messageUnlockAlready;
-	}
-
-	public static String getMessageUnlockSuccess() {
-		return messageUnlockSuccess;
-	}
-
-	public static String getMessageRobHint() {
-		return messageRobHint;
 	}
 }

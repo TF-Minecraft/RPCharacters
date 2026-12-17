@@ -14,6 +14,7 @@ import org.bukkit.event.Listener;
 import io.lumine.mythic.lib.api.event.SynchronizedDataLoadEvent;
 import net.Indyuce.mmocore.api.player.PlayerData;
 import net.tfminecraft.rpcharacters.RPCharacters;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Runs work after MMOCore has finished loading the player. Attribute maps are
@@ -94,7 +95,7 @@ public final class MmoCorePlayerReady implements Listener {
 						"MMOCore player data did not finish loading in time for " + id);
                 Player player = Bukkit.getPlayer(id);
                 if (RPCharacters.getCharacterTransitions() != null && player != null && player.isOnline()) {
-                    player.kickPlayer("Your character setup could not finish. Please reconnect or contact staff.");
+                    player.kickPlayer(Texts.errorText("kick.setup-failed"));
                 }
 				return;
 			}

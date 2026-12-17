@@ -18,7 +18,7 @@ import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.objects.trait.Trait;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.permadeath.PermadeathService;
 
 public final class OffhandBlockService {
@@ -68,7 +68,7 @@ public final class OffhandBlockService {
 				dropped = true;
 			}
 			if (dropped) {
-				RPTexts.send(player, RPTexts.ERROR + "You drop your item.");
+				Texts.warning(player, "injury.drop-item");
 			}
 		}
 	}

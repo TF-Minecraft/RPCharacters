@@ -15,7 +15,7 @@ import net.tfminecraft.rpcharacters.objects.PermissionGroupDefinition;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.identity.NameColour;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class PermissionGroupService {
 
@@ -92,16 +92,15 @@ public final class PermissionGroupService {
 
 	public static Optional<String> validateNameColourHexes(Player player, List<String> hexArgs, boolean staffOverride) {
 		if (hexArgs == null || hexArgs.isEmpty()) {
-			return Optional.of(RPTexts.formatDisplay(RPTexts.ERROR + "Provide at least one hex colour."));
+			return Optional.of(Texts.errorText("char.provide-least-one-hex"));
 		}
 		if (!staffOverride) {
 			int maxStops = getNameColourStops(player);
 			if (maxStops <= 0) {
-				return Optional.of(RPTexts.formatDisplay(RPTexts.ERROR + "You do not have permission to change your name colour."));
+				return Optional.of(Texts.errorText("char.not-permission-change-name"));
 			}
 			if (hexArgs.size() > maxStops) {
-				return Optional.of(RPTexts.formatDisplay(RPTexts.ERROR + "You can use up to " + RPTexts.WARN + maxStops
-						+ " " + RPTexts.ERROR + "colour(s) with your rank."));
+				return Optional.of(Texts.errorText("char.up-colour-s-rank", "max", maxStops));
 			}
 		}
 		return Optional.empty();

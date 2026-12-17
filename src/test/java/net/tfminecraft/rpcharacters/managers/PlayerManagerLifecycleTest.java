@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.managers;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -268,15 +269,15 @@ class PlayerManagerLifecycleTest extends PlayerManagerFixture {
             server.getScheduler().performTicks(5);
             assertEquals(origin, player.getLocation());
             String title = switch (reason) {
-                case DISCORD_REQUIRED -> "Discord Required!";
-                case NO_CHARACTER -> "No Character!";
-                case LACKING_CLUES -> "More Clues Needed!";
-                case EXCESS_CHARACTERS -> "Too Many Characters!";
+                case DISCORD_REQUIRED -> "Discord required";
+                case NO_CHARACTER -> "No character";
+                case LACKING_CLUES -> "More clues needed";
+                case EXCESS_CHARACTERS -> "Too many characters";
             };
-            texts.verify(() -> RPTexts.title(player, " ", RPTexts.ERROR + title, 5, 50, 5), times(1));
+            texts.verify(() -> RPTexts.title(eq(player), eq(" "), contains(title), eq(5), eq(50), eq(5)), times(1));
             player.teleport(origin.clone().add(2, 0, 0));
             server.getScheduler().performTicks(5);
-            texts.verify(() -> RPTexts.title(player, " ", RPTexts.ERROR + title, 5, 50, 5), times(1));
+            texts.verify(() -> RPTexts.title(eq(player), eq(" "), contains(title), eq(5), eq(50), eq(5)), times(1));
         }
         Cache.noCharacterFreeze = false; Cache.excessCharactersFreeze = false; Cache.lackingCluesFreeze = false;
         manager.setDiscordGate(player, false);
@@ -759,7 +760,12 @@ abstract class PlayerManagerFixture {
         MockedStatic<T> value = mockStatic(type); boundaries.add(value); return value;
     }
     InventoryManager lastInventory() { return inventories.constructed().getLast(); }
-    void message(String message) { texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + message), atLeastOnce()); }
+    void message(String message) {
+        // Texts handed over as finished strings still go through RPTexts, which this test replaces.
+        if (Said.all(player).stream().noneMatch(text -> text.contains(message))) {
+            texts.verify(() -> RPTexts.send(eq(player), contains(message)), atLeastOnce());
+        }
+    }
     @SuppressWarnings("unchecked")
     static <T> T field(PlayerManager manager, String name) {
         try {

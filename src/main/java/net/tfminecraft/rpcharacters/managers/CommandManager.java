@@ -30,6 +30,7 @@ import net.tfminecraft.rpcharacters.mmocore.ClassService;
 import net.tfminecraft.rpcharacters.utils.ClueGiver;
 import net.tfminecraft.rpcharacters.utils.ClueProgressFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.utils.TraitChangeService;
 import net.tfminecraft.rpcharacters.loaders.PermadeathZoneLoader;
 import net.tfminecraft.rpcharacters.clues.discovery.ClueAdminModeService;
@@ -108,7 +109,7 @@ public class CommandManager implements Listener, CommandExecutor{
 		}
 		if (args.length >= 1 && args[0].equalsIgnoreCase("permakill")) {
 			if (!Permissions.isAdmin(sender)) {
-				RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+				Texts.noPermission(sender);
 				return true;
 			}
 			return PermadeathAdminCommands.handlePermakill(sender, args, 1, "permakill");
@@ -119,7 +120,7 @@ public class CommandManager implements Listener, CommandExecutor{
 		}
 		if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
 			if (!Permissions.isAdmin(sender)) {
-				RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+				Texts.noPermission(sender);
 				return true;
 			}
 			RPCharacters.plugin.reloadConfigs(sender);
@@ -127,14 +128,14 @@ public class CommandManager implements Listener, CommandExecutor{
 		}
 		if (args.length >= 1 && args[0].equalsIgnoreCase("catalog")) {
 			if (!Permissions.isAdmin(sender)) {
-				RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+				Texts.noPermission(sender);
 				return true;
 			}
 			if (args.length == 1 || !args[1].equalsIgnoreCase("sync")) {
-				RPTexts.send(sender, RPTexts.ERROR + "Usage: /rpcharacter catalog sync");
+				Texts.usage(sender, "command.usage-rpcharacter-catalog-sync");
 				return true;
 			}
-			RPTexts.send(sender, RPTexts.COMMAND + "Syncing creation catalog…");
+			Texts.staff(sender, "command.syncing-creation-catalog");
 			// Build on main thread (editable_kit ItemStack preview), then PUT async.
 			Bukkit.getScheduler().runTask(RPCharacters.plugin, () -> {
 				String json = net.tfminecraft.rpcharacters.catalog.CreationCatalogSyncService
@@ -144,12 +145,9 @@ public class CommandManager implements Listener, CommandExecutor{
 						.pushJson(json);
 					Bukkit.getScheduler().runTask(RPCharacters.plugin, () -> {
 						if (result.ok) {
-							RPTexts.send(sender, RPTexts.SUCCESS + "Creation catalog synced: stages="
-								+ result.stages + " races=" + result.races
-								+ " traits=" + result.traits + " classes=" + result.classes);
+							Texts.staff(sender, "command.creation-catalog-synced-stages", "stages", result.stages, "races", result.races, "traits", result.traits, "classes", result.classes);
 						} else {
-							RPTexts.send(sender, RPTexts.ERROR + "Catalog sync failed: "
-								+ (result.error != null ? result.error : "unknown"));
+							Texts.error(sender, "command.catalog-sync-failed", "error", result.error != null ? result.error : "unknown");
 						}
 					});
 				});
@@ -158,16 +156,16 @@ public class CommandManager implements Listener, CommandExecutor{
 		}
 		if (args.length >= 1 && args[0].equalsIgnoreCase("pending")) {
 			if (!Permissions.isAdmin(sender)) {
-				RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+				Texts.noPermission(sender);
 				return true;
 			}
 			if (args.length == 1 || !args[1].equalsIgnoreCase("sync")) {
-				RPTexts.send(sender, RPTexts.ERROR + "Usage: /rpcharacter pending sync");
+				Texts.usage(sender, "command.usage-rpcharacter-pending-sync");
 				return true;
 			}
-			RPTexts.send(sender, RPTexts.COMMAND + "Pulling pending web character creates…");
+			Texts.staff(sender, "command.pulling-pending-web-character");
 			net.tfminecraft.rpcharacters.ingest.CharacterIngestService.forcePullAsync(RPCharacters.plugin);
-			RPTexts.send(sender, RPTexts.SUCCESS + "Pending sync started (see console for results).");
+			Texts.staff(sender, "command.pending-sync-started-see");
 			return true;
 		}
 		if (args.length >= 1 && args[0].equalsIgnoreCase("wipe")) {
@@ -175,18 +173,16 @@ public class CommandManager implements Listener, CommandExecutor{
 		}
 		if (args.length >= 1 && args[0].equalsIgnoreCase("reclaimkit")) {
 			if (!Permissions.isAdmin(sender)) {
-				RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+				Texts.noPermission(sender);
 				return true;
 			}
 			if (args.length < 4) {
-				RPTexts.send(sender, RPTexts.ERROR
-						+ "Usage: /rpcharacter reclaimkit <player> <character_id> <kit_id>");
+				Texts.usage(sender, "command.usage-rpcharacter-reclaimkit-player");
 				return true;
 			}
 			Player target = Bukkit.getPlayerExact(args[1]);
 			if (target == null || !target.isOnline()) {
-				RPTexts.send(sender, RPTexts.ERROR
-						+ "Player must be online: '" + args[1] + "'.");
+				Texts.error(sender, "command.player-must-online", "input", args[1]);
 				return true;
 			}
 			net.tfminecraft.rpcharacters.kit.KitService.ResetResult result =
@@ -194,26 +190,24 @@ public class CommandManager implements Listener, CommandExecutor{
 							target, args[2], args[3]
 					);
 			if (!result.ok) {
-				RPTexts.send(sender, RPTexts.ERROR + result.message);
+				Texts.error(sender, "common.staff-error", "text", result.message);
 				return true;
 			}
-			RPTexts.send(sender, RPTexts.SUCCESS + result.message);
+			Texts.staff(sender, "common.staff-done", "text", result.message);
 			return true;
 		}
 		if (args.length >= 1 && args[0].equalsIgnoreCase("resetkit")) {
 			if (!Permissions.isAdmin(sender)) {
-				RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+				Texts.noPermission(sender);
 				return true;
 			}
 			if (args.length < 4) {
-				RPTexts.send(sender, RPTexts.ERROR
-						+ "Usage: /rpcharacter resetkit <player> <character_id> <kit_id>");
+				Texts.usage(sender, "command.usage-rpcharacter-resetkit-player");
 				return true;
 			}
 			Player target = Bukkit.getPlayerExact(args[1]);
 			if (target == null || !target.isOnline()) {
-				RPTexts.send(sender, RPTexts.ERROR
-						+ "Player must be online: '" + args[1] + "'.");
+				Texts.error(sender, "command.player-must-online", "input", args[1]);
 				return true;
 			}
 			net.tfminecraft.rpcharacters.kit.KitService.ResetResult result =
@@ -221,20 +215,17 @@ public class CommandManager implements Listener, CommandExecutor{
 							target, args[2], args[3]
 					);
 			if (!result.ok) {
-				RPTexts.send(sender, RPTexts.ERROR + result.message);
+				Texts.error(sender, "common.staff-error", "text", result.message);
 				return true;
 			}
-			RPTexts.send(sender, RPTexts.SUCCESS + result.message);
+			Texts.staff(sender, "common.staff-done", "text", result.message);
 			if (!result.psWipeOk) {
-				RPTexts.send(sender, RPTexts.WARN
-						+ "ProvinceSystem customise wipe failed: "
-						+ (result.psWipeError != null ? result.psWipeError : "unknown")
-						+ " - in-game reset applied; site drafts may remain until wipe succeeds.");
+				Texts.warning(sender, "kit.site-wipe-failed", "error", result.psWipeError != null ? result.psWipeError : "unknown");
 			}
 			return true;
 		}
 		if (!(sender instanceof Player)) {
-			RPTexts.send(sender, RPTexts.ERROR + "Only players can use this command.");
+			Texts.playersOnly(sender);
 			return true;
 		}
 
@@ -242,35 +233,35 @@ public class CommandManager implements Listener, CommandExecutor{
 		if(args.length == 0) return true;
 			if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("kit")) {
 				if (args.length < 2 || args[1] == null || args[1].isBlank()) {
-					RPTexts.send(p, RPTexts.ERROR + "Usage: /rpcharacter kit <id>");
+					Texts.usage(p, "command.usage-rpcharacter-kit-id");
 					return true;
 				}
 				net.tfminecraft.rpcharacters.kit.KitService.tryClaim(p, args[1]);
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("create") && args.length == 1) {
-				RPTexts.send(p, RPTexts.INFO + "Use New character in the character menu.");
+				Texts.info(p, "command.new-character-character-menu");
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("next") && args.length == 1) {
 				if(!CreationManager.activeCreators.containsKey(p)) {
-					RPTexts.send(p, RPTexts.ERROR + "You dont have an active creator");
+					Texts.error(p, "command.dont-active-creator");
 					return true;
 				}
 				if(!CreationManager.activeCreators.get(p).canNext()) {
-					RPTexts.send(p, RPTexts.ERROR + "You cannot use /rpcharacter next on this stage");
+					Texts.error(p, "command.cant-rpcharacter-next-stage");
 					return true;
 				}
 				CreationManager.next(p);
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("back") && args.length == 1) {
 				if(!CreationManager.activeCreators.containsKey(p)) {
-					RPTexts.send(p, RPTexts.ERROR + "You dont have an active creator");
+					Texts.error(p, "command.dont-active-creator");
 					return true;
 				}
 				CreationManager.back(p);
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("help") && args.length == 1) {
 				if(!CreationManager.activeCreators.containsKey(p)) {
-					RPTexts.send(p, RPTexts.ERROR + "You dont have an active creator");
+					Texts.error(p, "command.dont-active-creator");
 					return true;
 				}
 				CreationStageHelp.send(p, CreationManager.activeCreators.get(p));
@@ -280,14 +271,14 @@ public class CommandManager implements Listener, CommandExecutor{
 				if(args.length > 1) {
 					Player argPlayer = Bukkit.getPlayerExact(args[1]);
 					if(argPlayer != null && !Permissions.isAdmin(sender)) {
-						RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to view other player's profiles");
+						Texts.error(p, "command.not-access-view-other");
 						return true;
 					} else if(argPlayer != null) {
 						target = argPlayer;
 					}
 				}
 				if(CreationManager.activeCreators.containsKey(p)) {
-					RPTexts.send(p, RPTexts.ERROR + "You are busy creating a character");
+					Texts.error(p, "command.busy-creating-character");
 					return true;
 				}
 				InventoryManager inv = new InventoryManager();
@@ -295,7 +286,7 @@ public class CommandManager implements Listener, CommandExecutor{
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("cancel") && args.length == 1) {
 				if(!CreationManager.activeCreators.containsKey(p)) {
-					RPTexts.send(p, RPTexts.ERROR + "You dont have an active creator");
+					Texts.error(p, "command.dont-active-creator");
 					return true;
 				}
 				CreationManager.activeCreators.get(p).cancel();
@@ -303,9 +294,9 @@ public class CommandManager implements Listener, CommandExecutor{
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("edit") && args.length == 1) {
 				if(CreationManager.activeCreators.containsKey(p) && !CreationManager.activeCreators.get(p).isEditing()) {
 					if (CreationManager.activeCreators.get(p).isPreview()) {
-						RPTexts.send(p, RPTexts.ERROR + "You are busy previewing a stage");
+						Texts.error(p, "command.busy-previewing-stage");
 					} else {
-						RPTexts.send(p, RPTexts.ERROR + "You are busy creating a character");
+						Texts.error(p, "command.busy-creating-character");
 					}
 					return true;
 				}
@@ -314,9 +305,9 @@ public class CommandManager implements Listener, CommandExecutor{
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("edit") && args.length == 2) {
 				if(CreationManager.activeCreators.containsKey(p) && !CreationManager.activeCreators.get(p).isEditing()) {
 					if (CreationManager.activeCreators.get(p).isPreview()) {
-						RPTexts.send(p, RPTexts.ERROR + "You are busy previewing a stage");
+						Texts.error(p, "command.busy-previewing-stage");
 					} else {
-						RPTexts.send(p, RPTexts.ERROR + "You are busy creating a character");
+						Texts.error(p, "command.busy-creating-character");
 					}
 					return true;
 				}
@@ -325,11 +316,11 @@ public class CommandManager implements Listener, CommandExecutor{
 			} else if (cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("stage")
 					&& args.length >= 2 && args[1].equalsIgnoreCase("preview")) {
 				if (!Permissions.isAdmin(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+					Texts.noPermission(p);
 					return true;
 				}
 				if (args.length != 3) {
-					RPTexts.send(p, RPTexts.ERROR + "Usage: /rpcharacter stage preview <stageId>");
+					Texts.usage(p, "command.usage-rpcharacter-stage-preview");
 					return true;
 				}
 				CreationManager.initiateStagePreview(p, args[2]);
@@ -337,32 +328,30 @@ public class CommandManager implements Listener, CommandExecutor{
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("setclass") && args.length == 3) {
 				Player argPlayer = Bukkit.getPlayerExact(args[1]);
 				if(!Permissions.isAdmin(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to view other player's profiles");
+					Texts.noPermission(p);
 					return true;
 				}
 				if (argPlayer == null) {
-                    RPTexts.send(p, RPTexts.ERROR + "No player found");
+                    Texts.error(p, "command.no-player-found");
                     return true;
                 }
                 String newClass = args[2].toUpperCase(Locale.ROOT);
 				PlayerClass mmoClass = MMOCore.plugin.classManager.get(newClass);
 				if(mmoClass == null) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "No class by the id " + newClass);
+					Texts.error(p, "command.no-class-id", "new_class", newClass);
 					return true;
 				}
 				if(argPlayer != null && CreationManager.activeCreators.containsKey(argPlayer)) {
 					CreationManager.activeCreators.get(argPlayer).getCharacter().setMMOClass(newClass);
-					RPTexts.send(argPlayer, RPTexts.WARN + "Draft class set to " + mmoClass.getName()
-							+ " (applies when creation finishes)");
+					Texts.info(argPlayer, "command.draft-class-set-applies", "class", mmoClass.getName());
 					if(sender != argPlayer) {
-						RPTexts.send(p, RPTexts.WARN + "Draft class for " + argPlayer.getName()
-								+ " set to " + mmoClass.getName());
+						Texts.staff(p, "command.draft-class-set", "player", argPlayer.getName(), "class", mmoClass.getName());
 					}
 					return true;
 				}
 				PlayerData pd = PlayerManager.get(argPlayer);
 				if(pd == null || !pd.hasActiveCharacter()) {
-					RPTexts.send(p, RPTexts.ERROR + argPlayer.getName() + " has no character");
+					Texts.error(p, "command.no-character", "player", argPlayer.getName());
 					return true;
 				}
 				RPCharacter activeCharacter = pd.getActiveCharacter();
@@ -373,56 +362,55 @@ public class CommandManager implements Listener, CommandExecutor{
 				boolean alreadyOnClass = ClassService.isOnClass(argPlayer, newClass);
 				ClassService.applyClass(argPlayer, newClass);
 				if (!alreadyOnClass) {
-					RPTexts.send(argPlayer, RPTexts.WARN + "Your class was changed to " + mmoClass.getName());
+					Texts.info(argPlayer, "command.class-changed", "class", mmoClass.getName());
 				}
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("seteighteen") && args.length == 3) {
 				Player argPlayer = Bukkit.getPlayerExact(args[1]);
 				if(!Permissions.isAdmin(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+					Texts.noPermission(p);
 					return true;
 				}
 				if(argPlayer == null) {
-					RPTexts.send(p, RPTexts.ERROR + "No player found");
+					Texts.error(p, "command.no-player-found");
 					return true;
 				}
 				if (!args[2].equalsIgnoreCase("true") && !args[2].equalsIgnoreCase("false")) {
-                    RPTexts.send(p, RPTexts.ERROR + "Value must be true or false");
+                    Texts.error(p, "command.value-must-true-false");
                     return true;
                 }
                 Boolean value = Boolean.parseBoolean(args[2]);
 				PlayerData pd = PlayerManager.get(argPlayer);
 				if (pd == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Player data not loaded.");
+					Texts.error(p, "command.player-data-not-loaded");
 					return true;
 				}
 				pd.setEighteen(value);
-				RPTexts.send(p, RPTexts.WARN + "18+ value for " + argPlayer.getName()
-						+ " changed to " + RPTexts.INFO + value.toString());
-				RPTexts.send(argPlayer, RPTexts.WARN + "18+ value changed to " + RPTexts.INFO + value.toString());
+				Texts.staff(p, "command.adult-set-staff", "player", argPlayer.getName(), "value", value.toString());
+				Texts.info(argPlayer, "command.adult-set", "value", value.toString());
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("skipcooldown") && args.length == 2) {
 				Player argPlayer = Bukkit.getPlayerExact(args[1]);
 				if(!Permissions.isAdmin(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+					Texts.noPermission(p);
 					return true;
 				}
 				if(argPlayer == null) {
-					RPTexts.send(p, RPTexts.ERROR + "No player found");
+					Texts.error(p, "command.no-player-found");
 					return true;
 				}
 				PlayerData pd = PlayerManager.get(argPlayer);
 				if (pd == null) {
-					RPTexts.send(p, RPTexts.ERROR + "Player data not loaded.");
+					Texts.error(p, "command.player-data-not-loaded");
 					return true;
 				}
 				pd.clearCharacterSwitchCooldown();
-				RPTexts.send(p, RPTexts.WARN + "Removed cooldown for " + argPlayer);
-				RPTexts.send(argPlayer, RPTexts.WARN + "Character Cooldown has been skipped");
+				Texts.staff(p, "command.removed-cooldown", "player", argPlayer);
+				Texts.info(argPlayer, "command.character-switch-cooldown-skipped");
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("adminmode") && args.length == 2) {
 				if(!Permissions.isAdmin(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+					Texts.noPermission(p);
 					return true;
 				}
 				boolean enable;
@@ -431,16 +419,14 @@ public class CommandManager implements Listener, CommandExecutor{
 				} else if (args[1].equalsIgnoreCase("off")) {
 					enable = false;
 				} else {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "Usage: /rpcharacter adminmode <on|off>");
+					Texts.usage(p, "command.usage-rpcharacter-adminmode-off");
 					return true;
 				}
 				ClueAdminModeService.setEnabled(p, enable);
 				if (enable) {
-					RPTexts.sendPrefixed(p, RPTexts.WARN + "Clue admin mode " + RPTexts.SUCCESS + "enabled"
-							+ RPTexts.WARN + ". You can see all nearby clues at full clarity.");
+					Texts.staff(p, "command.clue-admin-mode-enabled");
 				} else {
-					RPTexts.sendPrefixed(p, RPTexts.WARN + "Clue admin mode " + RPTexts.ERROR + "disabled"
-							+ RPTexts.WARN + ".");
+					Texts.staff(p, "command.clue-admin-mode-disabled");
 					ClueDiscoveryVisualManager.get().clearViewer(p.getUniqueId());
 				}
 				ClueDiscoveryVisualManager.get().refreshViewer(p);
@@ -448,7 +434,7 @@ public class CommandManager implements Listener, CommandExecutor{
 			} else if (cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("discordgate")
 					&& args.length == 3) {
 				if (!Permissions.isAdmin(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+					Texts.noPermission(p);
 					return true;
 				}
 				boolean enable;
@@ -457,22 +443,19 @@ public class CommandManager implements Listener, CommandExecutor{
 				} else if (args[2].equalsIgnoreCase("off")) {
 					enable = false;
 				} else {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "Usage: /rpcharacter discordgate <player> <on|off>");
+					Texts.usage(p, "command.usage-rpcharacter-discordgate-player");
 					return true;
 				}
 				Player argPlayer = Bukkit.getPlayerExact(args[1]);
 				if (argPlayer == null) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "No online player found: " + args[1]);
+					Texts.error(p, "command.no-online-player-found", "input", args[1]);
 					return true;
 				}
 				RPCharacters.getPlayerManager().setDiscordGate(argPlayer, enable);
 				if (enable) {
-					RPTexts.sendPrefixed(p, RPTexts.WARN + "Discord gate " + RPTexts.SUCCESS + "ON"
-							+ RPTexts.WARN + " for " + argPlayer.getName()
-							+ RPTexts.MUTED + " (Survival freeze; characters untouched).");
+					Texts.staff(p, "command.discord-gate-survival-freeze", "player", argPlayer.getName());
 				} else {
-					RPTexts.sendPrefixed(p, RPTexts.WARN + "Discord gate " + RPTexts.ERROR + "OFF"
-							+ RPTexts.WARN + " for " + argPlayer.getName() + ".");
+					Texts.staff(p, "command.discord-gate-off", "player", argPlayer.getName());
 				}
 				return true;
 			} else if (cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("dismisspdwarning")) {
@@ -492,78 +475,76 @@ public class CommandManager implements Listener, CommandExecutor{
 				return EvilRpCommands.handleDecision(p, args, StrikeChoice.fromCommand(args[0]));
 			} else if (cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("setworldspawn")) {
 				if (!Permissions.isAdmin(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+					Texts.noPermission(p);
 					return true;
 				}
 				PermadeathZoneLoader.saveWorldSpawn(p.getLocation());
-				RPTexts.sendPrefixed(p, RPTexts.WARN + "Permadeath world spawn set to your current location.");
+				Texts.staff(p, "command.permadeath-world-spawn-set");
 				return true;
 			} else if (cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("injure")) {
 				if (!p.hasPermission("rpchar.injure")) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You cannot injure anyone right now.");
+					Texts.error(p, "command.cannot-injure-anyone-right");
 					return true;
 				}
 				if (args.length != 2) {
-					RPTexts.send(p, RPTexts.ERROR + "Usage: /rpcharacter injure <player>");
+					Texts.usage(p, "command.usage-rpcharacter-injure-player");
 					if (Permissions.isAdmin(sender)) {
-						RPTexts.send(p, RPTexts.MUTED + "Staff force injure: "
-								+ RPTexts.COMMAND + "/rpcharacter admin injure <player> [character] [permanent]");
+						Texts.usage(p, "command.staff-force-injure-rpcharacter");
 					}
 					return true;
 				}
 				Player target = Bukkit.getPlayerExact(args[1]);
 				if (target == null || !target.isOnline()) {
-					RPTexts.send(p, RPTexts.ERROR + "No player found.");
+					Texts.error(p, "command.no-player-found");
 					return true;
 				}
 				RpInjureService.begin(p, target);
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("addtrait") && args.length == 3) {
 				if(!Permissions.isAdmin(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+					Texts.noPermission(p);
 					return true;
 				}
 				Player argPlayer = Bukkit.getPlayerExact(args[1]);
 				if(argPlayer == null) {
-					RPTexts.send(p, RPTexts.ERROR + "No player found");
+					Texts.error(p, "command.no-player-found");
 					return true;
 				}
 				PlayerData pd = PlayerManager.get(argPlayer);
 				if(pd == null || !pd.hasActiveCharacter()) {
-					RPTexts.send(p, RPTexts.ERROR + argPlayer.getName() + " has no active character");
+					Texts.error(p, "command.no-active-character", "player", argPlayer.getName());
 					return true;
 				}
 				Trait trait = TraitLoader.getByString(args[2]);
 				if(trait == null) {
-					RPTexts.send(p, RPTexts.ERROR + "No trait found with the id " + args[2]);
+					Texts.error(p, "command.no-trait-found-id", "input", args[2]);
 					return true;
 				}
 
 				RPCharacter character = pd.getActiveCharacter();
 				for(Trait current : character.getTraits()) {
 					if(current.getId().equalsIgnoreCase(trait.getId())) {
-						RPTexts.send(p, RPTexts.ERROR + argPlayer.getName() + " already has the trait " + trait.getId());
+						Texts.error(p, "command.already-trait", "player", argPlayer.getName(), "id", trait.getId());
 						return true;
 					}
 				}
 				TraitChangeService.addTrait(argPlayer, character, trait);
-				RPTexts.send(p, RPTexts.SUCCESS + "Added trait " + RPTexts.WARN + trait.getId()
-						+ RPTexts.SUCCESS + " to " + RPTexts.WARN + argPlayer.getName());
+				Texts.staff(p, "command.added-trait", "id", trait.getId(), "player", argPlayer.getName());
 				TraitChangeService.sendGainedMessage(argPlayer, trait);
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("removetrait") && args.length == 3) {
 				if(!Permissions.isAdmin(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+					Texts.noPermission(p);
 					return true;
 				}
 				Player argPlayer = Bukkit.getPlayerExact(args[1]);
 				if(argPlayer == null) {
-					RPTexts.send(p, RPTexts.ERROR + "No player found");
+					Texts.error(p, "command.no-player-found");
 					return true;
 				}
 				PlayerData pd = PlayerManager.get(argPlayer);
 				if(pd == null || !pd.hasActiveCharacter()) {
-					RPTexts.send(p, RPTexts.ERROR + argPlayer.getName() + " has no active character");
+					Texts.error(p, "command.no-active-character", "player", argPlayer.getName());
 					return true;
 				}
 
@@ -576,24 +557,23 @@ public class CommandManager implements Listener, CommandExecutor{
 					}
 				}
 				if(trait == null) {
-					RPTexts.send(p, RPTexts.ERROR + argPlayer.getName() + " does not have the trait " + args[2]);
+					Texts.error(p, "command.does-not-trait", "player", argPlayer.getName(), "input", args[2]);
 					return true;
 				}
 
 				TraitChangeService.removeTrait(argPlayer, character, trait);
-				RPTexts.send(p, RPTexts.SUCCESS + "Removed trait " + RPTexts.WARN + trait.getId()
-						+ RPTexts.SUCCESS + " from " + RPTexts.WARN + argPlayer.getName());
+				Texts.staff(p, "command.removed-trait", "id", trait.getId(), "player", argPlayer.getName());
 				TraitChangeService.sendLostMessage(argPlayer, trait);
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("clues")) {
 				if (args.length == 1) {
 					if (CreationManager.activeCreators.containsKey(p)) {
-						RPTexts.send(p, RPTexts.ERROR + "You are busy creating a character");
+						Texts.error(p, "command.busy-creating-character");
 						return true;
 					}
 					PlayerData pd = PlayerManager.get(p);
 					if (pd == null || !pd.hasActiveCharacter()) {
-						RPTexts.send(p, RPTexts.ERROR + "You have no active character");
+						Texts.error(p, "command.no-active-character-2");
 						return true;
 					}
 					InventoryManager inv = new InventoryManager();
@@ -602,120 +582,115 @@ public class CommandManager implements Listener, CommandExecutor{
 				}
 				if (args.length == 2) {
 					if (!Permissions.isAdmin(sender)) {
-						RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+						Texts.noPermission(p);
 						return true;
 					}
 					Player target = Bukkit.getPlayerExact(args[1]);
 					if (target == null) {
-						RPTexts.send(p, RPTexts.ERROR + "No player found");
+						Texts.error(p, "command.no-player-found");
 						return true;
 					}
 					PlayerData pd = PlayerManager.get(target);
 					if (pd == null || !pd.hasActiveCharacter()) {
-						RPTexts.send(p, RPTexts.ERROR + target.getName() + " has no active character");
+						Texts.error(p, "command.no-active-character", "player", target.getName());
 						return true;
 					}
 					RPCharacter character = pd.getActiveCharacter();
-					RPTexts.sendPrefixed(p, RPTexts.MUTED + "Clues for " + RPTexts.WARN + character.getName()
-							+ RPTexts.MUTED + " (" + target.getName() + ")");
-					RPTexts.send(p, RPTexts.MUTED + "Progress: " + ClueProgressFormatter.progressLine(character));
+					Texts.staff(p, "command.clues", "character", character.getName(), "player", target.getName());
+					Texts.staff(p, "command.progress", "progress", ClueProgressFormatter.progressLine(character));
 					int i = 1;
 					for (String clue : character.getPlayerClues()) {
-						RPTexts.send(p, RPTexts.MUTED + i + ". " + clue);
+						Texts.staff(p, "command.clue-line", "number", i, "clue", clue);
 						i++;
 					}
 					if (!ClueGiver.getAutomaticClues(character).isEmpty()) {
-						RPTexts.send(p, RPTexts.MUTED + "An automatic race clue is included in the leave-behind pool.");
+						Texts.staff(p, "command.automatic-race-clue-included");
 					}
 					return true;
 				}
-				RPTexts.sendPrefixed(p, RPTexts.ERROR + "Error with command format");
+				Texts.error(p, "command.error-command-format");
 				return true;
 			} else if (cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("placeclue")) {
 				if (!Permissions.canPlaceClues(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+					Texts.noPermission(p);
 					return true;
 				}
 				if (args.length < 2) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "Usage: /rpcharacter placeclue <text...>");
+					Texts.usage(p, "command.usage-rpcharacter-placeclue-text");
 					return true;
 				}
 				String text = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)).trim();
 				if (text.isEmpty()) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "Clue text cannot be empty.");
+					Texts.error(p, "command.clue-text-cannot-empty");
 					return true;
 				}
 				if (CreationManager.activeCreators.containsKey(p)) {
-					RPTexts.send(p, RPTexts.ERROR + "You are busy creating a character");
+					Texts.error(p, "command.busy-creating-character");
 					return true;
 				}
 				PlayerData placer = PlayerManager.get(p);
 				if (placer == null || !placer.hasActiveCharacter()) {
-					RPTexts.send(p, RPTexts.ERROR + "You have no active character");
+					Texts.error(p, "command.no-active-character-2");
 					return true;
 				}
 				RPCharacters.getPlaceClueManager().startAwaiting(p, text);
 				return true;
 			} else if (cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("removeclue")) {
 				if (!Permissions.canPlaceClues(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+					Texts.noPermission(p);
 					return true;
 				}
 				if (args.length != 1) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "Usage: /rpcharacter removeclue");
+					Texts.usage(p, "command.usage-rpcharacter-removeclue");
 					return true;
 				}
 				int removed = SpawnedClueManager.get().clearPlacedByOwnerNear(p.getLocation(),
 						PlaceClueManager.REMOVE_RADIUS, p.getUniqueId());
 				if (removed == 0) {
-					RPTexts.sendPrefixed(p, RPTexts.MUTED + "You have no placed clues within "
-							+ (int) PlaceClueManager.REMOVE_RADIUS + " blocks.");
+					Texts.staff(p, "command.no-placed-clues-within", "radius", (int) PlaceClueManager.REMOVE_RADIUS);
 					return true;
 				}
 				net.tfminecraft.rpcharacters.database.Database.log(p, "Removed " + removed + " placed clue(s) near "
 						+ p.getWorld().getName() + " " + p.getLocation().getBlockX() + ","
 						+ p.getLocation().getBlockY() + "," + p.getLocation().getBlockZ());
-				RPTexts.sendPrefixed(p, RPTexts.MUTED + "Removed " + RPTexts.WARN + removed
-						+ RPTexts.MUTED + " of your placed clue(s) nearby.");
+				Texts.staff(p, "command.removed-placed-clue-s", "removed", removed);
 				return true;
 			} else if (cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("clearclues")) {
 				if (!Permissions.isAdmin(sender)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have access to this command");
+					Texts.noPermission(p);
 					return true;
 				}
 				if (args.length < 2) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "Usage: /rpcharacter clearclues <radius>");
+					Texts.usage(p, "command.usage-rpcharacter-clearclues-radius");
 					return true;
 				}
 				double radius;
 				try {
 					radius = Double.parseDouble(args[1]);
 				} catch (NumberFormatException ex) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "Radius must be a number");
+					Texts.error(p, "command.radius-must-number");
 					return true;
 				}
 				if (!Double.isFinite(radius) || radius <= 0) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "Radius must be greater than 0");
+					Texts.error(p, "command.radius-must-greater-than");
 					return true;
 				}
 				int removed = SpawnedClueManager.get().clearInRadius(p.getLocation(), radius);
-				RPTexts.sendPrefixed(p, RPTexts.MUTED + "Removed " + RPTexts.WARN + removed
-						+ RPTexts.MUTED + " spawned clue(s) within " + RPTexts.WARN + radius
-						+ RPTexts.MUTED + " blocks. Chest clue items were not affected.");
+				Texts.staff(p, "command.removed-spawned-clue-s", "removed", removed, "radius", radius);
 				return true;
 			} else if (cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("tempalias")) {
 				if (!p.hasPermission(Cache.personaTempaliasPermission)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have permission to use this command.");
+					Texts.noPermission(p);
 					return true;
 				}
 				if (args.length < 2) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "Usage: /rpcharacter tempalias <name...>|clear");
+					Texts.usage(p, "command.usage-rpcharacter-tempalias-name");
 					return true;
 				}
 				String input = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)).trim();
 				if (input.equalsIgnoreCase("clear")) {
 					TempAliasService.clear(p);
-					RPTexts.sendPrefixed(p, RPTexts.MUTED + "Cleared your session temp alias.");
+					Texts.info(p, "command.cleared-session-temp-alias");
 					return true;
 				}
 				String error = TempAliasService.set(p, input);
@@ -723,25 +698,26 @@ public class CommandManager implements Listener, CommandExecutor{
 					RPTexts.send(p, error);
 					return true;
 				}
-				RPTexts.sendPrefixed(p, RPTexts.MUTED + "Session temp alias set to " + RPTexts.WARN
-						+ TempAliasService.getPlain(p) + RPTexts.MUTED + ".");
+				Texts.info(p, "command.session-temp-alias-set", "name", TempAliasService.getPlain(p));
 				return true;
 			} else if (cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("sethidden")) {
 				if (!p.hasPermission(Cache.personaCharacterHiddenPermission)) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "You do not have permission to use this command.");
+					Texts.noPermission(p);
 					return true;
 				}
 				PlayerData pd = PlayerManager.get(p);
 				if (pd == null) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + "Player data not loaded.");
+					Texts.error(p, "command.player-data-not-loaded");
 					return true;
 				}
 				// Without a slug, the character being played now.
 				RPCharacter character = args.length < 2 ? pd.getActiveCharacter() : pd.getCharacterBySlug(args[1]);
 				if (character == null) {
-					RPTexts.sendPrefixed(p, RPTexts.ERROR + (args.length < 2
-							? "Usage: /rpcharacter sethidden [slug] [clear]"
-							: "No character with id " + RPTexts.WARN + args[1] + RPTexts.ERROR + "."));
+					if (args.length < 2) {
+						Texts.usage(p, "command.sethidden-usage");
+					} else {
+						Texts.error(p, "command.no-character-id", "id", args[1]);
+					}
 					return true;
 				}
 				boolean forceClear = args.length >= 3 && args[2].equalsIgnoreCase("clear");
@@ -749,26 +725,23 @@ public class CommandManager implements Listener, CommandExecutor{
 				RPCharacters.getPlayerManager().savePlayer(p);
 				HiddenCharacterListing.refresh(p);
 				if (character.isHidden()) {
-					RPTexts.sendPrefixed(p, RPTexts.MUTED + "Character " + RPTexts.WARN + character.getSlug()
-							+ RPTexts.MUTED + " is now hidden. While you play it, other players do not see you"
-							+ " in TAB or /players; you stay visible in the world.");
+					Texts.info(p, "command.character-now-hidden-while", "character", character.getSlug());
 				} else {
-					RPTexts.sendPrefixed(p, RPTexts.MUTED + "Character " + RPTexts.WARN + character.getSlug()
-							+ RPTexts.MUTED + " is no longer hidden.");
+					Texts.info(p, "command.character-no-longer-hidden", "character", character.getSlug());
 				}
 				return true;
 			}
-		RPTexts.sendPrefixed(p, RPTexts.ERROR + "Error with command format");
+		Texts.error(p, "command.error-command-format");
 		return true;
 	}
 
 	private static boolean handleAdmin(CommandSender sender, String[] args) {
 		if (!Permissions.isAdmin(sender)) {
-			RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+			Texts.noPermission(sender);
 			return true;
 		}
 		if (args.length < 2) {
-			RPTexts.send(sender, RPTexts.ERROR + "Usage: /rpcharacter admin <injure|permakill|strikes|tutorial|resetclasses|classpicks|carryexp|prison|hide|assignclass|releaseclass> ...");
+			Texts.usage(sender, "command.usage-rpcharacter-admin-injure");
 			return true;
 		}
 		if (args[1].equalsIgnoreCase("injure")) {
@@ -790,7 +763,7 @@ public class CommandManager implements Listener, CommandExecutor{
 		if (ClassUnlockCommand.isSubcommand(args[1])) {
 			return ClassUnlockCommand.handle(sender, args, 2);
 		}
-		RPTexts.send(sender, RPTexts.ERROR + "Usage: /rpcharacter admin <injure|permakill|strikes|tutorial|resetclasses|classpicks|carryexp|prison|hide|assignclass|releaseclass> ...");
+		Texts.usage(sender, "command.usage-rpcharacter-admin-injure");
 		return true;
 	}
 
@@ -811,10 +784,6 @@ public class CommandManager implements Listener, CommandExecutor{
         }
 
         event.setCancelled(true);
-        RPTexts.send(event.getPlayer(), RPTexts.ERROR + "You cannot use other commands when you have no character, only "
-				+ RPTexts.COMMAND + "/rpcharacter"
-				+ RPTexts.ERROR + " (skins: "
-				+ RPTexts.COMMAND + "/rpcharacter wardrobe"
-				+ RPTexts.ERROR + ")");
+        Texts.error(event.getPlayer(), "command.cannot-other-commands-when");
     }
 }

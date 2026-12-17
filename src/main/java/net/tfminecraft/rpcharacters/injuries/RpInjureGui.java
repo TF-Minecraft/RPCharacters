@@ -19,6 +19,7 @@ import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.objects.trait.Trait;
 import net.tfminecraft.rpcharacters.objects.trait.TraitEffectResolver;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 @SuppressWarnings("deprecation")
 public final class RpInjureGui {
@@ -45,7 +46,7 @@ public final class RpInjureGui {
 	static int openPicker(Player attacker, Player target, RPCharacter character, long requestedPage) {
 		Holder holder = new Holder(Kind.PICKER, attacker);
 		Inventory inventory = Bukkit.createInventory(holder, 27,
-				RPTexts.formatGui(RPTexts.MUTED + "Injure " + target.getName()));
+				Texts.menuTitle("injury-menu.injure", "player", target.getName()));
 		holder.inventory = inventory;
 
 		List<Trait> traits = RpInjureService.listPickerInjuries(character);
@@ -59,10 +60,10 @@ public final class RpInjureGui {
 			inventory.setItem(PICKER_SLOTS[index], pickerItem(trait, character, owned));
 		}
 		if (page > 0) {
-			inventory.setItem(21, actionItem(Material.ARROW, RPTexts.MUTED + "Previous page", "previous"));
+			inventory.setItem(21, actionItem(Material.ARROW, Texts.line("injury-menu.previous-page"), "previous"));
 		}
 		if (page < lastPage) {
-			inventory.setItem(25, actionItem(Material.ARROW, RPTexts.MUTED + "Next page", "next"));
+			inventory.setItem(25, actionItem(Material.ARROW, Texts.line("injury-menu.next-page"), "next"));
 		}
 		fillEmpty(inventory);
 		attacker.openInventory(inventory);
@@ -73,12 +74,12 @@ public final class RpInjureGui {
 	public static void openAccept(Player target, Player attacker, Trait trait) {
 		Holder holder = new Holder(Kind.ACCEPT, target);
 		Inventory inventory = Bukkit.createInventory(holder, 27,
-				RPTexts.formatGui(RPTexts.MUTED + "Injury request"));
+				Texts.menuTitle("injury-menu.injury-request"));
 		holder.inventory = inventory;
 
 		inventory.setItem(13, previewItem(trait, attacker));
-		inventory.setItem(11, actionItem(Material.GREEN_CONCRETE, RPTexts.GUI_SUCCESS + "Accept", "accept"));
-		inventory.setItem(15, actionItem(Material.RED_CONCRETE, RPTexts.ERROR + "Decline", "decline"));
+		inventory.setItem(11, actionItem(Material.GREEN_CONCRETE, Texts.successText("injury-menu.accept"), "accept"));
+		inventory.setItem(15, actionItem(Material.RED_CONCRETE, Texts.errorText("injury-menu.decline"), "decline"));
 		fillEmpty(inventory);
 		target.openInventory(inventory);
 	}
@@ -108,14 +109,14 @@ public final class RpInjureGui {
 		}
 		if (owned) {
 			lore.add(RPTexts.spacer());
-			lore.add(RPTexts.formatGui(RPTexts.ERROR + "They already have this."));
+			lore.add(Texts.line("injury-menu.already"));
 		} else {
 			lore.add(RPTexts.spacer());
-			lore.add(RPTexts.formatGui(RPTexts.MUTED + "Click to request this injury."));
+			lore.add(Texts.line("injury-menu.click-request-injury"));
 			if (trait.hasDuration()) {
-				lore.add(RPTexts.formatGui(RPTexts.MUTED + "Healing injury"));
+				lore.add(Texts.line("injury-menu.healing-injury"));
 			} else {
-				lore.add(RPTexts.formatGui(RPTexts.WARN + "Permanent injury"));
+				lore.add(Texts.line("injury-menu.permanent-injury"));
 			}
 			meta.getPersistentDataContainer().set(traitKey(), PersistentDataType.STRING, trait.getId());
 		}
@@ -130,14 +131,14 @@ public final class RpInjureGui {
 		ItemMeta meta = item.getItemMeta();
 		meta.setDisplayName(RPTexts.formatGui(RPTexts.RESET + trait.getName()));
 		List<String> lore = new ArrayList<>();
-		lore.add(RPTexts.formatGui(RPTexts.MUTED + attacker.getName() + " wants to apply this."));
+		lore.add(Texts.line("injury-menu.wants-apply", "player", attacker.getName()));
 		for (String line : trait.getDesc()) {
 			lore.add(RPTexts.formatGui(line));
 		}
 		if (trait.hasDuration()) {
-			lore.add(RPTexts.formatGui(RPTexts.MUTED + "Healing injury"));
+			lore.add(Texts.line("injury-menu.healing-injury"));
 		} else {
-			lore.add(RPTexts.formatGui(RPTexts.WARN + "Permanent injury"));
+			lore.add(Texts.line("injury-menu.permanent-injury"));
 		}
 		meta.setLore(lore);
 		item.setItemMeta(meta);

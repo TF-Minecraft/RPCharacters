@@ -150,7 +150,7 @@ class PrisonSwitchTest {
             grant(PrisonSwitch.PERMISSION);
             for (String[] args : List.of(new String[] {"admin", "prison"},
                     new String[] {"admin", "prison", "Iris", "aria", "extra"}, new String[] {"admin", "prison", "Iris", "aria", "x", "on"})) {
-                assertTrue(run(args)); assertTrue(messages(staff).contains("Usage: " + PrisonSwitch.USAGE));
+                assertTrue(run(args)); assertTrue(messages(staff).contains("Usage: /rpcharacter admin prison <player> [character] [on|off]"));
             }
             assertTrue(run("admin", "prison", "Nobody")); assertTrue(messages(staff).contains("No online player with loaded characters named Nobody"));
             assertTrue(run("admin", "prison", "Loading")); assertTrue(messages(staff).contains("named Loading"));

@@ -20,6 +20,7 @@ import net.tfminecraft.rpcharacters.objects.Question;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * On-demand chat recap of the creation stage a player is on, including
@@ -40,14 +41,14 @@ public final class CreationStageHelp {
 		}
 		Stage stage = cc.getActiveStage();
 		if (stage == null) {
-			RPTexts.send(p, RPTexts.ERROR + "There is nothing to recap right now.");
+			Texts.error(p, "creation-help.there-nothing-recap-right");
 			return;
 		}
 		RPTexts.send(p, RPTexts.separator());
-		RPTexts.send(p, RPTexts.MUTED + "Stage: " + RPTexts.WARN + stageName(stage));
+		Texts.info(p, "creation-help.stage", "stage", stageName(stage));
 		List<String> lines = bodyLines(stage, cc);
 		if (lines.isEmpty()) {
-			sendBody(p, RPTexts.MUTED + "No extra information for this stage.");
+			sendBody(p, Texts.line("creation-help.no-extra-information-stage"));
 		}
 		for (String line : lines) {
 			sendBody(p, line);
@@ -79,17 +80,15 @@ public final class CreationStageHelp {
 		} else if (stage instanceof SelectionStage selection) {
 			lines.addAll(selectionLines(selection));
 		} else if (stage instanceof AttributesStage attributes) {
-			lines.add(RPTexts.MUTED + "Spend your points in the menu, then click confirm.");
-			lines.add(RPTexts.MUTED + "Points left: " + RPTexts.WARN + attributes.getRemaining()
-					+ RPTexts.MUTED + " of " + RPTexts.WARN + attributes.getPool());
-			lines.add(RPTexts.MUTED + "Highest rank per attribute: " + RPTexts.WARN + attributes.getMaxRank());
-			lines.add(RPTexts.MUTED + "The menu reopens by itself if you close it.");
+			lines.add(Texts.line("creation-help.spend-points-menu-then"));
+			lines.add(Texts.line("creation-help.points-left", "remaining", attributes.getRemaining(), "pool", attributes.getPool()));
+			lines.add(Texts.line("creation-help.highest-rank-per-attribute", "max", attributes.getMaxRank()));
+			lines.add(Texts.line("creation-help.menu-reopens-itself-if"));
 		} else if (stage instanceof SummaryStage) {
-			lines.add(RPTexts.MUTED + "Check every entry in the menu, then confirm to finish.");
-			lines.add(RPTexts.MUTED + "Click an entry to redo that stage.");
+			lines.add(Texts.line("creation-help.check-every-entry-menu"));
+			lines.add(Texts.line("creation-help.click-entry-redo-stage"));
 		} else if (stage instanceof WardrobeStage) {
-			lines.add(RPTexts.MUTED + "Skins live on the website. In-game you swap with "
-					+ RPTexts.COMMAND + "/rpcharacter wardrobe" + RPTexts.MUTED + ".");
+			lines.add(Texts.line("creation-help.skins-live-website-game"));
 		}
 		return lines;
 	}
@@ -106,8 +105,7 @@ public final class CreationStageHelp {
 		lines.add(messageBody(template
 				.replace("{current}", String.valueOf(current))
 				.replace("{needed}", String.valueOf(needed))));
-		lines.add(RPTexts.MUTED + "Each clue must be " + RPTexts.WARN + Cache.clueMinLength
-				+ RPTexts.MUTED + " to " + RPTexts.WARN + Cache.clueMaxLength + RPTexts.MUTED + " characters.");
+		lines.add(Texts.line("creation-help.each-clue-must-characters", "min", Cache.clueMinLength, "max", Cache.clueMaxLength));
 		return lines;
 	}
 
@@ -116,49 +114,42 @@ public final class CreationStageHelp {
 		List<Question> questions = question.getQuestions();
 		int index = question.getCurrentQuestion();
 		if (index >= 0 && index < questions.size()) {
-			lines.add(RPTexts.MUTED + "Question " + RPTexts.WARN + (index + 1) + RPTexts.MUTED + " of "
-					+ RPTexts.WARN + questions.size());
+			lines.add(Texts.line("creation-help.question", "number", (index + 1), "count", questions.size()));
 			lines.add(questions.get(index).getQuestion());
 		}
-		lines.add(RPTexts.MUTED + "Type your answer in chat.");
+		lines.add(Texts.line("creation-help.type-answer-chat"));
 		return lines;
 	}
 
 	private static List<String> selectionLines(SelectionStage selection) {
 		List<String> lines = new ArrayList<>();
-		lines.add(RPTexts.MUTED + "Pick your options in the menu, then click confirm.");
+		lines.add(Texts.line("creation-help.pick-options-menu-then"));
 		int min = selection.getMinSelections();
 		int max = selection.getMaxSelections();
 		if (max > 1) {
-			lines.add(RPTexts.MUTED + "You may pick " + RPTexts.WARN + min + RPTexts.MUTED + " to "
-					+ RPTexts.WARN + max + RPTexts.MUTED + " of them.");
+			lines.add(Texts.line("creation-help.may-pick-them", "min", min, "max", max));
 		} else if (min > 0) {
-			lines.add(RPTexts.MUTED + "You must pick " + RPTexts.WARN + min + RPTexts.MUTED + ".");
+			lines.add(Texts.line("creation-help.must-pick", "min", min));
 		}
 		if (selection.hasPoints()) {
-			lines.add(RPTexts.MUTED + "Points left: " + RPTexts.WARN + selection.getPoints()
-					+ RPTexts.MUTED + " of " + RPTexts.WARN + selection.getInitialPoints());
+			lines.add(Texts.line("creation-help.points-left-2", "points", selection.getPoints(), "initial_points", selection.getInitialPoints()));
 		}
-		lines.add(RPTexts.MUTED + "The menu reopens by itself if you close it.");
+		lines.add(Texts.line("creation-help.menu-reopens-itself-if"));
 		return lines;
 	}
 
 	private static List<String> hintLines(CharacterCreation cc) {
 		List<String> hints = new ArrayList<>();
 		if (cc.canNext()) {
-			hints.add(RPTexts.MUTED + "Use " + RPTexts.COMMAND + "/rpcharacter next" + RPTexts.MUTED
-					+ " to move on.");
+			hints.add(Texts.line("creation-help.rpcharacter-next-move"));
 		}
 		if (cc.isPreview()) {
-			hints.add(RPTexts.MUTED + "Use " + RPTexts.COMMAND + "/rpcharacter cancel" + RPTexts.MUTED
-					+ " to leave the preview.");
+			hints.add(Texts.line("creation-help.rpcharacter-cancel-leave-preview"));
 			return hints;
 		}
-		hints.add(RPTexts.MUTED + "Use " + RPTexts.COMMAND + "/rpcharacter back" + RPTexts.MUTED
-				+ " to redo the stage before this one.");
+		hints.add(Texts.line("creation-help.rpcharacter-back-redo-stage"));
 		if (!cc.isEditing()) {
-			hints.add(RPTexts.MUTED + "Use " + RPTexts.COMMAND + "/rpcharacter cancel" + RPTexts.MUTED
-					+ " to start over.");
+			hints.add(Texts.line("creation-help.rpcharacter-cancel-start-over"));
 		}
 		return hints;
 	}
@@ -188,7 +179,7 @@ public final class CreationStageHelp {
 	@SuppressWarnings("deprecation")
 	private static String prettyId(String id) {
 		if (id == null || id.isBlank()) {
-			return "Character creation";
+			return Texts.plain("creation.help-title");
 		}
 		String cleaned = id.toLowerCase(Locale.ROOT);
 		if (cleaned.endsWith(STAGE_ID_SUFFIX)) {
@@ -211,7 +202,7 @@ public final class CreationStageHelp {
 	}
 
 	private static void sendBody(Player p, String body) {
-		p.sendMessage(RPTexts.formatGui(RPTexts.MUTED + "- " + body));
+		Texts.list(p, "creation-help.line", "text", RPTexts.formatGui(body));
 	}
 
 	private static void sendPlain(Player p, String line) {

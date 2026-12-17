@@ -10,7 +10,7 @@ import org.bukkit.command.CommandSender;
 
 import net.tfminecraft.rpcharacters.Permissions;
 import net.tfminecraft.rpcharacters.RPCharacters;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.api.GatewayClient;
 import net.tfminecraft.rpcharacters.api.ProvinceSystemClient;
 
@@ -22,7 +22,6 @@ public final class WipeCommand {
 
 	private static final String WEBSITE = "website";
 	private static final long CONFIRM_TTL_MS = 30_000L;
-	private static final String USAGE = "Usage: /rpcharacter wipe website [confirm]";
 
 	private record Confirmation(String realm, long expiresAtMs) {}
 	/** A confirmation authorizes only the realm shown to this sender. */
@@ -36,18 +35,18 @@ public final class WipeCommand {
 
 	static boolean handle(CommandSender sender, String[] args, LongSupplier clock) {
 		if (!Permissions.isAdmin(sender)) {
-			RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+			Texts.noPermission(sender);
 			return true;
 		}
 		if (args.length < 2 || !WEBSITE.equalsIgnoreCase(args[1])) {
-			RPTexts.send(sender, RPTexts.ERROR + USAGE);
+			Texts.usage(sender, "wipe.usage");
 			return true;
 		}
 		if (args.length == 2) {
 			return prelude(sender, clock);
 		}
 		if (args.length != 3 || !args[2].equalsIgnoreCase("confirm")) {
-			RPTexts.send(sender, RPTexts.ERROR + USAGE);
+			Texts.usage(sender, "wipe.usage");
 			return true;
 		}
 		String confirmedRealm = takeConfirm(sender, clock);
@@ -60,15 +59,13 @@ public final class WipeCommand {
 	private static boolean prelude(CommandSender sender, LongSupplier clock) {
 		String realm = GatewayClient.realmId();
 		if (realm == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "Could not read the realm id from TFMCWeb. Website wipe aborted.");
+			Texts.error(sender, "wipe.could-not-read-realm");
 			return true;
 		}
-		RPTexts.send(sender, RPTexts.WARN + "Website wipe target: realm " + RPTexts.ACCENT + realm + RPTexts.WARN + ".");
-		RPTexts.send(sender, RPTexts.ERROR
-				+ "This deletes every website character row for this realm, including pending donor creates.");
+		Texts.staff(sender, "wipe.website-wipe-target-realm", "realm", realm);
+		Texts.warning(sender, "wipe.deletes-every-website-character");
 		PENDING.put(key(sender), new Confirmation(realm, clock.getAsLong() + CONFIRM_TTL_MS));
-		RPTexts.send(sender, RPTexts.COMMAND + "Type /rpcharacter wipe website confirm"
-				+ RPTexts.WARN + " within 30 seconds.");
+		Texts.confirm(sender, "wipe.type-rpcharacter-wipe-website");
 		return true;
 	}
 
@@ -76,11 +73,11 @@ public final class WipeCommand {
 	private static String takeConfirm(CommandSender sender, LongSupplier clock) {
 		Confirmation confirmation = PENDING.remove(key(sender));
 		if (confirmation == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "Nothing to confirm.");
+			Texts.error(sender, "wipe.nothing-confirm");
 			return null;
 		}
 		if (clock.getAsLong() > confirmation.expiresAtMs()) {
-			RPTexts.send(sender, RPTexts.ERROR + "Confirm expired. Run the wipe command again.");
+			Texts.error(sender, "wipe.confirm-expired-run-wipe");
 			return null;
 		}
 		return confirmation.realm();
@@ -89,29 +86,27 @@ public final class WipeCommand {
 	private static boolean wipeWebsite(CommandSender sender, String confirmedRealm) {
 		String realm = GatewayClient.realmId();
 		if (realm == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "Could not read the realm id from TFMCWeb. Website wipe aborted.");
+			Texts.error(sender, "wipe.could-not-read-realm");
 			return true;
 		}
 		if (!realm.equals(confirmedRealm)) {
-			RPTexts.send(sender, RPTexts.ERROR + "The realm changed since confirmation. Run the wipe command again.");
+			Texts.error(sender, "wipe.realm-changed-since-confirmation");
 			return true;
 		}
-		RPTexts.send(sender, RPTexts.COMMAND + "Wiping website character data for realm " + realm + "...");
+		Texts.staff(sender, "wipe.wiping-website-character-data", "realm", realm);
 		Bukkit.getScheduler().runTaskAsynchronously(RPCharacters.plugin, () -> {
 			ProvinceSystemClient.RealmWipeResult result =
 					ProvinceSystemClient.wipeRealmCharacterData(realm);
 			Bukkit.getScheduler().runTask(RPCharacters.plugin, () -> {
 				if (!result.ok) {
-					RPTexts.send(sender, RPTexts.ERROR + "Website wipe failed: " + result.error);
+					Texts.error(sender, "wipe.website-wipe-failed", "error", result.error);
 					RPCharacters.plugin.getLogger().warning(
 						"[wipe] website wipe failed for realm " + realm + ": " + result.error
 					);
 					return;
 				}
-				RPTexts.send(sender, RPTexts.SUCCESS
-						+ "Wiped website character data for realm " + result.realmId + ".");
-				RPTexts.send(sender, RPTexts.MUTED + "Removed " + result.total
-						+ " row(s) and " + result.pngsDeleted + " skin file(s).");
+				Texts.staff(sender, "wipe.wiped-website-character-data", "realm_id", result.realmId);
+				Texts.staff(sender, "wipe.removed-row-s-skin", "total", result.total, "pngs_deleted", result.pngsDeleted);
 			});
 		});
 		return true;

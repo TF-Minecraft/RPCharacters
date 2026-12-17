@@ -22,6 +22,7 @@ import net.tfminecraft.rpcharacters.paidchange.DenarWallet.Account;
 import net.tfminecraft.rpcharacters.paidchange.DenarWallet.Posting;
 import net.tfminecraft.rpcharacters.utils.AgeFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.tlibs.character.CharacterRef;
 
 /**
@@ -174,26 +175,23 @@ public final class PaidChangeService {
 		settle(cc);
 		RPCharacter character = cc.getCharacter();
 		if (character.getPendingPaidChange() != null) {
-			RPTexts.send(player, RPTexts.ERROR + "Your last refund hasn't gone through yet. Try again later.");
+			Texts.error(player, "paid-change.last-refund-hasnt-gone");
 			return false;
 		}
 		PaidChangeRule rule = ruleFor(stage);
 		if (rule == null) {
-			RPTexts.send(player, RPTexts.ERROR + "That choice is locked and can no longer be edited.");
+			Texts.error(player, "paid-change.choice-locked-no-longer");
 			return false;
 		}
 		ChargeResult result = charge(player.getUniqueId(), rule, character);
 		switch (result.status()) {
 			case UNAVAILABLE -> {
-				RPTexts.send(player, RPTexts.ERROR + "You can't pay to change your " + rule.getLabel()
-						+ " right now. Try again later.");
+				Texts.error(player, "paid-change.cant-pay-change-right", "label", rule.getLabel());
 				return false;
 			}
 			case INSUFFICIENT_FUNDS -> {
 				CharacterRef payer = Payments.payer(player.getUniqueId(), character);
-				RPTexts.send(player, RPTexts.ERROR + "Changing your " + rule.getLabel() + " costs "
-						+ formatDenars(result.cost()) + ". You have " + formatCents(wallet.balance(payer, Account.POUCH))
-						+ " in your pouch and " + formatCents(wallet.balance(payer, Account.BANK)) + " in the bank.");
+				Texts.error(player, "paid-change.changing-costs-pouch-bank", "label", rule.getLabel(), "amount", formatDenars(result.cost()), "pouch", formatCents(wallet.balance(payer, Account.POUCH)), "bank", formatCents(wallet.balance(payer, Account.BANK)));
 				return false;
 			}
 			default -> {
@@ -203,9 +201,8 @@ public final class PaidChangeService {
 		// A paid hold is already set and saved; a free one needs no save.
 		character.setPendingPaidChange(pending);
 		if (pending.cents() > 0) {
-			RPTexts.send(player, RPTexts.SUCCESS + "Paid " + formatCents(pending.cents()) + " from your "
-					+ pending.account().displayName() + " to change your " + rule.getLabel() + ".");
-			RPTexts.send(player, RPTexts.MUTED + "Leave without changing it and you get the denars back.");
+			Texts.success(player, "paid-change.paid-change", "amount", formatCents(pending.cents()), "account", pending.account().displayName(), "label", rule.getLabel());
+			Texts.info(player, "paid-change.leave-without-changing-get");
 		}
 		return true;
 	}
@@ -238,31 +235,29 @@ public final class PaidChangeService {
 		switch (outcome) {
 			case KEPT -> {
 				PaidChangeRule rule = rulesByStage.get(pending.stageId());
-				String next = rule == null ? ""
-						: " The next one costs " + formatDenars(rule.costAfter(character.getPaidChangeCount(pending.stageId()))) + ".";
-				return RPTexts.SUCCESS + "Your " + pending.label() + " change is paid for." + next;
+				if (rule == null) {
+					return Texts.successText("paid-change.change-paid", "label", pending.label());
+				}
+				return Texts.successText("paid-change.change-paid-next", "label", pending.label(),
+						"amount", formatDenars(rule.costAfter(character.getPaidChangeCount(pending.stageId()))));
 			}
 			case REFUNDED -> {
 				if (pending.cents() <= 0) {
 					return null;
 				}
 				if (pending.payment().isLegacy()) {
-					return RPTexts.SUCCESS + "Your earlier " + formatCents(pending.cents()) + " payment for a "
-							+ pending.label() + " change went back to your " + pending.account().displayName() + ".";
+					return Texts.successText("paid-change.earlier-payment-change-went", "amount", formatCents(pending.cents()), "label", pending.label(), "account", pending.account().displayName());
 				}
-				return RPTexts.SUCCESS + "Your " + pending.label() + " is unchanged, so "
-						+ formatCents(pending.cents()) + " went back to your " + pending.account().displayName() + ".";
+				return Texts.successText("paid-change.unchanged-so-went-back", "label", pending.label(), "amount", formatCents(pending.cents()), "account", pending.account().displayName());
 			}
 			case DISCARDED -> {
 				return null;
 			}
 			case UNCONFIRMED -> {
-				return RPTexts.ERROR + "Your " + formatCents(pending.cents()) + " payment for a " + pending.label()
-						+ " change couldn't be checked yet. It will be settled when you next join.";
+				return Texts.errorText("paid-change.payment-change-couldnt-checked", "amount", formatCents(pending.cents()), "label", pending.label());
 			}
 			default -> {
-				return RPTexts.ERROR + "Your " + formatCents(pending.cents()) + " refund couldn't go through yet. "
-						+ "It will be retried when you next join.";
+				return Texts.errorText("paid-change.refund-couldnt-go-through", "amount", formatCents(pending.cents()));
 			}
 		}
 	}
@@ -288,20 +283,20 @@ public final class PaidChangeService {
 		String after = formatDenars(rule.costAfter((int) Math.min(Integer.MAX_VALUE, (long) paid + 1)));
 		List<String> lines = new ArrayList<>();
 		if (!locked) {
-			lines.add(RPTexts.MUTED + "Click to change");
+			lines.add(Texts.line("paid-change.click-change"));
 			long remaining = StageEditLock.lockRemainingMs(stage, character);
 			if (remaining > 0L) {
-				lines.add(RPTexts.MUTED + "Free to change for: " + RPTexts.WARN + AgeFormatter.formatCountdown(remaining));
-				lines.add(RPTexts.MUTED + "Then: " + RPTexts.WARN + next + RPTexts.MUTED + ", next: " + RPTexts.WARN + after);
+				lines.add(Texts.line("paid-change.free-change", "time", AgeFormatter.formatCountdown(remaining)));
+				lines.add(Texts.line("paid-change.then-next", "next", next, "after", after));
 			}
 			return lines;
 		}
 		if (!wallet.available()) {
 			return null;
 		}
-		lines.add(RPTexts.WARN + "Click to change for " + next);
-		lines.add(RPTexts.MUTED + "The change after costs " + RPTexts.WARN + after);
-		lines.add(RPTexts.MUTED + "Refunded if you keep your " + rule.getLabel());
+		lines.add(Texts.line("paid-change.click-to-pay", "next", next));
+		lines.add(Texts.line("paid-change.change-after-costs", "after", after));
+		lines.add(Texts.line("paid-change.refunded-if-keep", "label", rule.getLabel()));
 		return lines;
 	}
 
@@ -314,7 +309,7 @@ public final class PaidChangeService {
 		String number = whole.scale() <= 0
 				? String.format(Locale.ROOT, "%,d", whole.toBigInteger())
 				: String.format(Locale.ROOT, "%,.2f", amount);
-		return number + (amount.compareTo(BigDecimal.ONE) == 0 ? " denar" : " denars");
+		return Texts.plain(amount.compareTo(BigDecimal.ONE) == 0 ? "paid-change.denar" : "paid-change.denars", "amount", number);
 	}
 
 	/** Everything a creation stage can change, so any edit made after paying shows up. */

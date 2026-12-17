@@ -31,6 +31,7 @@ import net.tfminecraft.rpcharacters.estate.EstateHooks.Held;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.tlibs.character.CharacterInfo;
 import net.tfminecraft.tlibs.character.Characters;
 
@@ -52,33 +53,39 @@ final class WillView {
     /** The stored body is collected with /estate collect; How wills work says so, not a row. */
     static final String BODY = "rpcharacters-body";
 
-    /** A kind of holding; {@code listed} when the plugins' labels are worth showing on hover. */
-    record Kind(String sprite, String one, String many, boolean listed) {}
+    /** A kind of holding with the keys of its name; {@code listed} when the plugins' labels are worth showing on hover. */
+    record Kind(String sprite, String one, String many, boolean listed) {
+        /** The words for {@code count} of them. A kind nobody has named yet shows its own id. */
+        String words(int count) {
+            String words = count == 1 ? one : many;
+            return words.startsWith("will.kind-") ? Texts.plain(words) : words;
+        }
+    }
 
     private static final String REVIEW = "item/barrier";
     private static final Map<String, Kind> KINDS = Map.ofEntries(
-            Map.entry("vehicles", new Kind("item/minecart", "vehicle", "vehicles", true)),
-            Map.entry("locks", new Kind("block/tripwire_hook", "lock", "locks", true)),
-            Map.entry(GUILD_LOCKS, new Kind("block/tripwire_hook", "guild or faction lock", "guild and faction locks", true)),
-            Map.entry("shops", new Kind("item/emerald", "shop", "shops", true)),
-            Map.entry("stations", new Kind("item/writable_book", "research station", "research stations", true)),
-            Map.entry(LETTERS, new Kind("item/paper", "letter", "letters", true)),
-            Map.entry("sites", new Kind("item/brush", "dig site", "dig sites", true)),
-            Map.entry("pets-and-houses", new Kind("item/bone", "pet or pet house", "pets and pet houses", true)),
-            Map.entry("animals", new Kind("item/lead", "animal", "animals", false)),
-            Map.entry("projects", new Kind("item/music_disc_cat", "studio project", "studio projects", false)),
-            Map.entry("private-tables", new Kind("item/map", "game table", "game tables", false)),
-            Map.entry("gear", new Kind("item/blaze_rod", "magic item", "magic items", false)),
-            Map.entry("returns", new Kind("item/hopper", "Recycler return", "Recycler returns", false)),
-            Map.entry("heldGear", new Kind(REVIEW, "magic item for staff review", "magic items for staff review", true)),
-            Map.entry("heldQueues", new Kind(REVIEW, "Recycler queue for staff review", "Recycler queues for staff review", true)),
-            Map.entry("heldLibraries", new Kind(REVIEW, "studio library for staff review", "studio libraries for staff review", true)),
-            Map.entry("table-review", new Kind(REVIEW, "game table for staff review", "game tables for staff review", true)));
+            Map.entry("vehicles", new Kind("item/minecart", "will.kind-vehicle", "will.kind-vehicles", true)),
+            Map.entry("locks", new Kind("block/tripwire_hook", "will.kind-lock", "will.kind-locks", true)),
+            Map.entry(GUILD_LOCKS, new Kind("block/tripwire_hook", "will.kind-guild-or-faction-lock", "will.kind-guild-and-faction-locks", true)),
+            Map.entry("shops", new Kind("item/emerald", "will.kind-shop", "will.kind-shops", true)),
+            Map.entry("stations", new Kind("item/writable_book", "will.kind-research-station", "will.kind-research-stations", true)),
+            Map.entry(LETTERS, new Kind("item/paper", "will.kind-letter", "will.kind-letters", true)),
+            Map.entry("sites", new Kind("item/brush", "will.kind-dig-site", "will.kind-dig-sites", true)),
+            Map.entry("pets-and-houses", new Kind("item/bone", "will.kind-pet-or-pet-house", "will.kind-pets-and-pet-houses", true)),
+            Map.entry("animals", new Kind("item/lead", "will.kind-animal", "will.kind-animals", false)),
+            Map.entry("projects", new Kind("item/music_disc_cat", "will.kind-studio-project", "will.kind-studio-projects", false)),
+            Map.entry("private-tables", new Kind("item/map", "will.kind-game-table", "will.kind-game-tables", false)),
+            Map.entry("gear", new Kind("item/blaze_rod", "will.kind-magic-item", "will.kind-magic-items", false)),
+            Map.entry("returns", new Kind("item/hopper", "will.kind-recycler-return", "will.kind-recycler-returns", false)),
+            Map.entry("heldGear", new Kind(REVIEW, "will.kind-magic-item-for-staff-review", "will.kind-magic-items-for-staff-review", true)),
+            Map.entry("heldQueues", new Kind(REVIEW, "will.kind-recycler-queue-for-staff-review", "will.kind-recycler-queues-for-staff-review", true)),
+            Map.entry("heldLibraries", new Kind(REVIEW, "will.kind-studio-library-for-staff-review", "will.kind-studio-libraries-for-staff-review", true)),
+            Map.entry("table-review", new Kind(REVIEW, "will.kind-game-table-for-staff-review", "will.kind-game-tables-for-staff-review", true)));
 
     /** One row: a kind, how many and the labels behind it. */
     record Row(String key, Kind kind, int count, List<String> labels) {
         Component text() {
-            return Component.text(count + " " + (count == 1 ? kind.one() : kind.many()), TEXT);
+            return Component.text(count + " " + kind.words(count), TEXT);
         }
     }
 
@@ -147,10 +154,10 @@ final class WillView {
             boolean many = row.labels().size() > HOVER_LINES;
             List<String> shown = many ? byKind(row.labels()) : row.labels();
             List<Component> lines = new ArrayList<>();
-            lines.add(Component.text("Your " + row.kind().many() + (many ? ", by kind" : ""), TEXT));
+            lines.add(Texts.part(many ? "will.holdings-by-kind" : "will.holdings", "kind", row.kind().words(2)));
             shown.stream().limit(HOVER_LINES).forEach(label -> lines.add(Component.text(label, NamedTextColor.GRAY)));
             if (shown.size() > HOVER_LINES) {
-                lines.add(Component.text("and " + (shown.size() - HOVER_LINES) + " more", NamedTextColor.DARK_GRAY));
+                lines.add(Texts.part("will.more", "count", (shown.size() - HOVER_LINES)));
             }
             text = text.decorate(TextDecoration.UNDERLINED)
                     .hoverEvent(HoverEvent.showText(Component.join(JoinConfiguration.newlines(), lines)));

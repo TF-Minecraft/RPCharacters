@@ -16,7 +16,7 @@ import net.Indyuce.mmocore.experience.Profession;
 import net.Indyuce.mmocore.experience.PlayerProfessions;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.progress.ProgressRouting;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class ProfessionTopService {
 	private ProfessionTopService() {}
@@ -24,7 +24,7 @@ public final class ProfessionTopService {
 	public static void showTop(CommandSender sender, String professionId) {
 		ProfessionDefinition profession = ProfessionRegistry.getProfession(professionId);
 		if (profession == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "Not a valid profession");
+			Texts.error(sender, "profession.not-valid-profession");
 			return;
 		}
 		// Per character, MMOCore only holds the live character's levels; a player between characters has none.
@@ -52,13 +52,10 @@ public final class ProfessionTopService {
 			entries.add(new LevelEntry(name, level));
 		}
 		entries.sort(Comparator.comparingInt(LevelEntry::level).reversed());
-		RPTexts.send(sender, RPTexts.ACCENT + "The top " + (perCharacter ? "characters" : "players")
-				+ " currently online in the Profession "
-				+ RPTexts.ERROR + profession.getId().toUpperCase(java.util.Locale.ROOT) + RPTexts.ACCENT + " are:");
+		Texts.list(sender, perCharacter ? "profession.top-characters" : "profession.top-players", "profession", profession.getName());
 		for (int i = 0; i < entries.size() && i < 11; i++) {
 			LevelEntry entry = entries.get(i);
-			RPTexts.send(sender, RPTexts.INFO + entry.name() + " " + RPTexts.MUTED + "(" + RPTexts.ERROR
-					+ "Level " + RPTexts.ACCENT + entry.level() + RPTexts.MUTED + ")");
+			Texts.list(sender, "profession.bullet-level", "name", entry.name(), "level", entry.level());
 		}
 	}
 

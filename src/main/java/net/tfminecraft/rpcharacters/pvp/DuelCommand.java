@@ -31,7 +31,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.projectiles.ProjectileSource;
 
 import net.tfminecraft.rpcharacters.loaders.DuelLoader;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /** {@code /duel}: challenge the player you look at (or name), then answer, withdraw or yield. */
 public final class DuelCommand implements CommandExecutor, TabCompleter, Listener {
@@ -45,7 +45,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter, Listene
 			return false;
 		}
 		if (!(sender instanceof Player player)) {
-			RPTexts.send(sender, DuelLoader.message("players-only"));
+			Texts.playersOnly(sender);
 			return true;
 		}
 		String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
@@ -56,11 +56,11 @@ public final class DuelCommand implements CommandExecutor, TabCompleter, Listene
 			case "decline" -> Duels.decline(player, from);
 			case "cancel" -> Duels.cancel(player);
 			case "yield" -> Duels.yield(player);
-			case "help" -> RPTexts.send(player, DuelLoader.message("usage"));
+			case "help" -> Texts.usage(player, "duel.usage");
 			default -> {
 				Player target = Bukkit.getPlayerExact(args[0]);
 				if (target == null) {
-					RPTexts.send(player, DuelLoader.message("not-found").replace("{name}", args[0]));
+					Texts.error(player, "duel.not-found", "name", args[0]);
 				} else {
 					Duels.challenge(player, target);
 				}
@@ -74,8 +74,8 @@ public final class DuelCommand implements CommandExecutor, TabCompleter, Listene
 			Duels.challenge(player, target);
 			return;
 		}
-		RPTexts.send(player, DuelLoader.message("no-target"));
-		RPTexts.send(player, DuelLoader.message("usage"));
+		Texts.error(player, "duel.no-target");
+		Texts.usage(player, "duel.usage");
 	}
 
 	/** Player names are left out so the list never gives away who is behind a mask. */

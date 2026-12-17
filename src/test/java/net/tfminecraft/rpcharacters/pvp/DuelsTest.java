@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.pvp;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -115,17 +116,17 @@ class DuelsTest extends PvpRuntimeFixture {
 
     @Test void bothPlayersReceiveTheResultAndTheirOwnSound() {
         duel();var lethal=hit(victim,killer,30);cancelTracking(lethal);land(lethal);
-        verify(killer).sendTitle(contains("VICTORY"),contains("Victim"),eq(5),eq(60),eq(15));
-        verify(victim).sendTitle(contains("DEFEAT"),contains("Killer"),eq(5),eq(60),eq(15));
+        verify(killer).sendTitle(contains("Victory"),contains("Victim"),eq(5),eq(60),eq(15));
+        verify(victim).sendTitle(contains("Defeat"),contains("Killer"),eq(5),eq(60),eq(15));
         verify(killer).playSound(any(Location.class),eq(Sound.UI_TOAST_CHALLENGE_COMPLETE),eq(SoundCategory.PLAYERS),eq(.7f),eq(1f));
         verify(victim).playSound(any(Location.class),eq(Sound.BLOCK_NOTE_BLOCK_BASS),eq(SoundCategory.PLAYERS),eq(.7f),eq(.8f));
         verify(victim,times(3)).playSound(any(Location.class),eq(Sound.BLOCK_NOTE_BLOCK_BELL),eq(SoundCategory.PLAYERS),eq(.6f),eq(1f));
         verify(other,never()).playSound(any(Location.class),any(Sound.class),any(SoundCategory.class),anyFloat(),anyFloat());
-        duel();command(victim,"yield");verify(victim).sendTitle(contains("DUEL YIELDED"),contains("Killer"),eq(5),eq(60),eq(15));
+        duel();command(victim,"yield");verify(victim).sendTitle(contains("Duel yielded"),contains("Killer"),eq(5),eq(60),eq(15));
         verify(killer).playSound(any(Location.class),eq(Sound.ENTITY_PLAYER_LEVELUP),eq(SoundCategory.PLAYERS),eq(.7f),eq(1f));
         duel();when(killer.getLocation()).thenReturn(new Location(world,40,64,0));timer.run();
-        verify(victim).sendTitle(contains("DUEL ENDED"),contains("too far apart"),eq(5),eq(60),eq(15));
-        verify(killer).sendTitle(contains("DUEL ENDED"),contains("too far apart"),eq(5),eq(60),eq(15));
+        verify(victim).sendTitle(contains("Duel ended"),contains("too far apart"),eq(5),eq(60),eq(15));
+        verify(killer).sendTitle(contains("Duel ended"),contains("too far apart"),eq(5),eq(60),eq(15));
     }
 
     @Test void nearbyChatNoticesAreOffByDefaultForEveryResult() throws Exception {
@@ -135,27 +136,27 @@ class DuelsTest extends PvpRuntimeFixture {
         duel();var lethal=hit(killer,victim,30);cancelTracking(lethal);land(lethal);assertTrue(text(nearby).isEmpty());
         duel();when(killer.getLocation()).thenReturn(new Location(world,40,64,0));timer.run();assertTrue(text(nearby).isEmpty());
         assertTrue(text(victim).contains("You won the duel against Killer"));assertTrue(text(killer).contains("Your wounds from it are mended"));
-        verify(victim).sendTitle(contains("VICTORY"),contains("Killer"),eq(5),eq(60),eq(15));
+        verify(victim).sendTitle(contains("Victory"),contains("Killer"),eq(5),eq(60),eq(15));
     }
 
     @Test void visibleDuelNamesUseCharacterDisplaysRatherThanMinecraftAccounts() {
         when(net.tfminecraft.rpcharacters.identity.DisplayIdentityService.resolveDisplay(victim)).thenReturn("Lady Aria");
         when(net.tfminecraft.rpcharacters.identity.DisplayIdentityService.resolveDisplay(killer)).thenReturn("Ser Bram");
         duel();assertTrue(text(victim).contains("You challenged Ser Bram"));
-        var prompt=PlainTextComponentSerializer.plainText().serialize(components.get(killer).getFirst());assertTrue(prompt.contains("Lady Aria challenges you"));assertFalse(prompt.contains("Victim"));
+        var prompt=PlainTextComponentSerializer.plainText().serialize(Said.components(killer).getFirst());assertTrue(prompt.contains("Lady Aria challenges you"));assertFalse(prompt.contains("Victim"));
         when(killer.getName()).thenReturn("MC_Account_Secret");var lethal=hit(killer,victim,30);cancelTracking(lethal);land(lethal);
         assertTrue(text(victim).contains("You won the duel against Ser Bram"));assertTrue(text(killer).contains("Lady Aria won the duel"));
         for(Player p:List.of(victim,killer)){assertFalse(text(p).contains("Victim"));assertFalse(text(p).contains("Killer"));assertFalse(text(p).contains("MC_Account_Secret"));}
-        verify(victim).sendTitle(contains("VICTORY"),contains("Ser Bram"),eq(5),eq(60),eq(15));
-        verify(killer).sendTitle(contains("DEFEAT"),contains("Lady Aria"),eq(5),eq(60),eq(15));
+        verify(victim).sendTitle(contains("Victory"),contains("Ser Bram"),eq(5),eq(60),eq(15));
+        verify(killer).sendTitle(contains("Defeat"),contains("Lady Aria"),eq(5),eq(60),eq(15));
     }
 
     @Test void challengeAcceptCountdownAndFightStart() {
-        command(victim,"Killer");assertTrue(text(victim).contains("You challenged Killer"));var prompt=PlainTextComponentSerializer.plainText().serialize(components.get(killer).getFirst());assertTrue(prompt.contains("Victim challenges you")&&prompt.contains("[Accept]")&&prompt.contains("[Decline]"));
-        assertEquals(Set.of("/duel accept "+victim.getUniqueId(),"/duel decline "+victim.getUniqueId()),PvpStrikeServiceTest.commands(components.get(killer).getFirst()));
+        command(victim,"Killer");assertTrue(text(victim).contains("You challenged Killer"));var prompt=PlainTextComponentSerializer.plainText().serialize(Said.components(killer).getFirst());assertTrue(prompt.contains("Victim challenges you")&&prompt.contains("[Accept]")&&prompt.contains("[Decline]"));
+        assertEquals(Set.of("/duel accept "+victim.getUniqueId(),"/duel decline "+victim.getUniqueId()),PvpStrikeServiceTest.commands(Said.components(killer).getFirst()));
         command(killer,"accept",victim.getUniqueId().toString());assertTrue(Duels.isDuelling(victim.getUniqueId()));assertEquals(List.of(0L,20L,40L,60L),delayed.stream().map(PendingTask::delay).filter(delay->delay!=1L).toList());
         var early=hit(killer,victim,4);cancelTracking(early);land(early);assertTrue(early.isCancelled(),"No hits count during the countdown");
-        while(!delayed.isEmpty())runNext();verify(victim).sendTitle(contains("3"),eq(" "),eq(0),eq(25),eq(5));verify(killer).sendTitle(contains("DUEL"),eq(" "),eq(0),eq(25),eq(5));assertTrue(text(victim).contains("Your duel with Killer has begun"));assertTrue(text(other).isEmpty(),"Other is 100 blocks away, past the announce radius");
+        while(!delayed.isEmpty())runNext();verify(victim).sendTitle(contains("3"),eq(" "),eq(0),eq(25),eq(5));verify(killer).sendTitle(contains("Duel"),eq(" "),eq(0),eq(25),eq(5));assertTrue(text(victim).contains("Your duel with Killer has begun"));assertTrue(text(other).isEmpty(),"Other is 100 blocks away, past the announce radius");
         var nearby=player("Nearby",5);fighter(nearby);Duels.endFor(List.of(victim.getUniqueId()),Duels.Ending.FIGHT);command(victim,"Killer");command(killer,"accept");while(!delayed.isEmpty())runNext();assertTrue(text(nearby).contains("Victim and Killer begin a duel"));
     }
 
@@ -333,11 +334,11 @@ class DuelsTest extends PvpRuntimeFixture {
     }
 
     @Test void commandRoutingAndCompletion() {
-        when(command.getName()).thenReturn("other");assertFalse(handler.onCommand(victim,command,"duel",new String[0]));when(command.getName()).thenReturn("DUEL");
-        var console=mock(CommandSender.class);assertTrue(handler.onCommand(console,command,"duel",new String[0]));verify(console).sendMessage(contains("Players only"));
+        when(command.getName()).thenReturn("other");assertFalse(handler.onCommand(victim,command,"duel",new String[0]));when(command.getName()).thenReturn("Duel");
+        var console=mock(CommandSender.class);assertTrue(handler.onCommand(console,command,"duel",new String[0]));org.mockito.Mockito.verify(console).sendMessage(org.mockito.ArgumentMatchers.contains("Only players can use this command."));
         command(victim,"help");assertTrue(text(victim).contains("Usage: /duel"));
         Locale.setDefault(Locale.forLanguageTag("tr-TR"));assertEquals(List.of("accept","decline","cancel","yield","help"),handler.onTabComplete(victim,command,"duel",new String[]{""}));assertEquals(List.of("yield"),handler.onTabComplete(victim,command,"duel",new String[]{"Y"}));assertTrue(handler.onTabComplete(victim,command,"duel",new String[]{"Kil"}).isEmpty(),"Never completes player names");assertTrue(handler.onTabComplete(victim,command,"duel",new String[]{"accept",""}).isEmpty());
-        assertEquals("unknown-key",DuelLoader.message("unknown-key"));new DuelLoader().load(folder.resolve("missing.yml").toFile());assertEquals(16,DuelLoader.getChallengeRange());assertEquals(32,DuelLoader.getLeashRange());assertEquals(3,DuelLoader.getCountdownSeconds());assertEquals(30_000L,DuelLoader.getChallengeMs());
+        new DuelLoader().load(folder.resolve("missing.yml").toFile());assertEquals(16,DuelLoader.getChallengeRange());assertEquals(32,DuelLoader.getLeashRange());assertEquals(3,DuelLoader.getCountdownSeconds());assertEquals(30_000L,DuelLoader.getChallengeMs());
     }
 
     static void sleep(long ms){try{Thread.sleep(ms);}catch(InterruptedException e){Thread.currentThread().interrupt();}}

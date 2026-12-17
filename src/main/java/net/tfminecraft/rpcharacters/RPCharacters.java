@@ -75,7 +75,7 @@ import net.tfminecraft.rpcharacters.conversation.ConversationManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.utils.CommandTabCompleter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.api.CharacterSkull;
 import net.tfminecraft.rpcharacters.identity.DisplayIdentityService;
 import net.tfminecraft.rpcharacters.mail.CharacterMailTarget;
@@ -271,6 +271,7 @@ public class RPCharacters extends JavaPlugin{
 		initDependencyComponents();
 		createFolders();
 		createConfigs();
+		Texts.load(this);
 		registerListeners();
 		loadConfigs();
 		net.tfminecraft.rpcharacters.party.PartyManager.get()
@@ -306,7 +307,7 @@ public class RPCharacters extends JavaPlugin{
 				if (progress != null) progress.close();
 				getLogger().log(java.util.logging.Level.SEVERE, "Character bodies could not start; logins are blocked until repaired and restarted", ex);
 				getServer().getPluginManager().registerEvents(new net.tfminecraft.rpcharacters.body.CharacterBodyStartupGuard(), this);
-				for (Player player : Bukkit.getOnlinePlayers()) player.kickPlayer("Character storage is unavailable. Please contact staff.");
+				for (Player player : Bukkit.getOnlinePlayers()) player.kickPlayer(Texts.errorText("kick.storage"));
 			}
 		}
 		if (!characterBodiesFailed) loadPlayers();
@@ -673,6 +674,7 @@ public class RPCharacters extends JavaPlugin{
 	}
 
 	private boolean reloadWithFocusStatus() {
+		Texts.load(this);
 		loadConfigs();
 		refreshStageRevisionsOnline();
 		boolean focusReloaded = reloadFocusConfig();
@@ -709,7 +711,7 @@ public class RPCharacters extends JavaPlugin{
 		String name = sender != null ? sender.getName() : "unknown";
 		getLogger().info("Config reload requested by " + name);
 		if (sender != null) {
-			RPTexts.sendPrefixed(sender, RPTexts.WARN + "Reloading configs...");
+			Texts.staff(sender, "reload.reloading-configs");
 		}
 		try {
 			boolean focusReloaded = reloadWithFocusStatus();
@@ -717,15 +719,20 @@ public class RPCharacters extends JavaPlugin{
 					? "Config reload complete (catalog + online roster sync kicked)."
 					: "Other configs reloaded (catalog + online roster sync kicked); focus did not reload.");
 			if (sender != null) {
-				RPTexts.sendPrefixed(sender, RPTexts.WARN + (focusReloaded
-						? "Reloading complete!"
-						: "Other configs reloaded; focus did not reload. Check console for the focus error."));
+				if (focusReloaded) {
+					Texts.staff(sender, "reload.complete");
+				} else {
+					Texts.warning(sender, "reload.focus-failed");
+				}
+				if (Texts.hasProblems()) {
+					Texts.warning(sender, "reload.messages-problems");
+				}
 			}
 		} catch (Exception e) {
 			getLogger().severe("Config reload failed: " + e.getMessage());
 			e.printStackTrace();
 			if (sender != null) {
-				RPTexts.sendPrefixed(sender, RPTexts.ERROR + "Reload failed. Check console.");
+				Texts.error(sender, "reload.reload-failed-check-console");
 			}
 		}
 	}

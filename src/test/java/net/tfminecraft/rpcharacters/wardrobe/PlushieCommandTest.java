@@ -155,7 +155,7 @@ class PlushieCommandTest {
 		CommandSender console = mock(CommandSender.class);
 		when(console.hasPermission(PlushieCommand.PERMISSION)).thenReturn(true);
 		command.onCommand(console, null, "plushie", new String[] {"Grinkle"});
-		verify(console).sendMessage(contains("in game"));
+		org.mockito.Mockito.verify(console).sendMessage(org.mockito.ArgumentMatchers.contains("Only players can use this command."));
 		when(player.hasPermission(PlushieCommand.PERMISSION)).thenReturn(true);
 		run();
 		for (String number : List.of("0", "-1", "6", "999999999999999999999")) run("Grinkle", number);

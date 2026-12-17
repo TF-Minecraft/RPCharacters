@@ -1,11 +1,10 @@
 package net.tfminecraft.rpcharacters.grave;
 
 import java.util.Map;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 
 final class GraveRecover {
 
@@ -18,17 +17,15 @@ final class GraveRecover {
 	 */
 	static boolean recover(Player player, Grave grave, Location overflowAt) {
 		if (grave.isEmpty()) {
-			send(player, GraveLoader.getMessageEmpty());
+			Texts.info(player, "grave.empty");
 			GraveManager.get().despawn(grave);
 			return false;
 		}
 		Location dropAt = overflowAt != null ? overflowAt.clone() : graveOverflowLocation(grave, player);
 		GraveLootDrop.TransferResult result = GraveLootDrop.transferToPlayer(player, grave, dropAt);
-		send(player, grave.isOwner(player.getUniqueId())
-				? GraveLoader.getMessageRecovered()
-				: GraveLoader.getMessageLooted());
+		Texts.success(player, grave.isOwner(player.getUniqueId()) ? "grave.recovered" : "grave.looted");
 		if (result.overflowDropped()) {
-			send(player, GraveLoader.getMessageInventoryFull());
+			Texts.warning(player, "grave.inventory-full");
 		}
 		GraveManager.get().despawn(grave);
 		return result.transferred();
@@ -48,16 +45,5 @@ final class GraveRecover {
 			return dropAt;
 		}
 		return player != null ? player.getLocation() : null;
-	}
-
-	static void sendMessage(Player player, String message) {
-		send(player, message);
-	}
-
-	private static void send(Player player, String message) {
-		if (player == null || message == null || message.isBlank()) {
-			return;
-		}
-		player.sendMessage(StringFormatter.formatHex(message.replace('&', '\u00A7')));
 	}
 }

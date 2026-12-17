@@ -13,7 +13,7 @@ import net.tfminecraft.rpcharacters.identity.DisplayIdentityService;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * {@code /rpcharacter admin hide <player> [on|off]}: staff hide or unhide the
@@ -24,7 +24,6 @@ import net.tfminecraft.rpcharacters.utils.RPTexts;
 public final class HiddenCharacterAdminCommand {
 
 	public static final String SUBCOMMAND = "hide";
-	static final String USAGE = "Usage: /rpcharacter admin hide <player> [on|off]";
 
 	private HiddenCharacterAdminCommand() {}
 
@@ -34,45 +33,41 @@ public final class HiddenCharacterAdminCommand {
 
 	public static boolean handle(CommandSender sender, String[] args, int index) {
 		if (!canUse(sender)) {
-			RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+			Texts.noPermission(sender);
 			return true;
 		}
 		if (args.length <= index || args.length > index + 2) {
-			RPTexts.send(sender, RPTexts.ERROR + USAGE);
+			Texts.usage(sender, "hide-admin.usage");
 			return true;
 		}
 		Player target = Bukkit.getPlayerExact(args[index]);
 		PlayerData data = target == null ? null : PlayerManager.get(target);
 		RPCharacter character = data == null ? null : data.getActiveCharacter();
 		if (character == null) {
-			RPTexts.send(sender, RPTexts.ERROR + (target == null ? "No online player called " : "No active character for ")
-					+ RPTexts.WARN + args[index] + RPTexts.ERROR + ".");
+			Texts.error(sender, target == null ? "common.player-not-online" : "common.no-active-character", "player", args[index]);
 			return true;
 		}
-		String who = RPTexts.MUTED + "Character " + RPTexts.WARN + DisplayIdentityService.resolveCharacterName(character)
-				+ RPTexts.MUTED + " (" + target.getName() + ")";
+		String who = Texts.line("hide-admin.character", "name", DisplayIdentityService.resolveCharacterName(character), "player", target.getName());
 		if (args.length == index + 1) {
-			RPTexts.send(sender, who + (character.isHidden() ? " is hidden." : " is not hidden."));
+			Texts.staff(sender, character.isHidden() ? "hide-admin.is-hidden" : "hide-admin.not-hidden", "who", who);
 			return true;
 		}
 		String mode = args[index + 1].toLowerCase(Locale.ROOT);
 		if (!mode.equals("on") && !mode.equals("off")) {
-			RPTexts.send(sender, RPTexts.ERROR + USAGE);
+			Texts.usage(sender, "hide-admin.usage");
 			return true;
 		}
 		boolean hide = mode.equals("on");
 		if (character.isHidden() == hide) {
-			RPTexts.send(sender, who + (hide ? " is already hidden." : " is not hidden."));
+			Texts.staff(sender, hide ? "hide-admin.already-hidden" : "hide-admin.not-hidden", "who", who);
 			return true;
 		}
 		character.setHidden(hide);
 		RPCharacters.getPlayerManager().savePlayer(target);
 		HiddenCharacterListing.refresh(target);
-		RPTexts.send(sender, who + (hide ? " is now hidden from TAB and /players." : " is no longer hidden."));
+		Texts.staff(sender, hide ? "hide-admin.hidden" : "hide-admin.shown", "who", who);
 		if (!target.equals(sender)) {
-			RPTexts.sendPrefixed(target, RPTexts.MUTED + (hide
-					? "Staff hid your character: other players do not see you in TAB or /players. You stay visible in the world."
-					: "Staff unhid your character: you are back in TAB and /players."));
+			Texts.info(target, hide ? "player-list.staff-hid" : "player-list.staff-unhid");
 		}
 		return true;
 	}

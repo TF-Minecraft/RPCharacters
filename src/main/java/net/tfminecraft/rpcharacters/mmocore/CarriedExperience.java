@@ -17,7 +17,7 @@ import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.progress.CharacterProgress;
 import net.tfminecraft.rpcharacters.progress.CharacterProgressService;
 import net.tfminecraft.rpcharacters.progress.ProgressRouting;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Class EXP a character receives from its account's other characters, such as the EXP of shared Codex
@@ -70,10 +70,7 @@ public final class CarriedExperience {
 			double start = NOTICES.remove(player.getUniqueId());
 			CharacterProgress progress = ProgressRouting.activeProgress(player);
 			if (current.getAsBoolean() && progress != null && progress.getCarriedExperience() > start + EPSILON) {
-				RPTexts.send(player, RPTexts.MUTED + "Your class can't level further yet, so " + RPTexts.WARN
-						+ format(progress.getCarriedExperience()) + " EXP" + RPTexts.MUTED
-						+ " from your other characters is waiting. It is added once your class can level, such as after you pick a subclass with "
-						+ RPTexts.COMMAND + "/class" + RPTexts.MUTED + ".");
+				Texts.info(player, "carried-exp.waiting", "carried_experience", format(progress.getCarriedExperience()));
 			}
 		});
 	}
@@ -88,8 +85,7 @@ public final class CarriedExperience {
 		release(player, progress);
 		double added = before - progress.getCarriedExperience();
 		if (added > EPSILON) {
-			RPTexts.send(player, RPTexts.SUCCESS + format(added) + " carried EXP" + RPTexts.MUTED
-					+ " from your other characters was added to your class.");
+			Texts.reward(player, "carried-exp.added", "added", format(added));
 		}
 	}
 
@@ -135,12 +131,12 @@ public final class CarriedExperience {
 	/** {@code /rpcharacter admin carryexp <player> <amount>}, for Codex and ConditionalEvents shared rewards. */
 	public static boolean handle(CommandSender sender, String[] args, int index) {
 		if (args.length != index + 2) {
-			RPTexts.send(sender, RPTexts.ERROR + "Usage: /rpcharacter admin " + SUBCOMMAND + " <player> <amount>");
+			Texts.usage(sender, "carried-exp.usage-rpcharacter-admin-player", "subcommand", SUBCOMMAND);
 			return true;
 		}
 		Player player = Bukkit.getPlayerExact(args[index]);
 		if (player == null) {
-			RPTexts.send(sender, RPTexts.ERROR + args[index] + " is not online.");
+			Texts.error(sender, "carried-exp.not-online", "input", args[index]);
 			return true;
 		}
 		double amount;
@@ -150,14 +146,14 @@ public final class CarriedExperience {
 			amount = Double.NaN;
 		}
 		if (!(amount > 0) || !Double.isFinite(amount)) {
-			RPTexts.send(sender, RPTexts.ERROR + "The amount must be a positive number.");
+			Texts.error(sender, "carried-exp.amount-must-positive-number");
 			return true;
 		}
 		if (!carry(player, amount)) {
-			RPTexts.send(sender, RPTexts.ERROR + player.getName() + " has no character in play, or its class is being applied; nothing was carried.");
+			Texts.error(sender, "carried-exp.no-character-play-its", "player", player.getName());
 			return true;
 		}
-		RPTexts.send(sender, RPTexts.MUTED + "Carried " + format(amount) + " EXP to " + player.getName() + ".");
+		Texts.staff(sender, "carried-exp.carried-exp", "amount", format(amount), "player", player.getName());
 		return true;
 	}
 

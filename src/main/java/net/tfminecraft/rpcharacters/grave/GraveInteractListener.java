@@ -1,6 +1,7 @@
 package net.tfminecraft.rpcharacters.grave;
 
 import java.util.Iterator;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -47,7 +48,7 @@ public final class GraveInteractListener implements Listener {
 			return;
 		}
 		if (!GraveLootRules.canSteal(player, grave)) {
-			GraveRecover.sendMessage(player, GraveLoader.getMessageLocked());
+			Texts.denied(player, "grave.locked");
 		}
 	}
 

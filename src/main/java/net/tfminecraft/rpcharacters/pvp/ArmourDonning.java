@@ -39,7 +39,7 @@ import net.tfminecraft.tlibs.armour.ArmorType;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.identity.MaskService;
 import net.tfminecraft.rpcharacters.loaders.PvpLoader;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Putting armour on takes time, so it can't be thrown on the moment a fight
@@ -256,7 +256,7 @@ public final class ArmourDonning implements Listener {
 	private static void finish(Player player, Donning state, long nowMs) {
 		Piece piece = state.current;
 		if (equip(player, piece)) {
-			PvpActionBar.show(player, PvpLoader.getDonDone().replace("{piece}", pieceName(piece.type())));
+			PvpActionBar.show(player, Texts.successText("pvp.don-done", "piece", pieceName(piece.type())));
 			player.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_GENERIC, 1f, 1f);
 		}
 		next(player, state, nowMs);
@@ -267,7 +267,7 @@ public final class ArmourDonning implements Listener {
 		PlayerInventory inventory = player.getInventory();
 		int slot = find(player, piece.item());
 		if (slot == NOT_FOUND) {
-			RPTexts.send(player, PvpLoader.getDonMissing().replace("{piece}", pieceName(piece.type())));
+			Texts.error(player, "pvp.don-missing", "piece", pieceName(piece.type()));
 			return false;
 		}
 		ItemStack source = slot == CURSOR ? player.getItemOnCursor() : inventory.getItem(slot);
@@ -283,13 +283,13 @@ public final class ArmourDonning implements Listener {
 			completing.remove(player.getUniqueId());
 		}
 		if (event.isCancelled()) {
-			RPTexts.send(player, PvpLoader.getDonInterrupted().replace("{piece}", pieceName(piece.type())));
+			Texts.error(player, "pvp.don-interrupted", "piece", pieceName(piece.type()));
 			return false;
 		}
 		// A listener may have moved or used the piece, so look it up again.
 		slot = find(player, piece.item());
 		if (slot == NOT_FOUND) {
-			RPTexts.send(player, PvpLoader.getDonMissing().replace("{piece}", pieceName(piece.type())));
+			Texts.error(player, "pvp.don-missing", "piece", pieceName(piece.type()));
 			return false;
 		}
 		source = slot == CURSOR ? player.getItemOnCursor() : inventory.getItem(slot);
@@ -335,7 +335,7 @@ public final class ArmourDonning implements Listener {
 		clearSlowness(player);
 		PvpActionBar.clear(player);
 		if (tell) {
-			RPTexts.send(player, PvpLoader.getDonInterrupted().replace("{piece}", pieceName(state.current.type())));
+			Texts.error(player, "pvp.don-interrupted", "piece", pieceName(state.current.type()));
 		}
 	}
 
@@ -351,14 +351,10 @@ public final class ArmourDonning implements Listener {
 		long total = state.endMs - state.startMs;
 		long left = Math.max(0L, state.endMs - nowMs);
 		int filled = (int) ((total - left) * BAR_LENGTH / total);
-		String bar = "&a" + "|".repeat(filled) + "&8" + "|".repeat(BAR_LENGTH - filled);
-		String queued = state.queue.isEmpty() ? ""
-				: PvpLoader.getDonQueued().replace("{count}", String.valueOf(state.queue.size()));
-		PvpActionBar.show(player, PvpLoader.getDonProgress()
-				.replace("{piece}", pieceName(state.current.type()))
-				.replace("{bar}", bar)
-				.replace("{seconds}", String.valueOf((left + 999L) / 1000L))
-				.replace("{queued}", queued));
+		Object queued = state.queue.isEmpty() ? "" : Texts.part("pvp.don-queued", "count", state.queue.size());
+		PvpActionBar.show(player, Texts.line("pvp.don-progress", "piece", pieceName(state.current.type()),
+				"done", "|".repeat(filled), "left", "|".repeat(BAR_LENGTH - filled),
+				"seconds", (left + 999L) / 1000L, "queued", queued));
 	}
 
 	/** Armour doesn't stack, so it goes in the first free storage slot or on the ground. */

@@ -1,6 +1,6 @@
 package net.tfminecraft.rpcharacters.grave;
 
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class GraveTimerFormat {
 
@@ -14,23 +14,8 @@ public final class GraveTimerFormat {
 		}
 		long remaining = GraveExpiryLogic.remainingMillis(
 				grave.getCreated(), System.currentTimeMillis(), expireSeconds);
-		String template = remaining <= 0
-				? GraveLoader.getHologramTimerExpiring()
-				: applyTimePlaceholder(GraveLoader.getHologramTimerFormat(), remaining);
-		return formatMessage(template);
-	}
-
-	static String applyTimePlaceholder(String template, long remainingMillis) {
-		if (template == null) {
-			return null;
-		}
-		return template.replace("{time}", GraveExpiryLogic.formatRemainingTime(remainingMillis));
-	}
-
-	private static String formatMessage(String message) {
-		if (message == null || message.isBlank()) {
-			return null;
-		}
-		return StringFormatter.formatHex(message.replace('&', '\u00A7'));
+		String line = remaining <= 0 ? Texts.line("grave.timer-expiring")
+				: Texts.line("grave.timer", "time", GraveExpiryLogic.formatRemainingTime(remaining));
+		return line.isBlank() ? null : line;
 	}
 }

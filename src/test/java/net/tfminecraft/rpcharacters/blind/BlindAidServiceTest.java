@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.blind;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -449,16 +450,16 @@ class BlindAidServiceTest {
         service.tick();
         b.at = new Location(world, 1.5, 64, 0.5, -90, 0);
         service.tick();
-        verify(b.p).sendActionBar("§cThe ground falls away ahead.");
+        Said.onActionBar(b.p, "The ground falls away ahead.");
         verify(b.p).playSound(any(Location.class), eq("minecraft:block.note_block.bass"), eq(1f), eq(0.6f));
         b.at = new Location(world, 1.6, 64, 0.5, -90, 0);
         service.tick();
-        verify(b.p, times(1)).sendActionBar(anyString());
+        Said.times(1, b.p, "The ground falls away ahead.");
         now.addAndGet(3000);
         blocks.clear(); blocks.put("3,64,0", Kind.HAZARD);
         b.at = new Location(world, 1.7, 64, 0.5, -90, 0);
         service.tick();
-        verify(b.p).sendActionBar("§6Something dangerous is just ahead.");
+        Said.onActionBar(b.p, "Something dangerous is just ahead.");
     }
 
     @Test void warningsLookWhereThePlayerWalksNotWhereTheyFace() {
@@ -467,7 +468,7 @@ class BlindAidServiceTest {
         service.tick();
         b.at = new Location(world, 0.5, 64, 1.5, -90, 0);        // facing east, walking south
         service.tick();
-        verify(b.p).sendActionBar("\u00a76Something dangerous is just ahead.");
+        Said.onActionBar(b.p, "Something dangerous is just ahead.");
     }
 
     @Test void noWarningStandingStillWalkingAwayOnSafeGroundOrWithWarningsOff() {

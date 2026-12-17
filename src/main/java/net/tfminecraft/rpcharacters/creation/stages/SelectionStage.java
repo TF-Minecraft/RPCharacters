@@ -24,7 +24,7 @@ import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.objects.races.Race;
 import net.tfminecraft.rpcharacters.objects.trait.Trait;
 import net.tfminecraft.rpcharacters.utils.ProstheticTraitRules;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.lifecycle.CharacterLifecycle;
 import net.tfminecraft.rpcharacters.mmocore.MmoCoreClassGuiHelper;
 
@@ -253,18 +253,18 @@ public class SelectionStage extends Stage{
 
 	public void confirm(Player p, CharacterCreation cc) {
 		if(selections < minSelect) {
-			CreationWizard.sendError(p, cc, RPTexts.ERROR + "Need at least " + minSelect + ".");
+			CreationWizard.sendError(p, cc, Texts.errorText("creation.need-least", "min", minSelect));
 			return;
 		}
 		if(hasPoints && points < 0) {
-			CreationWizard.sendError(p, cc, RPTexts.ERROR + "Cannot afford this trait");
+			CreationWizard.sendError(p, cc, Texts.errorText("creation.cannot-afford-trait"));
 			return;
 		}
 		if (cc != null) {
 			for (SelectableItem item : options) {
 				if (item.isSelected() && ((item.getType().equalsIgnoreCase("race") && RaceLoader.getByString(item.getId()) == null)
 						|| (item.getType().equalsIgnoreCase("trait") && TraitLoader.getByString(item.getId()) == null))) {
-					CreationWizard.sendError(p, cc, RPTexts.ERROR + "Selection is no longer available; reopen this stage.");
+					CreationWizard.sendError(p, cc, Texts.errorText("creation.selection-no-longer-available"));
 					return;
 				}
 			}
@@ -298,11 +298,11 @@ public class SelectionStage extends Stage{
 						} else {
 							cc.getCharacter().setRace(r);
 						}
-						if (cc.getWizard() == null) RPTexts.send(p, RPTexts.SUCCESS + "Race set to " + r.getName());
+						if (cc.getWizard() == null) Texts.success(p, "creation.race-set", "race", r.getName());
 					} else if(item.getType().equalsIgnoreCase("trait")) {
 						Trait t = TraitLoader.getByString(item.getId());
 						cc.getCharacter().addTrait(t);
-						if (cc.getWizard() == null) RPTexts.send(p, RPTexts.SUCCESS + "Added trait " + t.getName());
+						if (cc.getWizard() == null) Texts.success(p, "creation.added-trait", "trait", t.getName());
 					} else if(item.getType().equalsIgnoreCase("class")) {
 						if (cc.isEditing()) {
 							RPCharacter character = cc.getCharacter();
@@ -314,7 +314,7 @@ public class SelectionStage extends Stage{
 						} else {
 							cc.getCharacter().setMMOClass(item.getId());
 						}
-						if (cc.getWizard() == null) RPTexts.send(p, RPTexts.SUCCESS + "Class set to " + item.getName());
+						if (cc.getWizard() == null) Texts.success(p, "creation.class-chosen", "item", item.getName());
 					}
 				}
 			}

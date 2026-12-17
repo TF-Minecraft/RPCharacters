@@ -14,6 +14,7 @@ import java.util.function.Function;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -295,7 +296,7 @@ public final class BlindAidService implements Listener {
 		Optional<Surroundings.Marker> ahead = Surroundings.ahead(probes.apply(at.getWorld()), at.getX(), at.getBlockY(),
 				at.getZ(), dx, dz, s.warnLookAhead(), s.warnDropDepth());
 		if (ahead.isEmpty()) return;
-		p.sendActionBar(ahead.get() == Surroundings.Marker.DROP ? s.warnDropMessage() : s.warnHazardMessage());
+		Texts.warning(p, ahead.get() == Surroundings.Marker.DROP ? "blind.drop-ahead" : "blind.hazard-ahead");
 		p.playSound(at, s.warnSound(), 1f, 0.6f);
 		v.warnReadyAt = now + s.warnCooldownMillis();
 	}

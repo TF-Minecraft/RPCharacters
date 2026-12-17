@@ -84,7 +84,7 @@ class CharacterPackGateTest {
         verify(player, never()).kickPlayer(anyString());
         current.set(true);
         ui.click(leave, player);
-        verify(player).kickPlayer("See you next time.");
+        verify(player).kickPlayer(contains("See you next time."));
     }
     String title() { return PlainTextComponentSerializer.plainText().serialize(ui.last().base().title()); }
     List<String> buttons() { return ui.last().buttons().stream().map(b ->
@@ -147,7 +147,7 @@ class CharacterPackGateTest {
         clock.set(CharacterPackGate.TIMEOUT); tasks.remove().run();
         assertEquals("Could not load TFMC", title()); assertEquals(List.of("Leave"), buttons());
         assertTrue(tasks.isEmpty()); verifyNoInteractions(resume);
-        ui.click(ui.last().buttons().getFirst(), player); verify(player).kickPlayer("See you next time.");
+        ui.click(ui.last().buttons().getFirst(), player); verify(player).kickPlayer(contains("See you next time."));
     }
 
     @Test void retryFollowsAnExternalAttemptAndPreservesRetryAfterSynchronousFailure() {
@@ -226,7 +226,7 @@ class CharacterPackGateTest {
         when(metadata.value()).thenReturn("loading"); refreshes.remove().run();
         ui.click(retry, player);
         assertEquals(1, tasks.size()); assertEquals(opened, ui.opened.size());
-        ui.click(leave, player); verify(player).kickPlayer("See you next time.");
+        ui.click(leave, player); verify(player).kickPlayer(contains("See you next time."));
         bukkit.verify(() -> Bukkit.dispatchCommand(any(), anyString()), never());
     }
 }

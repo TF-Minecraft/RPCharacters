@@ -48,13 +48,13 @@ class GraveVisualServicesTest extends GraveRuntimeFixture {
     }
 
     @Test void recoveryMessagesDistinguishOwnerLooterEmptyAndOverflowAndRemoveGraves() {
-        Grave empty=grave(); manager.register(empty); assertFalse(GraveRecover.recover(player,empty,null)); assertEquals("§7empty",player.nextMessage()); assertNull(manager.getById(empty.getId()));
-        Grave owned=grave(); owned.setExperience(1); manager.register(owned); assertTrue(GraveRecover.recover(player,owned,null)); assertEquals("§arecovered",player.nextMessage());
+        Grave empty=grave(); manager.register(empty); assertFalse(GraveRecover.recover(player,empty,null)); assertEquals("There is nothing left here.",player.nextMessage()); assertNull(manager.getById(empty.getId()));
+        Grave owned=grave(); owned.setExperience(1); manager.register(owned); assertTrue(GraveRecover.recover(player,owned,null)); assertEquals("You recovered your belongings.",player.nextMessage());
         for(int slot=0;slot<player.getInventory().getSize();slot++) player.getInventory().setItem(slot,new ItemStack(Material.STONE,64));
         Grave foreign=new Grave(null,UUID.randomUUID(),null); foreign.setItem(0,new ItemStack(Material.DIAMOND)); manager.register(foreign);
-        assertTrue(GraveRecover.recover(player,foreign,null)); assertEquals("§alooted",player.nextMessage()); assertEquals("§efull",player.nextMessage()); assertNull(manager.getById(foreign.getId()));
+        assertTrue(GraveRecover.recover(player,foreign,null)); assertEquals("You looted this grave.",player.nextMessage()); assertEquals("Some items did not fit and were dropped.",player.nextMessage()); assertNull(manager.getById(foreign.getId()));
         assertNull(GraveRecover.graveOverflowLocation(foreign)); assertNull(GraveRecover.graveOverflowLocation(foreign,null)); assertEquals(player.getLocation(),GraveRecover.graveOverflowLocation(foreign,player));
-        GraveRecover.sendMessage(null,"hello"); GraveRecover.sendMessage(player,null); GraveRecover.sendMessage(player," "); assertNull(player.nextMessage());
+       
     }
 
     @Test void forcedChunkTicketIsRemovedAfterSuccessAndAfterAnActionFailure() {
@@ -169,11 +169,11 @@ class GraveVisualServicesTest extends GraveRuntimeFixture {
 
     @Test void hologramNamesKillerDetailsAndLootHintsRespectTheViewer() {
         Grave grave=grave(); identities.when(() -> DisplayIdentityService.resolveCharacterName(player)).thenReturn("Aria"); assertEquals(List.of(),GraveHologramTexts.baseLines(null)); assertEquals(List.of("Aria"),GraveHologramTexts.baseLines(grave));
-        settings.when(GraveLoader::isHologramShowKiller).thenReturn(true); grave.setKillerDisplay("Killed by bandit"); assertEquals(List.of("Aria","Killed by bandit"),GraveHologramTexts.baseLines(grave));
-        grave.setKillerDisplay(" "); grave.setKiller(player.getUniqueId()); assertEquals("Killed by Alex",GraveHologramTexts.baseLines(grave).get(1)); grave.setKiller(null); assertEquals(1,GraveHologramTexts.baseLines(grave).size());
-        settings.when(GraveLoader::getMessageRobHint).thenReturn("&arob"); assertEquals(1,GraveHologramTexts.linesForViewer(player,grave).size()); assertEquals(1,GraveHologramTexts.linesForViewer(null,grave).size()); assertTrue(GraveHologramTexts.linesForViewer(player,null).isEmpty());
-        Player other=server.addPlayer("Other"); grave.setLocked(false); assertEquals("§arob",GraveHologramTexts.linesForViewer(other,grave).getLast());
-        settings.when(GraveLoader::getMessageRobHint).thenReturn(" "); assertEquals("",GraveHologramTexts.linesForViewer(other,grave).getLast());
+        settings.when(GraveLoader::isHologramShowKiller).thenReturn(true); grave.setKillerDisplay("Killed by bandit"); assertEquals(List.of("Aria","§7Killed by bandit"),GraveHologramTexts.baseLines(grave));
+        grave.setKillerDisplay("Slain in a duel"); assertEquals(List.of("Aria","Slain in a duel"),GraveHologramTexts.baseLines(grave));
+        grave.setKillerDisplay(" "); grave.setKiller(player.getUniqueId()); assertEquals("§7Killed by Alex",GraveHologramTexts.baseLines(grave).get(1)); grave.setKiller(null); assertEquals(1,GraveHologramTexts.baseLines(grave).size());
+        assertEquals(1,GraveHologramTexts.linesForViewer(player,grave).size()); assertEquals(1,GraveHologramTexts.linesForViewer(null,grave).size()); assertTrue(GraveHologramTexts.linesForViewer(player,null).isEmpty());
+        Player other=server.addPlayer("Other"); grave.setLocked(false); assertTrue(GraveHologramTexts.linesForViewer(other,grave).getLast().endsWith("Right click to rob"));
         identities.when(() -> DisplayIdentityService.resolveCharacterName(player)).thenReturn(" "); assertEquals("Alex",GraveHologramTexts.baseLines(grave).getFirst());
         Grave unknown=new Grave(null,UUID.randomUUID(),null); OfflinePlayer missing=mock(OfflinePlayer.class); when(missing.getName()).thenReturn(" ");
         try(var bukkit=mockStatic(Bukkit.class,CALLS_REAL_METHODS)) {
@@ -188,20 +188,19 @@ class GraveVisualServicesTest extends GraveRuntimeFixture {
 
     @Test void hologramTimersShowRemainingTimeAndExpiryWithoutPrintingBlankTemplates() {
         Grave grave=grave(); assertNull(GraveTimerFormat.timerLine(grave)); settings.when(GraveLoader::getExpireSeconds).thenReturn(120); assertNull(GraveTimerFormat.timerLine(null));
-        settings.when(GraveLoader::getHologramTimerFormat).thenReturn("&7{time} left"); assertTrue(GraveTimerFormat.timerLine(grave).endsWith(" left")); assertEquals(2,GraveHologramTexts.baseLines(grave).size());
-        Grave expired=new Grave(null,player.getUniqueId(),null,null,false,true,1,0,null,null,null,null,null,null); settings.when(GraveLoader::getHologramTimerExpiring).thenReturn("&cexpired"); assertEquals("§cexpired",GraveTimerFormat.timerLine(expired));
-        settings.when(GraveLoader::getHologramTimerExpiring).thenReturn(" "); assertNull(GraveTimerFormat.timerLine(expired)); settings.when(GraveLoader::getHologramTimerFormat).thenReturn(null); assertNull(GraveTimerFormat.timerLine(grave));
+        assertTrue(GraveTimerFormat.timerLine(grave).contains("Despawns in")); assertEquals(2,GraveHologramTexts.baseLines(grave).size());
+        Grave expired=new Grave(null,player.getUniqueId(),null,null,false,true,1,0,null,null,null,null,null,null); assertTrue(GraveTimerFormat.timerLine(expired).endsWith("Despawning..."));
     }
 
     @Test void graveCommandUnlocksNewestOwnedGraveAndExplainsInvalidRequests() {
         GraveCommand executor=new GraveCommand(); Command command=mock(Command.class); when(command.getName()).thenReturn("other"); assertFalse(executor.onCommand(player,command,"grave",new String[0]));
         when(command.getName()).thenReturn("GrAvE"); CommandSender console=mock(CommandSender.class); assertTrue(executor.onCommand(console,command,"grave",new String[0])); verify(console).sendMessage(contains("Only players"));
         assertTrue(executor.onCommand(player,command,"grave",new String[0])); assertTrue(player.nextMessage().contains("Usage")); executor.onCommand(player,command,"grave",new String[]{"other"}); assertTrue(player.nextMessage().contains("Usage"));
-        settings.when(GraveLoader::getMessageUnlockNone).thenReturn("none"); settings.when(GraveLoader::getMessageUnlockAlready).thenReturn("already"); settings.when(GraveLoader::getMessageUnlockSuccess).thenReturn("success");
-        executor.onCommand(player,command,"grave",new String[]{"unlock"}); assertEquals("none",player.nextMessage()); Grave grave=grave(); manager.register(grave); executor.onCommand(player,command,"grave",new String[]{"UNLOCK"}); assertFalse(grave.isLocked()); assertEquals("success",player.nextMessage());
-        executor.onCommand(player,command,"grave",new String[]{"unlock"}); assertEquals("already",player.nextMessage());
-        settings.when(GraveLoader::getMessageUnlockKillerOnly).thenReturn("killer only"); grave.setLocked(true); grave.setKillerOnly(true);
-        executor.onCommand(player,command,"grave",new String[]{"unlock"}); assertEquals("killer only",player.nextMessage()); assertTrue(grave.isLocked());
+        
+        executor.onCommand(player,command,"grave",new String[]{"unlock"}); assertEquals("You have no grave to unlock.",player.nextMessage()); Grave grave=grave(); manager.register(grave); executor.onCommand(player,command,"grave",new String[]{"UNLOCK"}); assertFalse(grave.isLocked()); assertEquals("Your grave is now unlocked. Anyone can loot it.",player.nextMessage());
+        executor.onCommand(player,command,"grave",new String[]{"unlock"}); assertEquals("Your grave is already unlocked.",player.nextMessage());
+        grave.setLocked(true); grave.setKillerOnly(true);
+        executor.onCommand(player,command,"grave",new String[]{"unlock"}); assertEquals("Only the killer can open this grave. It can't be unlocked.",player.nextMessage()); assertTrue(grave.isLocked());
         assertEquals(List.of("unlock"),executor.onTabComplete(player,command,"grave",new String[]{"UN"})); assertTrue(executor.onTabComplete(player,command,"grave",new String[]{"x"}).isEmpty()); assertTrue(executor.onTabComplete(player,command,"grave",new String[0]).isEmpty());
     }
 

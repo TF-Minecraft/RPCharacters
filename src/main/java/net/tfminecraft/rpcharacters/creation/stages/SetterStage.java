@@ -20,6 +20,7 @@ import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.persona.AliasValidator;
 import net.tfminecraft.rpcharacters.persona.DescriptionValidator;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public class SetterStage extends Stage{
 	private String target;
@@ -95,7 +96,7 @@ public class SetterStage extends Stage{
 	public void finish(String n, Player p, CharacterCreation cc) {
 		if (cc.isCancelled() || cc.getActiveStage() != this) return;
 		if (submitted) {
-			RPTexts.send(p, RPTexts.MUTED + "Already saved. Wait for the next prompt.");
+			Texts.info(p, "creation.already-saved-wait-next");
 			return;
 		}
 		if (target != null && target.equalsIgnoreCase("age")) {
@@ -121,7 +122,7 @@ public class SetterStage extends Stage{
 					RPCharacters.getPlayerManager().savePlayer(p);
 					net.tfminecraft.rpcharacters.ingest.RosterSyncService.pushRosterForPlayer(p);
 				}
-				if (cc.getWizard() == null) RPTexts.title(p, " ", RPTexts.MUTED + "Real age set to " + RPTexts.WARN + "18+", 5, 50, 5);
+				if (cc.getWizard() == null) RPTexts.title(p, " ", Texts.line("creation.real-age-set-18"), 5, 50, 5);
 			} else if(n.equalsIgnoreCase("no")) {
 				if (!cc.isPreview()) {
 					PlayerManager.get(p).setEighteen(false);
@@ -129,9 +130,9 @@ public class SetterStage extends Stage{
 					RPCharacters.getPlayerManager().savePlayer(p);
 					net.tfminecraft.rpcharacters.ingest.RosterSyncService.pushRosterForPlayer(p);
 				}
-				if (cc.getWizard() == null) RPTexts.title(p, " ", RPTexts.MUTED + "Real age set to " + RPTexts.WARN + "below 18", 5, 50, 5);
+				if (cc.getWizard() == null) RPTexts.title(p, " ", Texts.line("creation.real-age-set-below"), 5, 50, 5);
 			} else {
-				if (!CreationWizard.reportError(cc, "Choose Yes or No.")) RPTexts.send(p, RPTexts.ERROR + "Write " + RPTexts.WARN + "yes " + RPTexts.MUTED + "or " + RPTexts.WARN + "no.");
+				if (!CreationWizard.reportError(cc, Texts.plain("wizard.choose-yes-no"))) Texts.error(p, "creation.write-yes-or-no");
 				return;
 			}
 			scheduleAdvance(p, cc);
@@ -139,7 +140,7 @@ public class SetterStage extends Stage{
 		}
 
 		if (!CreationRules.isNameText(n)) {
-			CreationWizard.sendError(p, cc, RPTexts.ERROR + "Letters, spaces, apostrophes, hyphens and full stops only.");
+			CreationWizard.sendError(p, cc, Texts.errorText("creation.letters-spaces-apostrophes-hyphens"));
 			return;
 		}
 
@@ -151,8 +152,8 @@ public class SetterStage extends Stage{
 				return;
 			}
 		}
-		if (cc.getWizard() == null) RPTexts.title(p, " ", RPTexts.MUTED + WordUtils.capitalize(target) + " set to " + RPTexts.WARN + n, 5, 50, 5);
-		if (cc.getWizard() == null) RPTexts.send(p, RPTexts.MUTED + WordUtils.capitalize(target) + " set to " + RPTexts.WARN + n);
+		if (cc.getWizard() == null) RPTexts.title(p, " ", Texts.line("creation.value-set-title", "what", WordUtils.capitalize(target), "value", n), 5, 50, 5);
+		if (cc.getWizard() == null) Texts.info(p, "creation.value-set", "what", WordUtils.capitalize(target), "value", n);
 		cc.getCharacter().modify(target, n);
 		scheduleAdvance(p, cc);
 	}
@@ -164,8 +165,7 @@ public class SetterStage extends Stage{
 	private void handleAlias(String input, Player p, CharacterCreation cc) {
 		String text = input == null ? "" : input.trim();
 		if (text.isEmpty()) {
-			CreationWizard.sendError(p, cc, RPTexts.ERROR + "Type an alias, or " + RPTexts.WARN + CreationRules.SAME_AS_NAME
-					+ RPTexts.ERROR + " to show your character's real name.");
+			CreationWizard.sendError(p, cc, Texts.errorText("creation.type-alias-show-characters", "word", CreationRules.SAME_AS_NAME));
 			return;
 		}
 		String name = cc.getCharacter().getName();
@@ -179,10 +179,9 @@ public class SetterStage extends Stage{
 		}
 		if (same) cc.getCharacter().clearAlias();
 		else cc.getCharacter().setAlias(text);
-		String shown = same ? (name == null ? "your real name" : name) : cc.getCharacter().getAlias();
-		if (cc.getWizard() == null) RPTexts.title(p, " ", RPTexts.MUTED + "Others will see " + RPTexts.WARN + shown, 5, 50, 5);
-		if (cc.getWizard() == null) RPTexts.send(p, RPTexts.MUTED + "Others will see " + RPTexts.WARN + shown
-				+ RPTexts.MUTED + ". Change it later with " + RPTexts.COMMAND + "/char alias" + RPTexts.MUTED + ".");
+		String shown = same ? (name == null ? Texts.plain("creation.your-real-name") : name) : cc.getCharacter().getAlias();
+		if (cc.getWizard() == null) RPTexts.title(p, " ", Texts.line("creation.alias-shown-title", "shown", shown), 5, 50, 5);
+		if (cc.getWizard() == null) Texts.info(p, "creation.alias-shown", "shown", shown);
 		scheduleAdvance(p, cc);
 	}
 
@@ -194,25 +193,25 @@ public class SetterStage extends Stage{
 			return;
 		}
 		cc.getCharacter().setPersonaDescription(text);
-		if (cc.getWizard() == null) RPTexts.title(p, " ", RPTexts.MUTED + "Description saved", 5, 50, 5);
-		if (cc.getWizard() == null) RPTexts.send(p, RPTexts.MUTED + "Description saved (" + RPTexts.WARN + text.length() + RPTexts.MUTED + " characters).");
+		if (cc.getWizard() == null) RPTexts.title(p, " ", Texts.line("creation.description-saved-title"), 5, 50, 5);
+		if (cc.getWizard() == null) Texts.info(p, "creation.description-saved", "length", text.length());
 		scheduleAdvance(p, cc);
 	}
 
 	private void handleAge(String input, Player p, CharacterCreation cc) {
 		Integer age = parseAge(input);
 		if (age == null) {
-			CreationWizard.sendError(p, cc, RPTexts.ERROR + "Whole number only. e.g. " + RPTexts.WARN + "30" + RPTexts.ERROR + ".");
+			CreationWizard.sendError(p, cc, Texts.errorText("creation.age-whole-number"));
 			return;
 		}
 		if (age <= 0) {
-			CreationWizard.sendError(p, cc, RPTexts.ERROR + "Age must be greater than 0.");
+			CreationWizard.sendError(p, cc, Texts.errorText("creation.age-must-greater-than"));
 			return;
 		}
 
 		Race race = cc.getCharacter().getRace();
 		if (race == null) {
-			CreationWizard.sendError(p, cc, RPTexts.ERROR + "Pick a race first.");
+			CreationWizard.sendError(p, cc, Texts.errorText("creation.pick-race-first"));
 			return;
 		}
 
@@ -228,9 +227,8 @@ public class SetterStage extends Stage{
 		);
 		cc.getCharacter().setBirthday(birthday);
 		String formattedBirthday = FantasyCalendar.formatBirthday(birthday);
-		if (cc.getWizard() == null) RPTexts.title(p, " ", RPTexts.MUTED + "Age set to " + RPTexts.WARN + age, 5, 50, 5);
-		if (cc.getWizard() == null) RPTexts.send(p, RPTexts.MUTED + "Age set to " + RPTexts.WARN + age + RPTexts.MUTED + " (born "
-				+ RPTexts.WARN + formattedBirthday + RPTexts.MUTED + ").");
+		if (cc.getWizard() == null) RPTexts.title(p, " ", Texts.line("creation.age-set-title", "age", age), 5, 50, 5);
+		if (cc.getWizard() == null) Texts.info(p, "creation.age-set", "age", age, "birthday", formattedBirthday);
 		scheduleAdvance(p, cc);
 	}
 

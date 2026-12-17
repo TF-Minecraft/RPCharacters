@@ -22,6 +22,7 @@ import net.tfminecraft.rpcharacters.persona.PermissionGroupService;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.identity.DisplayIdentityService;
 import net.tfminecraft.rpcharacters.identity.MaskService;
 import net.tfminecraft.rpcharacters.chat.smart.SmartMessageService;
@@ -59,7 +60,7 @@ public final class ChatManager implements Listener {
 		PlayerData data = PlayerManager.get(player);
 		RPCharacter character = data != null ? data.getActiveCharacter() : null;
 		if (channel.requiresActiveCharacter() && character == null) {
-			Bukkit.getScheduler().runTask(RPCharacters.plugin, () -> RPTexts.send(player, Cache.chatNoCharacterMessage));
+			Bukkit.getScheduler().runTask(RPCharacters.plugin, () -> Texts.error(player, "chat.no-character"));
 			return;
 		}
 
@@ -98,7 +99,7 @@ public final class ChatManager implements Listener {
 			if (SpeechBubbleDebug.isEnabled() && channel.hasSpeechBubble()) {
 				SpeechBubbleDebug.logSkip("chat-dispatch", "channel toggled off for sender");
 			}
-			RPTexts.send(player, Cache.chatChannelCantUseWhenToggledOffMessage);
+			Texts.error(player, "chat.cant-use-when-toggled-off");
 			return;
 		}
 
@@ -106,7 +107,7 @@ public final class ChatManager implements Listener {
 			if (SpeechBubbleDebug.isEnabled() && channel.hasSpeechBubble()) {
 				SpeechBubbleDebug.logSkip("chat-dispatch", "missing use permission " + channel.getUsePermission());
 			}
-			RPTexts.send(player, RPTexts.ERROR + "You cannot use this chat channel.");
+			Texts.error(player, "chat.cannot-chat-channel");
 			return;
 		}
 
@@ -116,7 +117,7 @@ public final class ChatManager implements Listener {
 			if (SpeechBubbleDebug.isEnabled() && channel.hasSpeechBubble()) {
 				SpeechBubbleDebug.logSkip("chat-dispatch", "no active character");
 			}
-			RPTexts.send(player, Cache.chatNoCharacterMessage);
+			Texts.error(player, "chat.no-character");
 			return;
 		}
 
@@ -134,7 +135,7 @@ public final class ChatManager implements Listener {
 				SpeechBubbleDebug.logSkip("chat-dispatch", "on cooldown");
 			}
 			int remaining = ChatCooldownManager.get().getRemainingSeconds(player, channel.getId());
-			RPTexts.send(player, RPTexts.ERROR + "Wait " + RPTexts.WARN + remaining + RPTexts.ERROR + "s.");
+			Texts.denied(player, "chat.wait-s", "remaining", remaining);
 			return;
 		}
 
@@ -174,7 +175,7 @@ public final class ChatManager implements Listener {
 			SmartMessageService.deliver(chatEvent, channel, player);
 		} else {
 			if (chatEvent.getRecipients().isEmpty()) {
-				RPTexts.send(player, RPTexts.ERROR + "No one can hear you in this channel.");
+				Texts.error(player, "chat.no-one-hear-channel");
 				return;
 			}
 

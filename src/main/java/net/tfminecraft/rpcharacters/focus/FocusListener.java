@@ -14,7 +14,7 @@ import org.bukkit.inventory.ItemStack;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.tlibs.character.CharacterSessionStartEvent;
 import net.tfminecraft.tlibs.character.CharacterSessionEndEvent;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.tlibs.TLibs;
 
 public final class FocusListener implements Listener {
@@ -66,11 +66,11 @@ public final class FocusListener implements Listener {
 
         int added = service.restoreBy(player, restore.points);
         if (added < 0) {
-            RPTexts.send(player, RPTexts.ERROR + "You need an active character to restore focus.");
+            Texts.denied(player, "focus.need-active-character-restore");
             return;
         }
         if (added == 0) {
-            RPTexts.send(player, RPTexts.WARN + "Your focus is already full.");
+            Texts.denied(player, "focus.focus-already-full");
             return;
         }
         if (item.getAmount() <= 1) {
@@ -78,8 +78,7 @@ public final class FocusListener implements Listener {
         } else {
             item.setAmount(item.getAmount() - 1);
         }
-        RPTexts.send(player, RPTexts.SUCCESS + "+" + added + " focus " + RPTexts.MUTED + "("
-                + service.getPoints(player) + "/" + service.getMax() + ")");
+        Texts.success(player, "focus.focus", "added", added, "player", service.getPoints(player), "max", service.getMax());
         player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 0.8f, 1.0f);
     }
 

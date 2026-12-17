@@ -1,6 +1,7 @@
 package net.tfminecraft.rpcharacters.body;
 
 import java.util.ArrayDeque;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -12,6 +13,7 @@ import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /** Connection-local presentation; never changes the player's authoritative body or abilities. */
 final class SelectionPresentation implements AutoCloseable {
@@ -205,13 +207,17 @@ final class SelectionPresentation implements AutoCloseable {
         }
     }
 
+    private static String json(String key, long count) {
+        return GsonComponentSerializer.gson().serialize(Texts.part(key, "count", count));
+    }
+
     private void drain(Session session, boolean closing) {
         // A busy async producer must not monopolize the server thread. New gameplay chat waits behind this drain.
         for (int count = 0; count <= MAX_MESSAGES && sessions.get(session.player.getUniqueId()) == session; count++) {
             String json;
             synchronized (session) {
                 if (session.omitted > 0) {
-                    json = "{\"text\":\"" + session.omitted + " earlier messages omitted while choosing a character.\",\"color\":\"gray\"}";
+                    json = json("selection.messages-omitted", session.omitted);
                     session.omitted = 0;
                 } else if (!session.messages.isEmpty()) {
                     json = session.messages.removeFirst();
@@ -239,7 +245,7 @@ final class SelectionPresentation implements AutoCloseable {
                 session.state = State.LIVE;
                 sessions.remove(session.player.getUniqueId(), session);
             }
-            if (omitted > 0) transport.chat(session.player, "{\"text\":\"" + omitted + " later messages omitted during shutdown.\",\"color\":\"gray\"}");
+            if (omitted > 0) transport.chat(session.player, json("selection.messages-omitted-shutdown", omitted));
         } else {
             Bukkit.getScheduler().runTask(plugin, () -> {
                 try { drain(session, false); }

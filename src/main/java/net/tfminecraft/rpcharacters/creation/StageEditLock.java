@@ -5,7 +5,7 @@ import org.bukkit.entity.Player;
 import net.tfminecraft.rpcharacters.aspect.ArcanumRoll;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.utils.AgeFormatter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class StageEditLock {
 
@@ -13,8 +13,9 @@ public final class StageEditLock {
 
 	private StageEditLock() {}
 
-	public static final String SEALED_MESSAGE = RPTexts.ERROR
-			+ "The Aspect of Arcanum is bound to this character and can't be changed.";
+	public static String sealedMessage() {
+		return Texts.errorText("creation.aspect-arcanum-bound-character");
+	}
 
 	/**
 	 * Locked for good, whatever the lock-time, bypass permission or paid changes say: the
@@ -59,15 +60,15 @@ public final class StageEditLock {
 
 	public static String lockLore(Stage stage, RPCharacter character) {
 		if (isSealed(stage, character)) {
-			return RPTexts.ERROR + "Locked";
+			return Texts.errorText("creation.locked");
 		}
 		if (stage == null || character == null || stage.getLockTimeMs() < 0) {
 			return null;
 		}
 		long remaining = lockRemainingMs(stage, character);
 		if (remaining <= 0) {
-			return RPTexts.ERROR + "Locked";
+			return Texts.errorText("creation.locked");
 		}
-		return RPTexts.MUTED + "Will lock in: " + RPTexts.WARN + AgeFormatter.formatCountdown(remaining);
+		return Texts.line("creation.lock", "time", AgeFormatter.formatCountdown(remaining));
 	}
 }

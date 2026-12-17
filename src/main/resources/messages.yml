@@ -1,0 +1,1658 @@
+# The wording of every RPCharacters message.
+# Each text keeps its {placeholders}. Colours: <val> numbers and values, <accent> names and commands, <success>,
+# <error>, <warning>, <muted>, <text> for the normal grey, <b> bold, <i> italic.
+# An empty text ("") hides a message. A message can also be written with more settings:
+#   key: { text: "...", type: error, sound: none, channel: action_bar }
+# After an edit: /rpcharacter reload
+
+
+# Birthdays
+birthday:
+  no-character-found: "No character found."
+  invalid-birthday: "Invalid birthday."
+  select-race-before-setting: "Select a race before setting a birthday."
+  age-must-between-race: "Age must be between <val>{age_min}</val> and <val>{age_max}</val> for your race."
+
+# Character body commands for staff
+body-admin:
+  characters: "Characters of {name}:"
+  character: "- <val>{character}</val> id {id}, {status}, {body}"
+  no-items: "The body holds no items."
+  item-put: "Put {item} into {slot}. Body version is now {rev}."
+  item-taken: "Took {item} out of {slot} ({where}). Body version is now {rev}."
+  body: "<accent>{character}</accent> ({player}): body version <val>{rev}</val>, saved {saved} ({reason})."
+  can-change: "<success>The body can be changed now."
+  cannot-change: { text: "The body cannot be changed now: {reason}", sound: none }
+  slot: "{slot}: <val>{item}"
+  accessory-slot: "{slot} (accessory): <val>{item}"
+
+# Carried experience
+carried-exp:
+  waiting: "Your class can't level further yet, so <val>{carried_experience} EXP</val> from your other characters is waiting. It is added once your class can level, such as after you pick a subclass with <accent>/class</accent>."
+  added: "{added} carried EXP <text>from your other characters was added to your class."
+  usage-rpcharacter-admin-player: "Usage: <accent>/rpcharacter admin {subcommand} <player> <amount>"
+  not-online: { text: "{input} is not online.", sound: none }
+  amount-must-positive-number: { text: "The amount must be a positive number.", sound: none }
+  no-character-play-its: { text: "{player} has no character in play, or its class is being applied; nothing was carried.", sound: none }
+  carried-exp: "Carried {amount} EXP to {player}."
+
+# Help during character creation
+creation-help:
+  there-nothing-recap-right: { text: "There is nothing to recap right now.", sound: none }
+  stage: "Stage: <val>{stage}"
+  no-extra-information-stage: "No extra information for this stage."
+  spend-points-menu-then: "Spend your points in the menu, then click confirm."
+  points-left: "Points left: <val>{remaining}</val> of <val>{pool}"
+  highest-rank-per-attribute: "Highest rank per attribute: <val>{max}"
+  menu-reopens-itself-if: "The menu reopens by itself if you close it."
+  check-every-entry-menu: "Check every entry in the menu, then confirm to finish."
+  click-entry-redo-stage: "Click an entry to redo that stage."
+  skins-live-website-game: "Skins live on the website. In-game you swap with <accent>/rpcharacter wardrobe</accent>."
+  each-clue-must-characters: "Each clue must be <val>{min}</val> to <val>{max}</val> characters."
+  question: "Question <val>{number}</val> of <val>{count}"
+  type-answer-chat: "Type your answer in chat."
+  pick-options-menu-then: "Pick your options in the menu, then click confirm."
+  may-pick-them: "You may pick <val>{min}</val> to <val>{max}</val> of them."
+  must-pick: "You must pick <val>{min}</val>."
+  points-left-2: "Points left: <val>{points}</val> of <val>{initial_points}"
+  rpcharacter-next-move: "Use <accent>/rpcharacter next</accent> to move on."
+  rpcharacter-cancel-leave-preview: "Use <accent>/rpcharacter cancel</accent> to leave the preview."
+  rpcharacter-back-redo-stage: "Use <accent>/rpcharacter back</accent> to redo the stage before this one."
+  rpcharacter-cancel-start-over: "Use <accent>/rpcharacter cancel</accent> to start over."
+  line: "<bullet>{text}"
+
+# Hidden characters, for staff
+hide-admin:
+  character: "Character <val>{name}</val> ({player})"
+  usage: "Usage: <accent>/rpcharacter admin hide <player> [on|off]"
+  is-hidden: "{who} is hidden."
+  not-hidden: "{who} is not hidden."
+  already-hidden: "{who} is already hidden."
+  hidden: "{who} is now hidden from TAB and <accent>/players</accent>."
+  shown: "{who} is no longer hidden."
+
+# What a permadeath would cost
+permadeath-risk:
+  permadeath-risk: "<accent>Permadeath Risk:"
+  death-permadeath-zone: "On death in a permadeath zone:"
+  injury-count: "Injury count: <val>{injury_count}"
+  permakill-chance: "Permakill chance: <val>{chance_percent}%"
+  adds-per-injury: "Adds +{chance_per_injury}% per injury"
+  permakill-chance-0: "Permakill chance: <success>0%"
+  healing-injuries-may-become: "Healing injuries may become permanent on death."
+  surgery-treats-healing-injuries: "Surgery treats healing injuries only."
+  prosthetics-replace-some-permanent: "Prosthetics replace some permanent injuries."
+
+# Prison switching, for staff
+prison:
+  usage: "Usage: <accent>/rpcharacter admin prison <player> [character] [on|off]"
+  no-online-player-loaded: { text: "No online player with loaded characters named <val>{input}</val>.", sound: none }
+  prison-switching-switch-into: "Prison switching is on for <val>{character}</val> (<val>{player}</val>). They can switch into and out of this character without the switch cooldown."
+  prison-switching-off-normal: "Prison switching is off for <val>{character}</val> (<val>{player}</val>). The normal switch cooldown applies again."
+  prison-switch-them-any: "<val>{character}</val> is in prison. You can switch to and from them at any time without the character switch cooldown."
+  out-prison-character-switch: "<val>{character}</val> is out of prison. The character switch cooldown applies to them again."
+  no-living-character: { text: "No living character matching <val>{input}</val> for <val>{player}</val>.", sound: none }
+  no-active-character: { text: "No active character for <val>{player}</val>. Name the character.", sound: none }
+  not-saved: { text: "Could not save <val>{character}</val>, so prison switching was not changed. See the console.", sound: none }
+  not-saved-unknown: { text: "Could not save <val>{character}</val>. Its saved prison switching may be either value until it saves again. See the console.", sound: none }
+
+# Reviving, for staff
+revive:
+  could-not-find-players: { text: "Could not find that player's data.", sound: none }
+  character-not-dead: { text: "That character is not dead.", sound: none }
+  owner-must-online-revive: { text: "The owner must be online to revive a character.", sound: none }
+  revive-could-not-saved: { text: "The revive could not be saved; the character is still dead.", sound: none }
+  no-free-character-slots: { text: "{player} has no free character slots (<val>{alive}</val>/<val>{max}</val>).", sound: none }
+  estate-passed-not-finished: { text: "The estate of {character} has passed and has not finished moving:", sound: none }
+  character-revived-staff: "Your character <text>{character}</text> was revived by staff."
+  blocker: "<bullet>{blocker}"
+  force: "<error><b>[Force revive]</b></error> Parts not yet moved stay with the character."
+  revived: "Revived character <val>{character}</val> for <val>{player}</val>."
+  revived-forced: "Revived character <val>{character}</val> for <val>{player}</val>. Forced: parts not yet moved stay with the character."
+
+# Dice rolls. The roll itself is in rolls.yml
+roll:
+  only-players-roll-dice: { text: "Only players can roll dice.", sound: none }
+  usage-roll-max-attribute: "Usage: <accent>/roll [max|attribute] [+/-modifier]"
+  invalid-roll-maximum: { text: "Invalid roll maximum: <val>{input}", sound: none }
+  invalid-modifier: { text: "Invalid modifier: <val>{input}", sound: none }
+  not-permission-roll-dice: { text: "You do not have permission to roll dice.", sound: none }
+  invalid-roll-range: { text: "Invalid roll range.", sound: none }
+
+# Traits
+trait:
+  gained-trait: "You gained the trait {trait}."
+  lost-trait: "You lost the trait {trait}."
+  arcanum-awakens: "The perfection of the Arcanum awakens in you"
+
+# Realm wipe, for staff
+wipe:
+  could-not-read-realm: { text: "Could not read the realm id from TFMCWeb. Website wipe aborted.", sound: none }
+  website-wipe-target-realm: "Website wipe target: realm <accent>{realm}</accent>."
+  deletes-every-website-character: "This deletes every website character row for this realm, including pending donor creates."
+  type-rpcharacter-wipe-website: "Type <accent>/rpcharacter wipe website confirm</accent> within 30 seconds."
+  nothing-confirm: { text: "Nothing to confirm.", sound: none }
+  confirm-expired-run-wipe: { text: "Confirm expired. Run the wipe command again.", sound: none }
+  realm-changed-since-confirmation: { text: "The realm changed since confirmation. Run the wipe command again.", sound: none }
+  wiping-website-character-data: "Wiping website character data for realm {realm}…"
+  website-wipe-failed: { text: "Website wipe failed: <val>{error}", sound: none }
+  wiped-website-character-data: "Wiped website character data for realm {realm_id}."
+  removed-row-s-skin: "Removed {total} row(s) and {pngs_deleted} skin file(s)."
+  usage: "Usage: <accent>/rpcharacter wipe website [confirm]"
+
+# Kick screens
+kick:
+  leave: "See you next time."
+  needs-attention: "Your character data needs attention. Please contact staff."
+  storage: "Character storage is unavailable. Please contact staff."
+  not-loaded: "Your character data could not be loaded. Please contact staff."
+  needs-repair: "Your character records need repair. Please contact staff."
+  setup-failed: "Your character setup could not finish. Please reconnect or contact staff."
+  not-saved: "Your character could not be saved. Please contact staff."
+  storage-unavailable: "Character storage is unavailable. Please contact staff."
+
+# Used in several places
+common:
+  need-playtime-left: "Need <val>{time}</val> playtime. <val>{left}</val> left."
+  staff-error: { text: "{text}", sound: none }
+  staff-done: "{text}"
+  player-not-online: { text: "No online player called <val>{player}</val>.", sound: none }
+  no-active-character: { text: "<val>{player}</val> has no active character.", sound: none }
+
+# /rpcharacter
+command:
+  usage-rpcharacter-catalog-sync: "Usage: <accent>/rpcharacter catalog sync"
+  syncing-creation-catalog: "Syncing creation catalog…"
+  creation-catalog-synced-stages: "Creation catalog synced: stages={stages} races={races} traits={traits} classes={classes}"
+  usage-rpcharacter-pending-sync: "Usage: <accent>/rpcharacter pending sync"
+  pulling-pending-web-character: "Pulling pending web character creates…"
+  pending-sync-started-see: "Pending sync started (see console for results)."
+  usage-rpcharacter-reclaimkit-player: "Usage: <accent>/rpcharacter reclaimkit <player> <character_id> <kit_id>"
+  player-must-online: { text: "Player must be online: '{input}'.", sound: none }
+  usage-rpcharacter-resetkit-player: "Usage: <accent>/rpcharacter resetkit <player> <character_id> <kit_id>"
+  usage-rpcharacter-kit-id: "Usage: <accent>/rpcharacter kit <id>"
+  new-character-character-menu: "Use <accent>New character</accent> in the character menu."
+  dont-active-creator: { text: "You don't have an active creator.", sound: none }
+  cant-rpcharacter-next-stage: { text: "You can't use <accent>/rpcharacter next</accent> on this stage.", sound: none }
+  not-access-view-other: { text: "You do not have access to view other players' profiles.", sound: none }
+  busy-creating-character: { text: "You are busy creating a character.", sound: none }
+  busy-previewing-stage: { text: "You are busy previewing a stage.", sound: none }
+  usage-rpcharacter-stage-preview: "Usage: <accent>/rpcharacter stage preview <stageId>"
+  no-player-found: { text: "No player found.", sound: none }
+  no-class-id: { text: "No class by the id {new_class}.", sound: none }
+  draft-class-set-applies: "Draft class set to {class} (applies when creation finishes)"
+  draft-class-set: "Draft class for {player} set to {class}."
+  no-character: { text: "{player} has no character.", sound: none }
+  class-changed: "Your class was changed to {class}."
+  value-must-true-false: { text: "Value must be true or false.", sound: none }
+  player-data-not-loaded: { text: "Player data not loaded.", sound: none }
+  adult-set-staff: "18+ value for {player} changed to <val>{value}</val>."
+  adult-set: "18+ value changed to <val>{value}</val>."
+  removed-cooldown: "Removed cooldown for {player}."
+  character-switch-cooldown-skipped: "Your character switch cooldown was skipped."
+  usage-rpcharacter-adminmode-off: "Usage: <accent>/rpcharacter adminmode <on|off>"
+  clue-admin-mode-enabled: "Clue admin mode <success>enabled</success>. You can see all nearby clues at full clarity."
+  clue-admin-mode-disabled: "Clue admin mode <error>disabled</error>."
+  usage-rpcharacter-discordgate-player: "Usage: <accent>/rpcharacter discordgate <player> <on|off>"
+  no-online-player-found: { text: "No online player found: <val>{input}", sound: none }
+  discord-gate-survival-freeze: "Discord gate <success>ON</success> for {player} (Survival freeze; characters untouched)."
+  discord-gate-off: "Discord gate <error>OFF</error> for {player}."
+  permadeath-world-spawn-set: "Permadeath world spawn set to your current location."
+  cannot-injure-anyone-right: { text: "You cannot injure anyone right now.", sound: none }
+  usage-rpcharacter-injure-player: "Usage: <accent>/rpcharacter injure <player>"
+  staff-force-injure-rpcharacter: "Staff force injure: <accent>/rpcharacter admin injure <player> [character] [permanent]"
+  no-active-character: { text: "{player} has no active character.", sound: none }
+  no-trait-found-id: { text: "No trait found with the id {input}.", sound: none }
+  already-trait: { text: "{player} already has the trait {id}.", sound: none }
+  added-trait: "Added trait <val>{id}</val> to <val>{player}</val>."
+  does-not-trait: { text: "{player} does not have the trait {input}.", sound: none }
+  removed-trait: "Removed trait <val>{id}</val> from <val>{player}</val>."
+  no-active-character-2: { text: "You have no active character.", sound: none }
+  clues: "Clues for <val>{character}</val> ({player})"
+  progress: "Progress: <val>{progress}"
+  automatic-race-clue-included: "An automatic race clue is included in the leave-behind pool."
+  error-command-format: { text: "Error with command format.", sound: none }
+  usage-rpcharacter-placeclue-text: "Usage: <accent>/rpcharacter placeclue <text...>"
+  clue-text-cannot-empty: { text: "Clue text cannot be empty.", sound: none }
+  usage-rpcharacter-removeclue: "Usage: <accent>/rpcharacter removeclue"
+  no-placed-clues-within: "You have no placed clues within <val>{radius}</val> blocks."
+  removed-placed-clue-s: "Removed <val>{removed}</val> of your placed clue(s) nearby."
+  usage-rpcharacter-clearclues-radius: "Usage: <accent>/rpcharacter clearclues <radius>"
+  radius-must-number: { text: "Radius must be a number.", sound: none }
+  radius-must-greater-than: { text: "Radius must be greater than 0.", sound: none }
+  removed-spawned-clue-s: "Removed <val>{removed}</val> spawned clue(s) within <val>{radius}</val> blocks. Chest clue items were not affected."
+  usage-rpcharacter-tempalias-name: "Usage: <accent>/rpcharacter tempalias <name...>|clear"
+  cleared-session-temp-alias: "Cleared your session temp alias."
+  session-temp-alias-set: "Session temp alias set to <val>{name}</val>."
+  character-now-hidden-while: "Character <val>{character}</val> is now hidden. While you play it, other players do not see you in TAB or /players; you stay visible in the world."
+  character-no-longer-hidden: "Character <val>{character}</val> is no longer hidden."
+  usage-rpcharacter-admin-injure: "Usage: <accent>/rpcharacter admin <injure|permakill|strikes|tutorial|resetclasses|classpicks|carryexp|prison|hide|assignclass|releaseclass> …"
+  cannot-other-commands-when: { text: "You cannot use other commands when you have no character, only <accent>/rpcharacter</accent> (skins: <accent>/rpcharacter wardrobe</accent>)", sound: none }
+  catalog-sync-failed: { text: "Catalog sync failed: {error}", sound: none }
+  clue-line: "{number}. {clue}"
+  sethidden-usage: "Usage: <accent>/rpcharacter sethidden [slug] [clear]"
+  no-character-id: { text: "No character with id <val>{id}</val>.", sound: none }
+
+# /char
+char:
+  usage-alias-namecolour-gender: "Usage: <accent>/{label} <alias|namecolour|gender|description|profile|birthday|mail|override>"
+  unknown-subcommand-alias-namecolour: { text: "Unknown subcommand. Use alias, namecolour, gender, description, profile, birthday, or mail.", sound: none }
+  usage-mail-off: "Usage: <accent>/{label} mail [on|off]"
+  not-permission-change-alias: { text: "You do not have permission to change your alias.", sound: none }
+  usage-alias-name-clear: "Usage: <accent>/{label} alias <name...>|clear"
+  alias-cleared: "Alias cleared."
+  alias-set: "Alias set to <val>{alias}</val>."
+  not-permission-change-name: { text: "You do not have permission to change your name colour.", sound: none }
+  usage-namecolour-hex-hex: "Usage: <accent>/{label} namecolour <#hex> [<#hex>...]|clear"
+  name-colour-cleared: "Name colour cleared."
+  name-colour-updated: "Name colour updated."
+  not-permission-change-gender: { text: "You do not have permission to change your gender.", sound: none }
+  usage-gender: "Usage: <accent>/{label} gender <{options}>"
+  invalid-gender-allowed: { text: "Invalid gender. Allowed: <val>{options}", sound: none }
+  gender-set: "Gender set to <val>{value}</val>."
+  not-permission-change-description: { text: "You do not have permission to change your description.", sound: none }
+  usage-description-text-clear: "Usage: <accent>/{label} description <text...>|clear"
+  description-cleared: "Description cleared."
+  description-updated: "Description updated."
+  not-permission-change-birthday: { text: "You do not have permission to change your birthday.", sound: none }
+  usage-birthday-dd-mm: "Usage: <accent>/{label} birthday <DD.MM.YYYY>|clear"
+  birthday-cleared: "Birthday cleared."
+  invalid-birthday-fantasy-date: { text: "Invalid birthday. Use fantasy date format <val>DD.MM.YYYY</val>.", sound: none }
+  birthday-set: "Birthday set to <val>{birthday}</val>."
+  not-permission-view-character: { text: "You do not have permission to view character profiles.", sound: none }
+  player-not-found: { text: "Player not found.", sound: none }
+  not-permission-override-persona: { text: "You do not have permission to override persona fields.", sound: none }
+  usage-override-player-alias: "Usage: <accent>/{label} override <player> <alias|tempalias|gender|description|namecolour|birthday|playtime> <value...>"
+  player-no-active-character: { text: "That player has no active character.", sound: none }
+  unknown-field-alias-tempalias: { text: "Unknown field. Use alias, tempalias, gender, description, namecolour, birthday, or playtime.", sound: none }
+  cleared-alias: "Cleared alias for <val>{player}</val>."
+  set-alias: "Set alias for <val>{player}</val> to <val>{alias}</val>."
+  cleared-temp-alias: "Cleared temp alias for <val>{player}</val>."
+  set-temp-alias: "Set temp alias for <val>{player}</val> to <val>{name}</val>."
+  set-gender: "Set gender for <val>{player}</val> to <val>{value}</val>."
+  cleared-description: "Cleared description for <val>{player}</val>."
+  updated-description: "Updated description for <val>{player}</val>."
+  cleared-name-colour: "Cleared name colour for <val>{player}</val>."
+  updated-name-colour: "Updated name colour for <val>{player}</val>."
+  cleared-birthday: "Cleared birthday for <val>{player}</val>."
+  set-birthday: "Set birthday for <val>{player}</val> to <val>{birthday}</val>."
+  invalid-age-30h-1800s: { text: "Invalid age. Use <val>30h</val>, <val>1800s</val>, decimal hours, or <val>clear</val>.", sound: none }
+  set-account-age: "Set account age for <val>{player}</val> to <val>{time}</val>."
+  must-active-character: { text: "You must have an active character.", sound: none }
+  wait-s: "Wait <val>{remaining}</val>s."
+  invalid-hex-colour: { text: "Invalid hex colour: <val>{arg}", sound: none }
+  player-data-not-loaded: "Player data not loaded."
+  alias-cannot-empty: "Alias cannot be empty."
+  alias-contains-disallowed-character: "Alias contains disallowed character: <val>{character}"
+  name-cannot-empty: "Name cannot be empty."
+  colour-codes-not-allowed: "Colour codes are not allowed in character names. Use <accent>/char namecolour</accent> for display colour."
+  must-least-characters: "{label} must be at least {min} characters."
+  cannot-exceed-characters: "{label} cannot exceed {max} characters."
+  description-cannot-empty: "Description cannot be empty."
+  description-must-least-characters: "Description must be at least {min} characters."
+  description-cannot-exceed-characters: "Description cannot exceed {max} characters."
+  provide-least-one-hex: "Provide at least one hex colour."
+  up-colour-s-rank: "You can use up to <val>{max}</val> colour(s) with your rank."
+  mail-listed: "Your character is now listed as a mail recipient."
+  mail-unlisted: "Your character is no longer listed as a mail recipient."
+  alias-label: "Alias"
+  name-label: "Name"
+
+# Characters: menu messages, missing steps and limits
+character:
+  must-linked-discord-tfmc: { text: "You must be linked to Discord and in the TFMC server to play.", sound: none }
+  link-linkdiscord-then-run: { text: "Link with <accent>/linkdiscord</accent> (then run <accent>/linkdiscord <code></accent> in Discord).", sound: none }
+  if-left-discord-rejoin: "If you left Discord, rejoin within 1 hour to keep your link."
+  not-active-character: { text: "You do not have an active character!", sound: none }
+  create-one-rpcharacter-create: { text: "Create one with <accent>/rpcharacter create</accent>.", sound: none }
+  or-menu: { text: "Or do it through <accent>/rpcharacter menu</accent>.", sound: none }
+  add-clues-rpcharacter-clues: { text: "Add clues with <accent>/rpcharacter clues</accent>.", sound: none }
+  alive-characters-but-rank: { text: "You have <val>{alive}</val> alive characters but your rank allows <val>{max}</val>.", sound: none }
+  menu-command: "/rpcharacter menu"
+  not-fulfill-prerequisites-view: { text: "You do not fulfill the prerequisites to view those traits ({key})", sound: none }
+  could-not-find-players: { text: "Could not find that player's data.", sound: none }
+  character-slot-locked: { text: "This character slot is locked.", sound: none }
+  dont-free-character-slot: { text: "You don't have a free character slot!", sound: none }
+  cant-find-player-maybe: { text: "Can't find player, maybe they are offline?", sound: none }
+  cant-find-character: { text: "Can't find character.", sound: none }
+  no-free-character-slots: { text: "{player} has no free character slots (<val>{alive}</val>/<val>{max}</val>).", sound: none }
+  discord-required: "Discord required"
+  no-character: "No character"
+  more-clues-needed: "More clues needed"
+  too-many-characters: "Too many characters"
+  class-changed: "Your class was changed to {class}."
+  cannot-more-than-clues: "You cannot have more than {max} clues."
+  already-clue-like: "You already have a clue like that."
+  moved-out-of-block: "You logged in inside a block, so you were moved to a safe spot nearby."
+
+# Character creation
+creation:
+  unknown-stage-id: { text: "Unknown stage id.", sound: none }
+  could-not-preview-stage: { text: "Could not preview that stage.", sound: none }
+  next-command: "/rpcharacter next"
+  stage-type-cannot-previewed: { text: "That stage type cannot be previewed.", sound: none }
+  stage-preview-confirm-rpcharacter: "Stage preview: <val>{stage}</val>. Confirm or <accent>/rpcharacter cancel</accent> to exit."
+  could-not-open-editor: { text: "Could not open editor for that choice.", sound: none }
+  last-refund-hasnt-gone: { text: "Your last refund hasn't gone through yet. Try again after you rejoin.", sound: none }
+  choice-cannot-edited-summary: { text: "That choice cannot be edited from the summary.", sound: none }
+  missing-clues: { text: "Missing clues.", sound: none }
+  name-not-set: { text: "Name not set.", sound: none }
+  class-not-set: { text: "Class not set.", sound: none }
+  race-not-set: { text: "Race not set.", sound: none }
+  age-not-set: { text: "Age not set.", sound: none }
+  description-not-set: { text: "Description not set.", sound: none }
+  edit-later-rpcharacter-edit: "Edit later with <accent>/rpcharacter edit</accent>."
+  stage-preview-ended: "Stage preview ended."
+  class-set-back: { text: "Your class was set back to {class}.", sound: none }
+  finished: "Finished!"
+  character-created: "Character {character} created!"
+  there-no-previous-stage: "There is no previous stage."
+  cancelled: "Cancelled!"
+  character-creation-cancelled: "Character creation cancelled."
+  aspect-arcanum-bound-character: "The Aspect of Arcanum is bound to this character and can't be changed."
+  locked: "Locked"
+  lock: "Will lock in: <val>{time}"
+  attributes-set: "Attributes set."
+  spend-all-attribute-points: "Spend all {pool} attribute points ({remaining} left)."
+  missing-attribute-trait-check: "Missing attribute trait {trait} — check attributes-traits.yml."
+  all-clues-saved-wait: "All clues saved. Wait for the next prompt."
+  clue-saved: "Clue <val>{count}</val>/<val>{needed}</val> saved."
+  clue-saved-title: "Clue <val>{count}</val>/<val>{needed}</val> saved."
+  answer-saved-wait-next: "Answer saved. Wait for the next prompt."
+  wrong-answer: { text: "Wrong answer.", sound: none }
+  question: "Question {number}"
+  correct: "Correct!"
+  race-set: "Race set to {race}."
+  added-trait: "Added trait {trait}."
+  class-chosen: "Class set to {item}."
+  need-least: "Need at least {min}."
+  cannot-afford-trait: "Cannot afford this trait."
+  selection-no-longer-available: "Selection is no longer available; reopen this stage."
+  already-saved-wait-next: "Already saved. Wait for the next prompt."
+  write-yes-or-no: { text: "Write <val>yes</val> or <val>no</val>.", sound: none }
+  value-set: "{what} set to <val>{value}</val>."
+  alias-shown: "Others will see <val>{shown}</val>. Change it later with <accent>/char alias</accent>."
+  description-saved: "Description saved (<val>{length}</val> characters)."
+  age-set: "Age set to <val>{age}</val> (born <val>{birthday}</val>)."
+  real-age-set-18: "Real age set to <val>18+"
+  real-age-set-below: "Real age set to <val>below 18</val>."
+  letters-spaces-apostrophes-hyphens: "Letters, spaces, apostrophes, hyphens and full stops only."
+  value-set-title: "{what} set to <val>{value}</val>."
+  type-alias-show-characters: "Type an alias, or <val>{word}</val> to show your character's real name."
+  alias-shown-title: "Others will see <val>{shown}</val>."
+  description-saved-title: "Description saved"
+  age-whole-number: "Whole numbers only, such as <val>30</val>."
+  age-must-greater-than: "Age must be greater than 0."
+  pick-race-first: "Pick a race first."
+  age-set-title: "Age set to <val>{age}</val>."
+  already-active-character-session: { text: "You already have an active character session.", sound: none }
+  busy-previewing-stage: { text: "You are busy previewing a stage.", sound: none }
+  no-active-character-edit: { text: "You have no active character to edit.", sound: none }
+  unknown-edit-option: { text: "Unknown edit option.", sound: none }
+  class-bound-character-cant: { text: "Your class is bound to your character and can't be changed.", sound: none }
+  choice-locked-no-longer: { text: "That choice is locked and can no longer be edited.", sound: none }
+  busy-creating-character: { text: "You are busy creating a character.", sound: none }
+  chat-blocked-during-character: { text: "Chat is blocked during character creation.", sound: none }
+  type-rpcharacter-help-guidance: "Type <accent>/rpcharacter help</accent> for guidance on this stage."
+  dont-active-creator: { text: "You don't have an active creator.", sound: none }
+  clue-input-cancelled: "Clue input cancelled."
+  preview-one-stage-only: { text: "Preview is one stage only. Confirm or cancel to exit.", sound: none }
+  cannot-increase: { text: "Cannot increase {attr}.", sound: none }
+  cannot-decrease: { text: "Cannot decrease {attr}.", sound: none }
+  wait-character-selection-finish: "Wait for character selection to finish loading."
+  dont-free-character-slot: "You don't have a free character slot!"
+  cooldown-switching-characters: "You are on cooldown from switching characters."
+  one-more-incompatible-traits: "You have one or more incompatible traits."
+  cannot-make-any-more: "Cannot make any more selections."
+  lacking-requirements: "Lacking requirements."
+  trait-dependent-trait-remove: "Your trait {trait} is dependent on this trait, remove that first!"
+  help-title: "Character creation"
+  step-unavailable: "That step is not available to this character."
+  slot-taken: "No free character slot. A web create may have taken it."
+  your-real-name: "your real name"
+
+# Character creation checks
+creation-rules:
+  name-may-only-letters: "Name may only use letters, spaces, apostrophes, hyphens and full stops."
+  age-must-between-race: "Age must be between {min} and {max} for your race."
+  unknown-class: "Unknown class: {class}"
+  cannot-more-than-clues: "You cannot have more than {max} clues."
+  each-clue-must-characters: "Each clue must be {min} to {max} characters."
+  duplicate-clue: "Duplicate clue: {text}"
+  needs-least-clues: "Needs at least {count} clues."
+  race-not-offered: "{race} cannot be picked at creation."
+  not-available-character: "{trait} is not available to this character."
+  pick-traits: "Pick {min} to {max} {kind} traits."
+  traits-cost-more-than: "Your {kind} traits cost more than {points} points."
+  attribute-ranks-must-bought: "Attribute ranks must be bought in order: {rank}"
+  spend-exactly-attribute-points: "Spend exactly {points} attribute points (spent {spent})."
+  cannot-combined: "{trait} cannot be combined with {other}."
+  needs: "{trait} needs {needed}."
+  needs-account-least-hours: "{trait} needs an account at least {hours} hours old."
+  not-at-creation: "{trait} cannot be picked at creation."
+  and: "and"
+  or: "or"
+
+# Character creation screens
+wizard:
+  review-character: "Review your character"
+  step: "Step {number} of {count}"
+  answer: "Your answer"
+  back-review: "Back to review"
+  back: "Back"
+  create-character: "Create character"
+  save-review: "Save and review"
+  next: "Next"
+  cancel-creation: "Cancel creation"
+  eighteen-question: "<val>Are you 18 or older in real life?"
+  eighteen-note: "This controls age-restricted RP. Lying results in a permanent ban with no appeal."
+  alias-name-other-players: "<val>Your alias is the name other players see: TAB, chat and /faction list."
+  characters-real-name-stays: "Your character's real name stays hidden until you share it in roleplay."
+  type-nickname-title-type: "Type a nickname or title, or type {word} to show your real name. Change it later with /char alias."
+  appearance-manner-characters: "Appearance and manner · {min}–{max} characters"
+  age: "Age"
+  gender-optional: "Gender (optional)"
+  choices-page: "Choices page {page} of {pages}"
+  maximum-rank-reached: "Maximum rank reached."
+  disabled-because-costs-available: "Disabled because it costs {cost}; {left} available."
+  already-rank-zero: "Already at rank 0."
+  rank: "<val>Rank {rank}"
+  spent: "<accent>{points} spent"
+  reset: "Reset"
+  balanced: "Balanced"
+  clues-characters-each: "{count} clues · {min}–{max} characters each"
+  clue: "Clue {number}"
+  preview-name: "Preview name"
+  edit-colours: "Edit colours"
+  name-preview: "Name preview"
+  back-name: "Back to name"
+  default-colour: "Default colour"
+  solid-colour: "Solid colour"
+  gradient: "Gradient"
+  custom-hex: "Custom hex"
+  hex-hint: "Up to {max} hex colours, separated by spaces"
+  hex-colours: "Hex colours"
+  colour: "Colour"
+  start-colour: "Start colour"
+  end-colour: "End colour"
+  preview: "Preview"
+  change-style: "Change style"
+  colours: "Use colours"
+  name-colour: "<accent>Name colour"
+  six-digit-hex-colours: "Use six-digit hex colours in the custom colour field."
+  gender-may-contain-letters: "Gender may contain letters, numbers, spaces and - _ . ', up to 24 characters."
+  edit: "<accent>[Edit]"
+  edit-hover: "Edit {stage}"
+  review-page: "Review page {page} of {pages}"
+  not-confirmed: "Not confirmed"
+  same-as-real-name: "Same as the real name"
+  under-18: "Under 18"
+  none: "None"
+  completed: "Completed"
+  wrong-answer-try-again: "Wrong answer. Try again."
+  point-budget-cannot-fit: "This point budget cannot fit the rank limits."
+  review-before-creating-character: "Review {stage} before creating your character."
+  pick-race: "Pick a race."
+  discard-character: "<accent>Discard this character?"
+  unfinished-choices-lost: "Your unfinished choices will be lost."
+  keep-creating: "Keep creating"
+  discard-draft: "Discard draft"
+  character-clues: "Character clues"
+  maximum-age: "Maximum age: {age}"
+  incompatible: "Incompatible with: {names}"
+  review-title: "<accent>Review your character"
+  option-cost: "<accent> · {cost}"
+  choose: "Choose…"
+  choose-exactly: "Choose {count} · {picked} selected"
+  choose-up-to: "Choose up to {count}"
+  points-total: "<accent>{points}"
+  option-conflicts: "Disabled because it conflicts with {names}."
+  option-requires: "Disabled because it requires {names}."
+  option-requires-one: "Disabled because it requires one of {names}."
+  option-too-expensive: "Disabled because it costs {cost}; {left} remain."
+  option-picks-filled: "Disabled because all {count} picks are filled. Untick a choice first."
+  option-disabled: "Disabled because: {reason}"
+  option-unavailable: "Disabled because this trait is unavailable."
+  previous-choices: "<accent>Previous choices"
+  more-choices: "<accent>More choices"
+  previous-entries: "<accent>Previous entries"
+  more-entries: "<accent>More entries"
+  points-assigned: "<success>All points assigned"
+  points-over: "<error>{points} over budget"
+  points-left: "<accent>{points} left"
+  rank-upgrade: "Upgrade {attribute} to rank {rank}\nCosts {points}"
+  rank-reduce: "Reduce {attribute} to rank {rank}\nRefunds {points}"
+  point: "1 point"
+  points: "{count} points"
+  gender-line: "Gender: {gender}"
+  gender-none: "Unspecified"
+  remove-option: "Remove {option}"
+  requires-all: "Requires all: {names}"
+  requires-one: "Requires one: {names}"
+  age-format: "{label}: {age} years"
+  points-unspent: "Spend the remaining {points}."
+  choose-yes-no: "Choose Yes or No."
+  answer-yes: "Yes"
+  answer-no: "No"
+
+# Character selection screen
+selection:
+  link-discord-play: "<accent>Link Discord to play"
+  get-discord-link-code: "Get your Discord link code"
+  new-character: "New character"
+  create-title: "<accent><b>Create a new character</b>"
+  choose-name-class-race: "Choose a name, class and race.\nReview your choices before you begin."
+  new-starts-cooldown: "<warning>Playing your new character starts your {length} character switch cooldown."
+  play: "<accent><b>▶ Play</b>"
+  play-disabled: "<muted>▶ Play"
+  play-as: "Play as {character}"
+  start-new-character: "Start a new character"
+  memorials-link: "Memorials ({count})"
+  memorials-hover: "Characters who have died or gone missing"
+  title: "<accent><b>Choose your character</b>"
+  no-memorials: "No memorials."
+  page: "<muted>Page {page} of {pages}"
+  newer: "<val>‹ Newer"
+  older: "<val>Older ›"
+  back: "<accent><b>Back</b>"
+  back-characters: "Back to your characters"
+  background-title: "<val><b>{character}'s background</b>"
+  clues-title: "<val><b>{character}'s clues</b>"
+  end-sure: "<warning>Are you sure? This cannot be undone."
+  end-warning: "{name} will die and move to Memorials. Only staff can bring them back."
+  end-good: "<warning><b>End for good</b>"
+  end-good-hover: "Kill {name} now"
+  end-character: "<warning><b>End character</b>"
+  end-title: "<val><b>End {name}?</b>"
+  others: "another character"
+  others-including: "another character, including {character},"
+  switch-warning: "<warning><b>⚠ Switching starts your {length} character switch cooldown.</b>"
+  switch-terms: "For {length} after you switch to {name}, you can't switch to {others} or create a new one."
+  switch: "<warning><b>Switch</b>"
+  switch-hover: "Play as {name} and start the cooldown"
+  switch-title: "<val><b>Switch to {name}?</b>"
+  names-and: "{names} and {last}"
+  leave: "Leave"
+  disconnect-server: "Disconnect from the server"
+  next-character: "Next character"
+  previous-character: "Previous character"
+  new-character-selected: "<accent><u><b>New character</b></u>"
+  character-slots-used: "{count} of {max} character slots used"
+  no-free-character-slot: "No free character slot"
+  new-character-available: "New character available in {time}"
+  pouch-bank-unavailable: "Pouch and bank: unavailable"
+  pouch-bank: "Pouch: {pouch} • Bank: {bank}"
+  prison-no-switch-cooldown: "In prison: no switch cooldown"
+  background: "Background"
+  read-s-background: "Read {character}'s background"
+  traits: "Traits"
+  clues: "Clues"
+  end-link: "<warning>End character"
+  end-link-hover: "Kill this character for good"
+  no-clues-yet: "No clues yet."
+  born: "Born {born}"
+  played: "Played {time}"
+  last-played-1h-ago: "Last played <1h ago"
+  last-played-ago: "Last played {time} ago"
+  missing: "Missing"
+  deceased: "Deceased"
+  unnamed: "Unnamed"
+  age: "Age {age}"
+  character-no-longer-played: "That character can no longer be played."
+  character-already-gone: "That character has already gone."
+  something-went-wrong-check: "Something went wrong. Check Memorials before trying again."
+  died-find-them-memorials: "{character} has died. You can find them in Memorials."
+  character-could-not-ended: "That character could not be ended."
+  accounts-character-data-needs: "This account's character data needs attention first."
+  accounts-character-bodies-not: "This account's character bodies are not fully set up yet."
+  player-playing-character-right: "The player is playing this character right now."
+  characters-body-still-player: "This character's body is still on the player (playing, or not saved back since a crash or a death). It can be changed once they leave it."
+  player-joining-entering-character: "The player is joining or entering a character right now. Try again in a moment."
+  character-data-still-loading: "Character data is still loading."
+  tfmc-resource-pack-still: "The TFMC resource pack is still loading."
+  character-cannot-played: "This character cannot be played."
+  finish-cancel-character-creation: "Finish or cancel character creation first."
+  link-discord-account-before: "Link your Discord account before playing."
+  current-roleplay-situation-must: "Your current roleplay situation must finish first."
+  saved-body-needs-recovery: "Your saved body needs recovery. Please contact staff."
+  switch-cooldown: "You can switch in {days}d {hours}h {minutes}m. You can resume your current character."
+  character-needs-attention-choose: "This character needs attention. Choose another character or contact staff."
+  character-could-not-entered: "Your character could not be entered yet. If a resource pack is loading, wait for it to finish and try again."
+  blocked-dead: "You cannot change character while dead."
+  character-still-loading: "Your character is still loading."
+  dismount-before-returning-character: "Dismount before returning to character selection."
+  land-before-returning-character: "Land before returning to character selection."
+  finish-cancel-character-editing: "Finish or cancel character editing first."
+  finish-duel-first: "Finish your duel first."
+  finish-fight-first: "Finish your fight first."
+  cannot-leave-battle-character: "You cannot leave a battle for character selection."
+  hurt: "You were hurt, so you stay with your character."
+  choose-before-chat: "Choose a character before chatting."
+  choose-before-command: "Choose a character before using commands. Use /rpcharacter menu to reopen selection."
+  memorials-title: "<val><b>Memorials</b>"
+  new-character-hover: "Create a new character"
+  blocked-knocked-out: "You cannot change character while knocked out."
+  day: "1 day"
+  days: "{count} days"
+  day-long: "{count}-day"
+  end-too-soon: "Take a moment. Press End for good again to confirm."
+  cooldown-changed: "Your cooldown has changed. Check it before switching."
+  portrait-loading: "Loading portrait…"
+  portrait-none: "No portrait"
+  starts-cooldown: "Starts your {length} character switch cooldown"
+  create: "<accent><b>Create character</b>"
+  create-blocked: "<muted><b>Create character</b>"
+  jailed-one: "{characters} is in prison, so you can still switch to them during the cooldown."
+  jailed-many: "{characters} are in prison, so you can still switch to them during the cooldown."
+  clues-needed: "{count} more needed."
+  moved: "You moved, so you stay with your character."
+  notice: { text: "{text}", sound: none }
+  menu-closed: "Use <accent>/rpcharacter menu</accent> to return when you have finished."
+  already-returning: { text: "You are already returning to character selection.", sound: none }
+  returning: "Returning to character selection in <val>{seconds}</val> seconds. Stand still."
+  countdown: "Character selection in <val>{seconds}</val>..."
+  busy: { text: "Your character is busy. Try again in a moment.", sound: none }
+  messages-omitted: "{count} earlier messages omitted while choosing a character."
+  messages-omitted-shutdown: "{count} later messages omitted during shutdown."
+
+# Resource pack screen before character selection
+pack-gate:
+  entering-character-selection: "<accent>Entering character selection"
+  another-plugin-delaying-room: "Another plugin is delaying room entry. Retrying automatically…"
+  leave: "Leave"
+  resource-pack-did-not: "The resource pack did not finish loading."
+  preparing-textures-models-sounds: "Preparing textures, models and sounds…"
+  enable-server-resource-packs: "Enable server resource packs in your server settings, then try again."
+  accept-resource-pack-when: "Accept the resource pack when Minecraft asks.\nCharacter selection will open automatically."
+  retry: "Retry"
+  failed-title: "<warning>Could not load TFMC"
+  loading-title: "<accent>Loading TFMC"
+
+# Character menus
+menu:
+  character-info: "Character Info"
+  clue: "Clue #{number}"
+  click-remove: "<error>Click to remove"
+  add-clue: "<success>Add Clue"
+  click-type-new-clue: "Click to type a new clue in chat"
+  clue-minimum-met: "Minimum met. Extra clues optional up to <val>{max}"
+  clue-limit-reached: "Clue limit reached"
+  cannot-more-than-clues: "You cannot have more than <val>{max}</val> clues."
+  edit-character: "Edit Character"
+  creation-summary: "Creation Summary"
+  done: "<success>Done"
+  close-editor: "Close the editor."
+  complete-all-required-choices: "Complete all required choices and clues first."
+  click-create-character: "Click to create your character."
+  character-clues: "Character Clues"
+  clues: "<accent>Clues ({count}/{needed}):"
+  no-clues-yet: "No clues yet."
+  rpcharacter-clues: "<accent>/rpcharacter clues"
+  trait-list: "Trait List"
+  dead-characters: "Dead Characters"
+  character-menu: "Character Menu"
+  selection: "{label} Selection"
+  attributes: "Attributes"
+  points-remaining: "Points remaining: <val>{remaining} / {pool}"
+  spend-exactly-points: "Spend exactly {pool} points."
+  max-per-attribute: "Max +{max} per attribute."
+  cost-1-2-4: "Cost: 1 → 2 → 4 → 8 per rank."
+  confirm-blocked: "<error>Confirm"
+  spend-all-points-first: "Spend all points first ({remaining} left)."
+  already-0: "Already at 0."
+  refund-point-s: "Refund {amount} point(s)."
+  decrease: "<error>Decrease {label}"
+  max-rank-reached: "Max rank reached."
+  next-rank-costs: "Next rank costs {cost}."
+  not-enough-points: "<error>Not enough points."
+  increase: "<success>Increase {label}"
+  current-rank: "Current rank: +{rank} / +{max}"
+  next-costs: "Next costs {amount}."
+  points-left: "Points left: <val>{remaining}"
+  confirm-action: "Confirm Action"
+  kill: "<error>Kill {name}?"
+  cannot-undone: "This cannot be undone"
+  kill-staff-only: "Only staff can reverse this"
+  switch: "<success>Switch to {name}?"
+  put-cooldown-switching-again: "You will be put on cooldown from switching again"
+  revive: "<success>Revive {name}?"
+  keep-choice: "Keep your {label}"
+  keep-refund: "and get <val>{amount}</val> back"
+  cancel-creation: "<error>Cancel Creation"
+  cancel-current-character-creation: "Cancel the current character creation"
+  not-reversible: "<error>This is not reversible!"
+  cancel-edit: "Cancel the edit"
+  kill-character: "<error>Kill Character"
+  kill-explained: "This will kill the character"
+  kill-memorial: "and add it to the list of dead characters"
+  class: "<accent>Class"
+  will: "<accent>Will"
+  will-hint: "Click to name or change your heir"
+  switch-character: "<success>Switch to Character"
+  switch-explained: "This will switch you to this character"
+  character-background: "Character Background"
+  background: "<accent>Background:"
+  character-traits: "Character Traits"
+  traits: "<accent>Traits:"
+  profession-exp: "<accent>Profession EXP:"
+  click-trait-details: "Click for trait details"
+  time-remaining: "Time remaining: <val>{time}"
+  fuel: "Fuel: <val>{fuel}"
+  effects: "<accent>Effects:"
+  3s: "{replace}: {amplifier} (3s)"
+  no-direct-effects: "No direct effects"
+  character: "Character: <val>{name}"
+  display: "Display: <val>{display}"
+  name: "Name: <val>{name}"
+  gender: "Gender: <val>{gender}"
+  age: "Age: <val>{age}"
+  birthday: "Birthday: <val>{birthday}"
+  status: "Status: <val>{status}"
+  created: "Created: <val>{time}"
+  id: "Id: <val>{id}"
+  hidden-tab-list: "Hidden from TAB/list"
+  description: "<accent>Description:"
+  click-details: "Click for details"
+  over-slot-limit: "<error>Over slot limit."
+  cooldown: "You are on cooldown: <val>{time}"
+  dead-characters-count: "Dead Characters: <val>{count}"
+  click-view-dead-characters: "Click to view dead characters"
+  empty-slot: "<accent>Empty Slot"
+  click-create-new-character: "Click to create a new character"
+  slot-locked: "<error>Locked"
+  restore-character-alive-status: "Restore this character to alive status"
+  owner-slots: "Owner slots: <val>{alive}</val>/<val>{max}"
+  owner-no-free-character: "Owner has no free character slots"
+  slots: "Slots: <val>{alive}</val>/<val>{max}"
+  character-profile: "<accent>Character profile of {player}"
+  member: "Member for: <val>{time}"
+  real-age-18: "Real Age: <val>18+"
+  real-age-below-18: "Real Age: below 18"
+  confirm-2: "<success>Confirm"
+  requires-all-these: "<accent>Requires all of these:"
+  requires-least-one-these: "<accent>Requires at least one of these:"
+  mutually-exclusive: "<accent>Mutually Exclusive with:"
+  cost: "Cost: <val>{cost}"
+  requires-arcane-fuel-stay: "<accent>Requires arcane fuel to stay powered."
+  unspent-points: "Unspent Points: <val>{points}"
+  selected: "<success>Selected"
+  click-open-class-picker: "Click to open the class picker"
+  locked: "Locked"
+  click-change: "Click to change"
+  not-set: "Not set"
+  not-selected: "Not selected"
+  click-choose-class-subclass: "Click to choose your class or subclass"
+  cannot-offhand-two-handed: "Cannot use the offhand or two-handed items."
+  requires-higher-rank: "Requires a higher rank"
+  requires-least: "Requires at least {rank}"
+  confirm-character: "<success>Confirm character"
+  cannot-confirm-yet: "<error>Cannot confirm yet"
+  unnamed-stage: "Character"
+  this-character: "this character"
+  heir-named: "An heir is named"
+  no-heir-named: "No heir is named"
+  revive-character: "<success>Revive character"
+  cannot-revive: "Cannot revive"
+
+# Classes
+class:
+  uses-free-path-switch: "Uses your free path switch for <val>{time}</val>."
+  free-path-switch-again: "Free path switch again in <val>{time}</val>."
+  class-didnt-change-so: "Your class didn't change, so {amount} went back to your {account}."
+  class-change-refund-couldnt: "Your {amount} class change refund couldn't go through yet. It will be retried when you next join."
+  now: "You are now a <val>{name}</val>."
+  class-picks-turned-off: "Class picks are turned off on this server."
+  need-active-character-pick: "You need an active character to pick a class."
+  finish-character-session-first: "Finish your character session first."
+  class-cant-picked: "That class can't be picked."
+  class-bound-character-cant: "Your class is bound to your character and can't be changed."
+  already: "You are already a {name}."
+  unlocks-level: "{name} unlocks at level {level}."
+  cant-pay-class-change: "You can't pay for a class change right now. Try again later."
+  changing-class-costs-dont: "Changing your class costs {amount}. You don't have that much in your pouch or the bank."
+  class-picks-free: "Class picks: <val>Free"
+  first-subclass-free: "First subclass: <val>Free"
+  other-picks: "Other picks: <val>{amount}"
+  class-changes: "Class changes: <val>{amount}"
+  then: "Then: <val>{amount}"
+  staff-reset: "Staff reset your class picks: class and subclass changes are free <val>{window}</val>."
+  staff-freed-subclass: "Staff made your next subclass pick free."
+  not-changed: "Your class couldn't be changed right now. Try again in a moment."
+  not-changed-not-charged: "Your class couldn't be changed right now. Try again in a moment. You were not charged."
+  now-paid: "You are now a <val>{name}</val>. Paid <accent>{amount}</accent> from your {account}."
+  changes-free-for: "Class changes: <success>Free</success> for <val>{time}"
+  changes-free: "Class changes: <success>Free"
+  path-switch-in: "Path switch: Free in <val>{time}"
+  path-switch-free: "Path switch: <success>Free now"
+  free: "Free"
+
+# Class menu
+class-menu:
+  classes: "Classes"
+  subclasses: "Subclasses"
+  no-subclasses-available: "No subclasses available"
+  choose-base-class-subclasses: "Choose a base class with subclasses first."
+  close: "Close"
+  subclass: "Subclass of {class}"
+  current-class: "Your current class"
+  unlocks-level: "Unlocks at level {level}"
+  class-via: "Your class, via {name}"
+  picking-removes-subclass: "Picking it removes your {name} subclass."
+  cost: "Cost: <val>{amount}"
+  click-again-confirm: "Click again to confirm"
+  click-choose: "Click to choose"
+  level: "Level: <val>{level}"
+  class: "Your Class"
+  choose-base-class: "Choose a base class."
+  view-subclasses: "View subclasses of your current class."
+  class-name: "Class: <val>{class}"
+  no-class: "None"
+  title: "Class Selection"
+  subclass-title: "Subclass Selection"
+
+# Class commands for staff
+class-admin:
+  class-payment-still-being: "{who} has a class payment still being settled. Try again in a moment."
+  there-no-class-stage: { text: "There is no class stage in stages.yml to reset.", sound: none }
+  there-no-class-paid: { text: "There is no class paid-change rule in config.yml, so class changes always cost {amount}.", sound: none }
+  count-must-whole-number: { text: "The count must be a whole number from 0 up.", sound: none }
+  class: "{who}: class <val>{class_name}"
+  class-changes-cost: "Class changes cost: <val>{amount}"
+  paid-class-changes-next: "Paid class changes: <val>{paid}</val>, next paid change costs <val>{amount}"
+  character: "Character <val>{name}</val> ({player})"
+  resets-class-picks-every: "This resets class picks for every character. Class and subclass changes become free {window}, paid change prices start over, and the first subclass is free again. Offline characters get this when they next join."
+  run-rpcharacter-admin-confirm: "Run <accent>/rpcharacter admin {subcommand} confirm</accent> to do it."
+  could-not-save-nothing: { text: "Could not save {file}. Nothing was reset; see the console.", sound: none }
+  class-picks-reset-online: "Class picks reset. {online} online characters can change class and subclass for free {window}. Offline characters get this when they next join."
+  usage-rpcharacter-admin-player: "Usage: <accent>/rpcharacter admin {subcommand} <player> <classId>"
+  no-online-player-active: { text: "No online player with an active living character named <val>{input}</val>.", sound: none }
+  no-class-id: { text: "No class by the id <val>{id}</val>.", sound: none }
+  attribute-points-total-unspent: "{player} attribute points: {holder} total <success>{before_total} → {after_total}</success>, unspent now <success>{unspent}</success> (spent on character: <success>{spent}</success>, mmo pool: <success>{mmo_pool}</success>)"
+  allocation: "Allocation: <val>{breakdown}"
+  class-skill-spend: "Class {id} skill spend: {breakdown}"
+  stripped-foreign-skills: "Stripped foreign skills: <val>{options}"
+  picks-usage: "Usage: <accent>/rpcharacter admin classpicks <player> [reset|freesubclass|paid <count>]"
+  picks-reset: "{who} can change class and subclass for free {window}. Paid change prices start over and the next subclass is free."
+  subclass-freed: "{who} gets its next subclass pick for free."
+  paid-count-set: "{who} has <val>{count}</val> paid class changes. The next paid change costs <val>{amount}</val>."
+  free-changes-closed: "Free class changes: <val>no, window closed"
+  free-changes-for: "Free class changes: <val>for {time}"
+  free-changes-always: "Free class changes: <val>always"
+  subclass-free: "Next subclass pick free: <val>yes"
+  subclass-not-free: "Next subclass pick free: <val>no"
+  already-assigned: "{class_name} is already assigned to {who}."
+  already-released: "{class_name} is already released for {who}."
+  could-not-assign: { text: "Could not assign {class_name} to <val>{character}</val>. See the console.", sound: none }
+  could-not-release: { text: "Could not save <val>{character}</val>. See the console.", sound: none }
+  assigned: "<success>Assigned</success> {class_name} to {who}. They are bound to it until released."
+  released: "<success>Released</success> {class_name} for {who}. They keep it for now, but can change class in <accent>/class</accent> and can't pick it back."
+  skill-points: "<val>{player}</val> skill points: {pool} total <val>{before}</val> to <val>{after}</val>, unspent now <val>{unspent}</val> (spent on class: <val>{spent}</val>, MMO pool: <val>{mmo_pool}</val>)"
+
+# Paid changes
+paid-change:
+  last-refund-hasnt-gone: { text: "Your last refund hasn't gone through yet. Try again later.", sound: none }
+  choice-locked-no-longer: { text: "That choice is locked and can no longer be edited.", sound: none }
+  cant-pay-change-right: { text: "You can't pay to change your {label} right now. Try again later.", sound: none }
+  changing-costs-pouch-bank: { text: "Changing your {label} costs {amount}. You have {pouch} in your pouch and {bank} in the bank.", sound: none }
+  paid-change: "Paid {amount} from your {account} to change your {label}."
+  leave-without-changing-get: "Leave without changing it and you get the denars back."
+  change-paid: "Your {label} change is paid for."
+  earlier-payment-change-went: "Your earlier {amount} payment for a {label} change went back to your {account}."
+  unchanged-so-went-back: "Your {label} is unchanged, so {amount} went back to your {account}."
+  payment-change-couldnt-checked: "Your {amount} payment for a {label} change couldn't be checked yet. It will be settled when you next join."
+  refund-couldnt-go-through: "Your {amount} refund couldn't go through yet. It will be retried when you next join."
+  click-change: "Click to change"
+  free-change: "Free to change for: <val>{time}"
+  then-next: "Then: <val>{next}</val>, next: <val>{after}"
+  click-to-pay: "Click to change for {next}"
+  change-after-costs: "The change after costs <val>{after}"
+  refunded-if-keep: "Refunded if you keep your {label}"
+  denar: "{amount} denar"
+  denars: "{amount} denars"
+  change-paid-next: "Your {label} change is paid for. <text>The next one costs <val>{amount}</val>.</text>"
+
+# Wills and the will screen
+will:
+  need-character: { text: "Play a character to make its will.", sound: none }
+  revoked: "Your will is revoked."
+  heir-named: "Your heir is named."
+  character-changed: { text: "Your character changed. Open <accent>/will</accent> again.", sound: none }
+  not-saved: { text: "Your will could not be saved. Try again or contact staff.", sound: none }
+  heir-unreadable: { text: "That character can't be checked right now. Try again later.", sound: none }
+  heir-refused: { text: "That character can't be your heir.", sound: none }
+  heir-cant-checked-right: "<warning><b>⚠ Your heir can't be checked right now</b>"
+  if-died-now-estate: "If {name} died now, the estate would wait until the heir can be read."
+  estate-today: "Your estate today"
+  would-get: "{name} would get"
+  estate-holds-nothing-recorded: "Your estate holds nothing recorded today."
+  if-died-good-today: "If {name} died for good today:"
+  rules-link: "<accent><u>How wills work</u>"
+  rules-hover: "The rules, in six lines"
+  change-heir: "Change heir"
+  name-heir: "Name an heir"
+  revoke: "Revoke"
+  revoke-nobody-named: "Revoke your will? Nobody will be named."
+  close: "Close"
+  will-of: "Will of {name}"
+  carried-banked: "{pouch} carried, {bank} banked"
+  one-characters: "one of your characters"
+  named-today: "named today"
+  named-yesterday: "named yesterday"
+  named-days-ago: "named {days} days ago"
+  nothing-recorded-today: "<muted>Nothing recorded today."
+  realm: "Your realm"
+  after-death: "{name}, {time} after your death"
+  only-if-no-faction: "<muted>Only if {name} is in no faction then. If nobody takes it on, it closes after 7 days, once at peace."
+  guilds-leader-else-realms: "your guild's leader, else your realm's"
+  goes-elsewhere: "Goes elsewhere"
+  treasury: "{guild}'s treasury"
+  back-writers: "back to their writers"
+  other-characters-get-nothing: "Your other characters get nothing unless you name one."
+  youre-no-guild-so: "You're in no guild, so it would wait 7 days in case of a revive, then staff would hold it."
+  money-goes-guild-property: "Money goes to your guild and property to its leader. Without a guild, staff hold it after 7 days."
+  youre-only-member-so: "You're the only member of {guild}, so it would be held for 7 days, then close once at peace, and staff would hold your estate. A living heir in no faction would take on the realm. {note}"
+  lead-so-its-next: "You lead {guild}, so its next leader would take it; with nobody to take over, it waits until one is appointed. {note}"
+  leads: "{leader} leads {guild}. {note}"
+  no-leader-so-property: "{guild} has no leader, so property waits until one is appointed. {note}"
+  next-leader: "{guild}'s next leader (waits if none)"
+  waits-next-leader: "waits for {guild}'s next leader"
+  name-one-living-character: "Name one living character as your heir. Your own characters count. Nobody is told."
+  fixed-moment-character-dies: "Your will is fixed the moment your character dies for good."
+  everything-passes-24-hours: "Everything passes 24 hours later. A staff revive before then keeps it all."
+  heir-collects-stored-items: "Your heir collects stored items with /estate collect."
+  no-living-heir-money: "No living heir: money goes to your guild and property to its leader. No guild: it waits 7 days, then staff hold it."
+  leading-guild-realm-never: "Leading a guild or realm never passes by will."
+  leading-never-passes-except: "Leading never passes by will, except a realm you're the only member of: an heir in no faction takes it on."
+  also-change-profile-tfminecraft: "<muted>You can also change it on your Profile at tfminecraft.net."
+  back: "Back"
+  characters: "Your characters"
+  nearby: "Nearby"
+  blocks: "{count} blocks"
+  anyone-else: "Anyone else"
+  find: "Find"
+  character-name: "Character name"
+  name-hover: "Name {name} as your heir"
+  no-match: "No match"
+  no-other-living-character: "No other living character is called \"{wanted}\"."
+  several-characters: "Several characters"
+  several-living-characters-share: "Several living characters share that name."
+  character: "Character"
+  choose: "Choose"
+  your-will: "Your will"
+  confirm: "Confirm"
+  more: "<muted>and {count} more"
+  rules-title: "How wills work"
+  name-question: "Name {heir} as your heir?"
+  no-heir: "<warning><b>⚠ No heir named</b>"
+  heir-missing: "<warning><b>⚠ Your heir can't be found now</b>"
+  heir-died: "<warning><b>⚠ Your heir, {heir}, has died</b>"
+  hour: "1 hour"
+  hours: "{count} hours"
+  minute: "1 minute"
+  minutes: "{count} minutes"
+  next-leader-else: "{guild}'s next leader, else {leader}"
+  kind-vehicle: "vehicle"
+  kind-vehicles: "vehicles"
+  kind-lock: "lock"
+  kind-locks: "locks"
+  kind-guild-or-faction-lock: "guild or faction lock"
+  kind-guild-and-faction-locks: "guild and faction locks"
+  kind-shop: "shop"
+  kind-shops: "shops"
+  kind-research-station: "research station"
+  kind-research-stations: "research stations"
+  kind-letter: "letter"
+  kind-letters: "letters"
+  kind-dig-site: "dig site"
+  kind-dig-sites: "dig sites"
+  kind-pet-or-pet-house: "pet or pet house"
+  kind-pets-and-pet-houses: "pets and pet houses"
+  kind-animal: "animal"
+  kind-animals: "animals"
+  kind-studio-project: "studio project"
+  kind-studio-projects: "studio projects"
+  kind-game-table: "game table"
+  kind-game-tables: "game tables"
+  kind-magic-item: "magic item"
+  kind-magic-items: "magic items"
+  kind-recycler-return: "Recycler return"
+  kind-recycler-returns: "Recycler returns"
+  kind-magic-item-for-staff-review: "magic item for staff review"
+  kind-magic-items-for-staff-review: "magic items for staff review"
+  kind-recycler-queue-for-staff-review: "Recycler queue for staff review"
+  kind-recycler-queues-for-staff-review: "Recycler queues for staff review"
+  kind-studio-library-for-staff-review: "studio library for staff review"
+  kind-studio-libraries-for-staff-review: "studio libraries for staff review"
+  kind-game-table-for-staff-review: "game table for staff review"
+  kind-game-tables-for-staff-review: "game tables for staff review"
+  holdings: "<val>Your {kind}"
+  holdings-by-kind: "<val>Your {kind}, by kind"
+  described: "{name} ({race}, {id})"
+  described-own: "{name} ({race}, {id}, on your account)"
+  unnamed-guild: "your guild"
+  unnamed-realm: "your realm"
+
+# Inheritance
+estate:
+  # The parts in <click> and <hover> tags are buttons. Change the words between the tags, not the command.
+  waiting: "You have an inheritance to collect. <success><click:run_command:'/estate collect'>[Collect]</click></success>"
+  held: "Staff are holding the estate of {name}. It passes to you once they release it."
+  not-due: "The estate of {name} falls due {time}. Try again then."
+  due: "The estate of {name} is due and passes to you once it can be decided. Try again later."
+  needs-staff: "The estate of {name} needs staff before it can be handed over. Contact staff."
+  in-progress: "The estate of {name} is being handed over to you. Try again later."
+  no-inheritance-collect: "You have no inheritance to collect."
+  nothing-to-collect: "That estate has nothing to collect."
+  collection-belongs-collect-themselves: "That collection belongs to {name}; they collect it themselves."
+  make-room-inventory-then: "Make room in your inventory, then collect again."
+  inheritance-needs-staff-attention: "This inheritance needs staff attention. Nothing was handed over."
+  inheritance-could-not-saved: "Your inheritance could not be saved, so nothing was handed over. Try again or contact staff."
+  in-minute: "in 1 minute"
+  in-minutes: "in {count} minutes"
+  in-hours: "in about {count} hours"
+  in-days: "in about {count} days"
+  stack: "1 stack"
+  stacks: "{count} stacks"
+  collected: "You collected {stacks} from the estate of {name}."
+  collected-part: "You collected {stacks} from the estate of {name}; {left} more wait for room. Collect again when you have space."
+  wrong-character: { text: "Play the character that inherited, then collect.", sound: none }
+  collect-answer: "{text}"
+  usage-player: "Use <accent>/estate collect</accent> to collect an inheritance."
+  usage: "Usage: /estate {commands}"
+  staff-line: "{text}"
+
+# Graves
+grave:
+  locked: "This grave is locked."
+  recovered: "You recovered your belongings."
+  looted: "You looted this grave."
+  inventory-full: "Some items did not fit and were dropped."
+  empty: "There is nothing left here."
+  placed: "Your grave was placed at <val>{x}, {y}, {z}</val> in {world}."
+  unlock-hint: "Run <val>/grave unlock</val> to let others loot this grave."
+  unlocked-evil-rp: "You were in an evil RP session, so your grave is unlocked. Anyone can loot it."
+  killer-only: "Your character died from a strike. Only your killer can open this grave."
+  unlock-killer-only: { text: "Only the killer can open this grave. It can't be unlocked.", sound: none }
+  insurance-no-grave: "You have no grave to recover."
+  insurance-none: "This ticket is not bound to a grave. Carry it when you die to insure that grave."
+  insurance-gone: "The grave this ticket was bound to is gone."
+  insurance-bound: "One of your insurance tickets is now bound to this grave. Right click it to recover your items."
+  unlock-none: "You have no grave to unlock."
+  unlock-already: "Your grave is already unlocked."
+  unlock-success: "Your grave is now unlocked. Anyone can loot it."
+  rob-hint: "<success>Right click to rob"
+  unknown: "Unknown"
+  usage: "Usage: <accent>/grave unlock"
+  timer: "Despawns in <val>{time}"
+  timer-expiring: "Despawning..."
+  killed-by: "Killed by {killer}"
+
+# Permadeath
+permadeath:
+  died: "{character} has died!"
+  killed-in-zone: "Your character <val>{character}</val> has been permanently killed in a permadeath zone."
+  killed-by-final-strike: "That was your final strike. <val>{character}</val> has been permanently killed."
+  killed: "Your character <val>{character}</val> has been permanently killed."
+  now-playing-as: "Now playing as <val>{character}</val>."
+  no-active-character: "You have no active character."
+  permadeath-zone: "Permadeath Zone"
+  zone-enter: "Now entering <accent>{zone}"
+  zone-leave: "Now leaving <accent>{zone}"
+
+# Permadeath commands for staff
+permadeath-admin:
+  character-not-alive: { text: "That character is not alive.", sound: none }
+  no-injuries-left-receive: { text: "{character} has no injuries left to receive.", sound: none }
+  applied-random: "Applied a random injury to <val>{character}</val> (<val>{player}</val>)."
+  character-already-dead: { text: "That character is already dead.", sound: none }
+  permakill-cancelled: { text: "Permakill was cancelled.", sound: none }
+  killed: "Permanently killed <val>{character}</val> (<val>{player}</val>)."
+  usage: "Usage: <accent>{usage}"
+  no-player-found: { text: "No player found.", sound: none }
+  player-data-not-loaded: { text: "Player data not loaded for <val>{player}</val>.", sound: none }
+  no-character-found-matching: { text: "No character found matching <val>{input}</val> for <val>{player}</val>.", sound: none }
+  no-active-character: { text: "{player} has no active character.", sound: none }
+  usage-rpcharacter-admin-player: "Usage: <accent>/rpcharacter admin {command_name} <player> [character]"
+  applied-random-permanent: "Applied a random permanent injury to <val>{character}</val> (<val>{player}</val>)."
+
+# /pvp and putting on armour in a fight
+pvp:
+  start-warning: "PvP will start in {seconds} seconds! Lethal kills in this fight give strikes, and a knocked out player's fate is up to the winner."
+  countdown: "<error>{count}"
+  started-title: "<error><b>PvP started</b>"
+  situation-duration: "This PvP situation lasts {minutes} minutes. After that, a new RP interaction is needed."
+  ended-title: "<error><b>PvP situation ended</b>"
+  ended-subtitle: "A new RP interaction is needed"
+  start-cancelled: "The PvP start was cancelled."
+  no-situation: { text: "You have no PvP situation to end.", sound: none }
+  lethal-warning: "<b>Lethal PvP</b>\n<text>In a <val>/pvp start</val> fight, anyone you kill gets a strike at once. You decided not to spare anyone when you turned lethal on, so you can't spare, wound or maim them.</text>\n<text>If it's their last strike, or they're in an evil RP session, their character dies and only you can open their grave.</text>\n<text>Players you kill outside <val>/pvp start</val> fights get no strike.</text>\n<text>Lethal lasts until you log out, switch character or run <val>/pvp nonlethal</val>.</text>"
+  # The parts in <click> and <hover> tags are buttons. Change the words between the tags, not the command.
+  lethal-confirm-prompt: "<click:run_command:'/pvp lethal confirm'><hover:show_text:'Turn on lethal PvP for this character'><error><b>[Confirm]</b></error></hover></click> <text>Click <error>[Confirm]</error> or run <val>/pvp lethal confirm</val> within {seconds} seconds.</text>"
+  lethal-confirm-none: { text: "Run <val>/pvp lethal</val> first, then confirm within {seconds} seconds.", sound: none }
+  already-lethal: "This character is already in lethal PvP."
+  lethal: "This character is now in lethal PvP. <text>It goes back to nonlethal when you log out, switch character or run <val>/pvp nonlethal</val>.</text>"
+  nonlethal: "This character is now in nonlethal PvP."
+  downed-blocked: "You're knocked out. You can still talk, but you can't do that."
+  auto-strike-victim: "{killer} was in lethal PvP, so their kill gave you a strike."
+  usage: "Usage: <accent>/pvp start | end | lethal | nonlethal"
+  no-character: { text: "You need an active character to set PvP mode.", sound: none }
+  current: "This character's PvP mode: {mode}"
+  don-progress: "Fastening your {piece} [<success>{done}</success><sep>{left}</sep>] <val>{seconds}s</val>{queued}"
+  don-queued: " (+{count} queued)"
+  don-done: "You've put on your {piece}."
+  don-interrupted: { text: "You stopped fastening your {piece}.", sound: none }
+  don-missing: { text: "You no longer have the {piece} you were putting on.", sound: none }
+  no-extra-time: "no extra time"
+  hour: "1 hour"
+  hours: "{count} hours"
+  second: "1 second"
+  seconds: "{count} seconds"
+  minute: "1 minute"
+  minutes: "{count} minutes"
+
+# Duels
+duel:
+  usage: "Usage: <accent>/duel [player] | accept [player] | decline [player] | cancel | yield"
+  no-target: { text: "Look at the player you want to duel, or name them: /duel <player>", sound: none }
+  not-found: { text: "Nobody called {name} is online.", sound: none }
+  self: { text: "You can't duel yourself.", sound: none }
+  too-far: { text: "{name} is too far away. Stand within {range} blocks to challenge them.", sound: none }
+  you-busy: { text: "You can't duel right now: you're {why}.", sound: none }
+  other-busy: { text: "{name} can't duel right now: they're {why}.", sound: none }
+  why-duelling: "already duelling"
+  why-fight: "in a PvP fight"
+  why-battle: "in a battle"
+  why-down: "knocked out"
+  why-character: "without an active character"
+  why-gamemode: "not in survival"
+  challenge-sent: "You challenged {name} to a duel. They have {seconds} seconds to accept."
+  # The parts in <click> and <hover> tags are buttons. Change the words between the tags, not the command.
+  challenge-received: "{name} challenges you to a duel. <text>Nobody dies or loses anything: what the duel takes is given back.</text> <click:run_command:'/duel accept {id}'><hover:show_text:'Start the duel'><success>[Accept]</success></hover></click> <click:run_command:'/duel decline {id}'><hover:show_text:'Turn it down'><error>[Decline]</error></hover></click>"
+  challenge-expired-challenger: "{name} didn't answer your duel challenge."
+  challenge-expired-target: "The duel challenge from {name} has expired."
+  no-challenge: { text: "You have no duel challenge to answer.", sound: none }
+  declined-challenger: "{name} declined your duel."
+  declined-target: "You declined the duel with {name}."
+  withdrawn-challenger: "You withdrew your duel challenge to {name}."
+  withdrawn-target: "{name} withdrew their duel challenge."
+  nothing-to-cancel: { text: "You have no open duel challenge.", sound: none }
+  not-duelling: { text: "You aren't in a duel.", sound: none }
+  countdown: "<accent>{count}"
+  fight-title: "<accent><b>Duel</b>"
+  victory-title: "<accent><b>Victory</b>"
+  victory-subtitle: "You defeated {name}."
+  yield-victory-subtitle: "{name} yielded."
+  defeat-title: "<error><b>Defeat</b>"
+  defeat-subtitle: "{name} won the duel."
+  yield-title: "<b>Duel yielded"
+  yield-subtitle: "You yielded to {name}."
+  draw-title: "<b>Duel ended"
+  draw-subtitle: "{reason}."
+  interrupted-title: "<error><b>Duel interrupted</b>"
+  interrupted-subtitle: "{victim} got into another fight."
+  started: "Your duel with {name} has begun. Only their hits count, and you get back what they take when it ends. <val>/duel yield</val> gives up."
+  announce-start: "{a} and {b} begin a duel."
+  won: "You won the duel against {name}."
+  lost: "{name} won the duel. Your wounds from it are mended."
+  yield-winner: "{name} yielded. You won the duel."
+  yield-loser: "You yielded the duel to {name}. Your wounds from it are mended."
+  announce-win: "{winner} won a duel against {loser}."
+  announce-yield: "{loser} yielded a duel to {winner}."
+  draw: "Your duel with {name} is over: {reason}. Your wounds from it are mended."
+  reason-timeout: "time ran out"
+  reason-apart: "you moved too far apart"
+  reason-left: "{name} left"
+  reason-fight: "a real fight was called"
+  reason-battle: "a battle started"
+  reason-gamemode: "{name} is no longer in survival"
+  reason-died: "{name} died"
+  reason-stopped: "the server is restarting"
+  interrupted: "Your duel with {name} was interrupted: {victim} got into another fight. <text>Only the damage from the duel was given back.</text>"
+
+# Strikes: the choice after a /pvp start fight
+strike:
+  were-spared-logged-out: "You were spared. <text>They logged out before choosing."
+  theres-no-one-waiting: { text: "There's no one waiting on your decision right now.", sound: none }
+  didnt-choose-time-so: "You didn't choose in time, so they were spared."
+  were-spared: "You were spared."
+  only-wound-maim-someone: { text: "You can only wound or maim someone whose next strike would kill them.", sound: none }
+  spared-them: "You spared them."
+  could-not-save-decision: { text: "Could not save that decision. Please try again.", sound: none }
+  theyre-offline-lands-when: "They're offline. It lands when they return."
+  were-spared-there-were: "You were spared: there were no injuries left to give."
+  already-struck-strike-them: { text: "You already struck <val>{name}</val>. <text>You can strike them again in {time}.", sound: none }
+  were-spared-strike-again: "You were spared. <text>They can strike you again in {time}."
+  no-permanent-left: { text: "They have no permanent injuries left to give. Choose another option.", sound: none }
+  no-healing-left: { text: "They have no healing injuries left to give. Choose another option.", sound: none }
+  mercy-kill: "You're at {killer}'s mercy. <text>They have <val>{time}</val> to spare, wound, maim or kill you."
+  mercy-kill-down: "You're at {killer}'s mercy. <text>They have <val>{time}</val> to spare, wound, maim or kill you. Until then you stay down: you can talk, but you can't fight."
+  mercy-strike: "You're at {killer}'s mercy. <text>They have <val>{time}</val> to spare or strike you."
+  mercy-strike-down: "You're at {killer}'s mercy. <text>They have <val>{time}</val> to spare or strike you. Until then you stay down: you can talk, but you can't fight."
+  killed: "You killed <val>{character}</val>."
+  not-killed: "You couldn't kill <val>{character}</val>."
+  struck: "You struck <val>{character}</val>."
+  maimed-title: "Maimed"
+  wounded-title: "Wounded"
+  maimed: "You were maimed instead of killed. <text>You got a permanent injury."
+  wounded: "You were wounded instead of killed. <text>You got a healing injury."
+  you-maimed: "You maimed <val>{character}</val>."
+  you-wounded: "You wounded <val>{character}</val>."
+  prompt: "<text>{victim} is at your mercy. If you don't choose in <val>{time}</val>, they're spared.</text> {choices}"
+  prompt-evil-rp: "<text>{victim} was in an evil RP session, so any strike kills them. If you don't choose in <val>{time}</val>, they're spared.</text> {choices}"
+  # The parts in <click> and <hover> tags are buttons. Change the words between the tags, not the command.
+  choices-kill: "<success><b><click:run_command:'/rpcharacter spare {id}'><hover:show_text:'<text>Let them go with no strike'>[Spare]</hover></click></b></success> <warning><b><click:run_command:'/rpcharacter wound {id}'><hover:show_text:'<text>They get a healing injury, no strike'>[Wound]</hover></click></b></warning> <accent><b><click:run_command:'/rpcharacter maim {id}'><hover:show_text:'<text>They get a permanent injury, no strike'>[Maim]</hover></click></b></accent> <error><b><click:run_command:'/rpcharacter kill {id}'><hover:show_text:'<text>Their character dies'>[Kill]</hover></click></b></error>"
+  # The parts in <click> and <hover> tags are buttons. Change the words between the tags, not the command.
+  choices-strike-healing: "<success><b><click:run_command:'/rpcharacter spare {id}'><hover:show_text:'<text>Let them go with no strike'>[Spare]</hover></click></b></success> <error><b><click:run_command:'/rpcharacter strike {id}'><hover:show_text:'<text>They get a healing injury'>[Strike {strike}/{max}]</hover></click></b></error>"
+  # The parts in <click> and <hover> tags are buttons. Change the words between the tags, not the command.
+  choices-strike-permanent: "<success><b><click:run_command:'/rpcharacter spare {id}'><hover:show_text:'<text>Let them go with no strike'>[Spare]</hover></click></b></success> <error><b><click:run_command:'/rpcharacter strike {id}'><hover:show_text:'<text>They get a permanent injury'>[Strike {strike}/{max}]</hover></click></b></error>"
+
+# Evil RP sessions and strikes
+evil-rp:
+  evil-rp-session-reset: "Evil RP session reset to <val>{minutes} minutes</val>."
+  evil-rp-session-started: "Evil RP session started: <val>{minutes} minutes</val> <text>({count}/{max} strikes)."
+  evil-rp-session-still: "Your evil RP session is still running ({time} left)."
+  evil-rp-session-ended: "Your evil RP session has ended."
+  strike: { text: "Strike {strike} of {max}. <text>{outcome}</text>", sound: none }
+  strike-title: "Strike {strike}"
+  no-switch-decision: "You can't switch characters while your killer decides whether to strike you."
+  no-switch-session: "You can't switch characters during an evil RP session (<val>{time}</val> left)."
+  no-switch: "You can't switch characters during an evil RP session."
+  no-injuries-left: "There were no injuries left to give."
+  healing-injury: "You got a healing injury."
+  permanent-injury: "You got a permanent injury. One more strike and {character} dies."
+
+# Strike commands for staff
+evil-rp-admin:
+  need-active-character: { text: "You need an active character.", sound: none }
+  buttons-chat-after-defeating: { text: "Use the buttons in chat after defeating someone in a /pvp start fight.", sound: none }
+  usage: "Usage: <accent>{usage}"
+  no-player-found: { text: "No player found.", sound: none }
+  player-data-not-loaded: { text: "Player data not loaded for <val>{player}</val>.", sound: none }
+  added-strike-without-any: "Added a strike to <val>{character}</val> without any injury or death. They now have <val>{count}</val>."
+  added-strike: "Added strike <val>{count}</val> to <val>{character}</val>: {outcome}."
+  no-strikes: { text: "{character} has no strikes.", sound: none }
+  usage-rpcharacter-admin-strikes: "Usage: <accent>/rpcharacter admin strikes set <player> <count> [character]"
+  count-must-number: { text: "Count must be a number.", sound: none }
+  count-must-between-0: { text: "Count must be between 0 and {max}. Use <accent>add</accent> for a third strike.", sound: none }
+  no-living-active-character: { text: "{player} has no living active character.", sound: none }
+  started-evil-rp-session: "Started an evil RP session for <val>{name}</val>."
+  ended-evil-rp-session: "Ended the evil RP session for <val>{character}</val>."
+  strikes: "{character} ({player}) has <val>{count}</val><sep>/</sep><val>{max}</val> strikes."
+  session-left: "Evil RP session: <val>{time}</val> left."
+  no-evil-rp-session: "No evil RP session running."
+  set-strikes-injuries-were: "Set <val>{character}</val> to <val>{count}</val> strikes. Injuries were not changed."
+  character-not-alive: { text: "That character is not alive.", sound: none }
+  no-character-found-matching: { text: "No character found matching <val>{input}</val> for <val>{player}</val>.", sound: none }
+  no-active-character: { text: "{player} has no active character.", sound: none }
+  own-strikes: "You have <val>{count}</val><sep>/</sep><val>{max}</val> strikes."
+  healing-injury: "healing injury"
+  permanent-injury: "permanent injury"
+  character-killed: "character killed"
+
+# Injuries
+injury:
+  drop-item: "You drop your item."
+  already-injury-request-progress: { text: "You already have an injury request in progress.", sound: none }
+  target-has-request: { text: "{player} already has an injury request in progress.", sound: none }
+  no-injuries-left-receive: { text: "{character} has no injuries left to receive.", sound: none }
+  cannot-apply-injury: { text: "You cannot apply that injury.", sound: none }
+  waiting-accept-decline: "Waiting for <val>{player}</val> to accept or decline."
+  wants-injure-accept-decline: "<val>{player}</val> wants to injure you. Accept or decline in the menu."
+  player-no-longer-online: { text: "That player is no longer online.", sound: none }
+  applied: "Applied <val>{name}</val> to <val>{character}</val> (<val>{player}</val>)."
+  declined-injury: { text: "{player} declined the injury.", sound: none }
+  you-declined: "You declined the injury."
+  injury-request-timed-out: { text: "The injury request timed out.", sound: none }
+  request-timed-out: "The injury request timed out."
+  injury-request-cancelled: "The injury request was cancelled."
+  injury-no-longer-applied: "That injury can no longer be applied."
+  cannot-self: "You cannot injure yourself."
+  cannot-now: "You cannot injure anyone right now."
+  need-character: "You need an active character to injure someone."
+  no-character: "<val>{player}</val> has no active character."
+  other-world: "You must be in the same world."
+  character-changed: "An active character changed. Please start a new injury request."
+  offline: "That player is no longer online."
+  too-far-now: "You are too far apart now."
+  too-far: "You must be within <val>{blocks}</val> blocks."
+
+# Injury menu
+injury-menu:
+  injure: "Injure {player}"
+  injury-request: "Injury request"
+  already: "<error>They already have this."
+  click-request-injury: "Click to request this injury."
+  healing-injury: "Healing injury"
+  permanent-injury: "<accent>Permanent injury"
+  wants-apply: "{player} wants to apply this."
+  previous-page: "Previous page"
+  next-page: "Next page"
+  decline: "Decline"
+  accept: "Accept"
+
+# Prosthetics
+prosthetic:
+  need-active-character-install: "You need an active character to install prosthetics."
+  need-living-character-install: "You need a living character to install prosthetics."
+  already-prosthetic: "You already have that prosthetic."
+  see-no-injury-would: "You see no injury that would require this."
+  need-active-character-install-2: { text: "You need an active character to install prosthetics.", sound: none }
+  need-living-character-install-2: { text: "You need a living character to install prosthetics.", sound: none }
+  prosthetic-swap-no-longer: { text: "That prosthetic swap is no longer valid.", sound: none }
+  need-keep-holding-prosthetic: { text: "You need to keep holding the prosthetic to install it.", sound: none }
+  replace-prosthetic: "Replace prosthetic?"
+  remove: "This will remove {name}."
+  install: "and install {name}."
+  current-prosthetic-destroyed: "<error>Your current prosthetic is destroyed."
+  not-returned-as-item: "<error>It is not returned as an item."
+  need-active-character-refuel: "You need an active character to refuel prosthetics."
+  need-living-character-refuel: "You need a living character to refuel prosthetics."
+  not-prosthetic-uses-fuel: "You do not have a prosthetic that uses that fuel."
+  prosthetic-fuel-already-full: "Your prosthetic fuel is already full."
+  fuel: "Fuel: <text>{fuel}"
+
+# Clues
+clue:
+  type-clue-chat: "Type your clue in chat."
+  length: "Clues must be between <val>{min}</val> and <val>{max}</val> characters."
+  could-not-find-character: { text: "Could not find that character.", sound: none }
+  only-add-clues-own: { text: "You can only add clues to your own characters.", sound: none }
+  right-click-target-block: "Right-click a target block to place this clue."
+  spawned-clue-marker-appear: "A spawned clue marker will appear near the target."
+  no-longer-place-clues: { text: "You can no longer place clues.", sound: none }
+  wait-held-item-recover: { text: "Wait for your held item to recover, or switch items.", sound: none }
+  cant-place-clue-there: "You can't place a clue there. Right-click another block."
+  busy-creating-character: { text: "You are busy creating a character.", sound: none }
+  no-valid-clue-anchor: "No valid clue anchor found near that block. Try another location."
+  could-not-spawn-world: { text: "Could not spawn world clue. Ensure you have an active character.", sound: none }
+  placed-clue-linked-block: "Placed a clue linked to that block."
+  remove-clues-nearby-rpcharacter: "Remove your clues nearby with <accent>/rpcharacter removeclue</accent>."
+  clue-placement-timed-out: "Clue placement timed out."
+  clue-must-least-characters: "Clue must be at least {min} characters."
+  clue-cannot-exceed-characters: "Clue cannot exceed {max} characters."
+  clue-must-between-characters: "Clue must be between {min} and {max} characters."
+  required-stored-max: "<val>{stored}</val><sep>/</sep><val>{required}</val> clues, max <val>{max}</val>"
+  character-does-not-enough: "Your character does not have enough clues ({progress})."
+  menu-title: "Clues ({stored}/{required}, max {max})"
+  discovered: "<i>*Something seems off.*"
+  no-focus: "Out of focus. Rest up first."
+  not-perceptive: "You are not perceptive enough to use this lens."
+  none-nearby: ""
+
+# Blind aid
+blind:
+  drop-ahead: { text: "The ground falls away ahead.", channel: action_bar }
+  hazard-ahead: { text: "Something dangerous is just ahead.", channel: action_bar }
+
+# Focus
+focus:
+  need-active-character-restore: "You need an active character to restore focus."
+  focus-already-full: "Your focus is already full."
+  focus: "+{added} focus <text>({player}/{max})"
+  reloaded: "Focus configuration reloaded."
+  reload-failed: { text: "Focus configuration did not reload. Check console for the configuration error.", sound: none }
+  restore-failed: { text: "Could not restore focus for <val>{player}</val>. Check their active character and the focus service in console.", sound: none }
+  restored: "Restored focus for <val>{player}</val> (<val>{points}/{max}</val>)."
+  bad-amount: { text: "Use whole points within the integer range; remove requires a nonnegative amount.", sound: none }
+  unavailable: { text: "Focus unavailable for <val>{player}</val>. Check their active character.", sound: none }
+  save-failed: { text: "Could not save focus for <val>{player}</val>. Check console.", sound: none }
+  points: "Focus for <val>{player}</val>: <val>{points}/{max}</val>."
+  usage: "Usage: <accent>/focus <get|restore|reset> <player> | /focus <set|add|remove> <player> <points> | /focus reload"
+
+# Parties
+party:
+  usage: "Usage: <accent>/rpcharacter party create <name> | invite <player> | join | leave | kick <player> | info"
+  created: "Created party <val>{name}</val>. Invite friends with <val>/rpcharacter party invite <player></val>."
+  invited-target: "{leader} invited you to party <val>{name}</val>. Type <val>/rpcharacter party join</val> to accept."
+  invited-leader: "Invited <val>{player}</val> to party <val>{name}</val>."
+  joined: "You joined party <val>{name}</val>."
+  joined-notify: "{player} joined the party."
+  no-invite: "You have no party invite to accept."
+  invite-expired: "That party invite has expired."
+  already-in-party: "You are already in a party."
+  not-in-party: { text: "You are not in a party.", sound: none }
+  not-leader: "Only the party leader can do that."
+  disbanded: "The party has been disbanded."
+  member-left: "{player} left the party."
+  member-kicked: "{player} was removed from the party."
+  kicked-notify: "You were removed from the party."
+  target-not-found: { text: "Could not find the player {player}.", sound: none }
+  target-in-party: "That player is already in a party."
+  target-has-invite: "That player is already considering another party invite."
+  invalid-name: "Enter a valid party name."
+  cannot-kick-self: "Use <val>/rpcharacter party leave</val> to leave the party."
+  info-header: "Party <val>{name}</val>, led by <val>{leader}</val>"
+  info-line: "- <val>{player}</val>"
+  unknown-player: "Unknown"
+
+# Chat channels. The look of roleplay chat is in chat.yml
+chat:
+  cannot-chat-channel: { text: "You cannot use this chat channel.", sound: none }
+  usage-message: "Usage: <accent>/{label} <message>"
+  wait-s: "Wait <val>{remaining}</val>s."
+  no-one-hear-channel: { text: "No one can hear you in this channel.", sound: none }
+  no-character: { text: "No active character. Use <accent>/rpcharacter</accent> to create one, or <accent>/ooc</accent> for OOC.", sound: none }
+  channel-switch-disabled: { text: "Channel switching is disabled.", sound: none }
+  channel-toggle-disabled: { text: "Channel toggling is disabled.", sound: none }
+  invalid-use: "Usage: <accent>/{usage}"
+  invalid-channel: { text: "You cannot target that channel. Allowed channels: <val>{channels}</val>.", sound: none }
+  already-switched: "You are already using that channel."
+  switched: "Switched to <val>{channel}</val>."
+  current-channel: "Your default chat channel is <val>{channel}</val>."
+  toggled-on: "Turned <val>{channel}</val> on."
+  toggled-off: "Turned <val>{channel}</val> off."
+  cant-use-when-toggled-off: { text: "That channel is turned off. Turn it back on first.", sound: none }
+
+# Professions
+profession:
+  profession-configs-reloaded: "Profession configs reloaded."
+  usage-profession-top-profession: "Usage: <accent>/profession top <profession>"
+  usage-profession-givepoints-profession: "Usage: <accent>/profession givepoints <profession> <player> <amount>"
+  invalid-player-profession: { text: "Invalid player or profession.", sound: none }
+  amount-must-positive-whole: { text: "Amount must be a positive whole number.", sound: none }
+  gave-lifetime-points: "Gave {player} <val>{amount}</val> lifetime points in <val>{profession}</val>."
+  invalid-player-upgrade: { text: "Invalid player or upgrade.", sound: none }
+  removed-upgrade: "Removed upgrade {id} from {player}."
+  reset-profession-upgrades: "Reset profession upgrades for {player}."
+  restoring-perms: "Restoring perms"
+  no-player-found: { text: "No player found.", sound: none }
+  refunding-all-upgrades: "Refunding all upgrades for {player}."
+  nothing-confirm: { text: "Nothing to confirm.", sound: none }
+  upgrade-lost: "Lost the <val>{upgrade}</val> upgrade!"
+  upgrade-removed: "You lost the <val>{upgrade}</val> upgrade."
+  fixing-profession-permissions-online: "Fixing profession permissions for online players…"
+  not-yet-learned-how: "You have not yet learned how to breed this animal."
+  already-maximum-amount-upgrades: { text: "You already have the maximum amount of upgrades!", sound: none }
+  cannot-remove-upgrade-as: { text: "Cannot remove this upgrade as it is a requirement for another upgrade!", sound: none }
+  sure-want-remove-upgrade: "Are you sure you want to remove this upgrade? Points are not refunded!"
+  confirm-type-profession-confirm: "To confirm, type <accent>/profession confirm</accent> within 60 seconds."
+  cannot-afford-upgrade: { text: "You cannot afford this upgrade!", sound: none }
+  not-yet-unlocked-upgrades: { text: "You have not yet unlocked the upgrades this requires!", sound: none }
+  purchased-points: "Purchased {upgrade} for <success>{cost}</success> points."
+  gained-1-point: "Gained <val>1</val> <success>{definition}</success> point!"
+  gained-points: "Gained <val>{gained}</val> <success>{definition}</success> points!"
+  not-valid-profession: { text: "Not a valid profession.", sound: none }
+  bullet-level: "<bullet>{name} <text>(Level <val>{level}</val>)"
+  craft-locked: { text: "{reason}", sound: none }
+  top-characters: "<header>Top characters online in {profession}"
+  top-players: "<header>Top players online in {profession}"
+
+# Profession menu
+profession-menu:
+  need-active-character-professions: { text: "You need an active character to use professions.", sound: none }
+  free-points: "Free Points: <success>{points}"
+  spent-points: "<success>Spent Points: {points}/{max}"
+  requires: "<error>Requires {upgrade}"
+  cost: "Cost: <val>{cost}</val> points"
+  title: "Professions"
+  profession-title: "{profession} upgrades"
+  unlocked: "<success>Unlocked"
+  cost-one: "Cost: <val>{cost}</val> point"
+
+# Tomes
+tome:
+  need-active-character-attribute: "You need an active character to use attribute point tomes."
+  cant-attribute-point-tomes: "You can't use attribute point tomes right now."
+  need-active-character-skill: "You need an active character to use skill point tomes."
+  cant-skill-point-tomes: "You can't use skill point tomes right now."
+  attribute-point: "+<val>{points}</val> attribute point for all your characters"
+  attribute-points: "+<val>{points}</val> attribute points for all your characters"
+  skill-point: "+<val>{points}</val> skill point for all your characters"
+  skill-points: "+<val>{points}</val> skill points for all your characters"
+
+# Kits
+kit:
+  unknown-kit-usage-rpcharacter: { text: "Unknown kit. Usage: <accent>/rpcharacter kit <id>", sound: none }
+  no-character-data-loaded: { text: "No character data loaded.", sound: none }
+  need-active-character-claim: { text: "You need an active character to claim a kit.", sound: none }
+  kit-claim-already-progress: "Your kit claim is already in progress."
+  checking-kit: "Checking your kit…"
+  could-not-check-kit: { text: "Could not check your kit. Try again.", sound: none }
+  character-already-claimed-kit: { text: "This character has already claimed that kit.", sound: none }
+  must-wait-hours-before: "You must wait {hours} hours before claiming that kit again."
+  active-character-changed-claim: { text: "Your active character changed. Claim the kit again.", sound: none }
+  custom-kit-item-still: "A custom kit item is still waiting for approval."
+  custom-kit-skin-still: "A custom kit skin is still pending pack. It will be added within 24 hours - try claiming again after that."
+  kit-not-ready-yet: "Kit is not ready yet, awaiting skins."
+  kit-not-configured-contact: { text: "That kit is not configured. Contact staff.", sound: none }
+  customised-kit-item-could: { text: "That customised kit item could not be built. Your kit has not been claimed. Contact staff.", sound: none }
+  kit-could-not-built: { text: "That kit could not be built. Contact staff.", sound: none }
+  claimed-kit: "You claimed the {kit} kit!"
+  some-kit-items-did: "Some kit items did not fit and were dropped at your feet."
+  site-wipe-failed: "ProvinceSystem customise wipe failed: {error}. In-game reset applied; site drafts may remain until wipe succeeds."
+
+# Wardrobe
+wardrobe:
+  need-active-character: { text: "You need an active character.", sound: none }
+  loading-wardrobe-try-again: "Loading wardrobe… Try again in a moment."
+  usage-wardrobe-base-extra: "Usage: <accent>/{label} wardrobe [base|extra_1-extra_{max}|1-{count}|name]"
+  already-using: "Already using <val>{skin}</val>."
+  equipped: "Equipped <val>{skin}</val>."
+  usage-wardrobe-describe-skin: "Usage: <accent>/{label} wardrobe describe <skin> [text...|clear]"
+  unknown-skin-skin-number: { text: "Unknown skin. Use a skin number from 2 to {max}, its name, or masked.", sound: none }
+  type-description-others-read: "Type the description others read while you wear {label} in chat."
+  between-characters-type-clear: "Between <val>{min}</val> and <val>{max}</val> characters. Type <val>clear</val> to use your character description, or <val>cancel</val>."
+  active-character-changed-open: { text: "Your active character changed. Open the wardrobe again.", sound: none }
+  description-unchanged: "Description unchanged."
+  type-again-cancel: "Type it again, or <val>cancel</val>."
+  not-permission-change-description: { text: "You do not have permission to change your description.", sound: none }
+  wardrobe-still-loading-try: "Wardrobe is still loading. Try again in a moment."
+  skin-descriptions-not-available: { text: "Skin descriptions are not available yet.", sound: none }
+  base-uses-character-description: "Base uses your character description. Change it with <accent>{command}</accent>."
+  skin-slot-empty-locked: { text: "That skin slot is empty or locked.", sound: none }
+  description-too-long-its: { text: "That description is too long with its colour codes.", sound: none }
+  others-now-read-character: "Others now read your character description while you wear <val>{label}</val>."
+  description-saved-others-read: "Description saved. Others read it while you wear <val>{label}</val>."
+  others-now-read-skins: "Others now read this skin's own description."
+  shift-click-skin-give: "Shift-click a skin in <accent>{command}</accent> to give it its own description."
+  while-wear-others-read: "While you wear {label}, others read that skin's own description instead. Shift-click it in <accent>{command}</accent> to change it."
+  main-description-set-one: "This is your main description. To set one only for {label}, shift-click it in <accent>{command}</accent>."
+  wait-s: { text: "Wait <val>{remaining}</val>s.", sound: none }
+  wardrobe-still-loading: "Wardrobe is still loading."
+  slot-empty-upload-skin: "That slot is empty. Upload a skin on the website (character → Wardrobe)."
+  character-changed: "Your active character changed. Try again."
+  description-not-saved: "Could not save the description. Try again in a moment."
+  offline: "Player is offline."
+  still-loading: "Wardrobe is still loading. Try again in a moment."
+  slot-empty-or-locked: "That skin slot is empty or locked. Upload skins on the website."
+  went-offline: "Player went offline."
+  character-changed-reopen: "Your active character changed. Open the wardrobe again."
+  unknown-slot: "Unknown skin slot. Use base, extra_1 to extra_{extra}, or a skin number from 1 to {max}."
+  not-set: "{reason}"
+  not-set-reason: "Could not set active skin."
+
+# Wardrobe menu
+wardrobe-menu:
+  loading-wardrobe-opening-when: "Loading wardrobe… Opening when ready."
+  could-not-load-wardrobe: { text: "Could not load wardrobe. Try again.", sound: none }
+  locked: "<error>Locked"
+  saved-skin-stays-here: "Your saved skin stays here"
+  active: "<success>Active"
+  click-equip: "Click to equip"
+  empty: "Empty"
+  upload-website-character-wardrobe: "Upload on the website (character → Wardrobe)"
+  uses-character-description: "Uses your character description"
+  rpcharacter-description: "(/rpcharacter description)"
+  description-while-worn: "<accent>Description while worn:"
+  shift-click-set-description: "Shift-click to set a description"
+  need-higher-rank: "You need a higher rank"
+  need-rank: "You need {rank}+"
+  wardrobe: "Wardrobe"
+  need-higher-rank-chat: "You need a higher rank."
+  need-rank-chat: "You need {rank}+"
+  skin: "Skin"
+  masked: "Masked"
+  base: "Base"
+  skin-number: "Skin {number}"
+
+# Plushies
+plushie:
+  several: { text: "More than one character has that name. Use their character UUID: {ids}", sound: none }
+  usage: "Usage: <accent>/{label} <character name or UUID> [1-{max}]"
+  not-found: { text: "Character not found: <val>{name}", sound: none }
+  still-loading: "Your previous plushie is still loading."
+  creating: "Creating <val>{character}</val>'s plushie from outfit <val>{outfit}</val>. A new outfit may take a moment…"
+  character-changed: { text: "Your character changed while loading. Run the command again.", sound: none }
+  failed: { text: "Could not create that plushie. The outfit may be unavailable or generation failed. Try again shortly. No plushie was created.", sound: none }
+  inventory-full: { text: "Your inventory is full. Make room and try again.", sound: none }
+  created: "Created <val>{character}</val> Plushie from wardrobe outfit <val>{outfit}</val>."
+
+# Profiles
+profile:
+  not-permission-view-character: { text: "You do not have permission to view character profiles.", sound: none }
+  player-no-active-character: "That player has no active character."
+  players-identity-concealed: "That player's identity is concealed."
+  wait-s: "Wait <val>{remaining}</val>s."
+
+# Player list
+player-list:
+  only-players-open-player: { text: "Only players can open the player list.", sound: none }
+  not-permission-view-player: { text: "You do not have permission to view the player list.", sound: none }
+  staff-hid: "Staff hid your character: other players do not see you in TAB or <accent>/players</accent>. You stay visible in the world."
+  staff-unhid: "Staff unhid your character: you are back in TAB and <accent>/players</accent>."
+  online-players: "Online players"
+  close: "Close"
+  character: "Character"
+  back-player-list: "Back to player list"
+  no-rank: "No rank"
+  hidden-character: "Hidden character: {name}"
+  click-view-character: "<muted>Click to view their character"
+
+# Playtime leaderboard
+playtime:
+  heading: "Character playtime"
+  characters-page: "<muted>{count} characters • Page {page}/{pages}"
+  hover-character-player-details: "Hover a character for player details"
+  no-characters-recorded-yet: "No characters recorded yet."
+  column-character: "Character"
+  column-playtime: "Playtime"
+  previous: "Previous"
+  next: "Next"
+  whos-online: "Who's online"
+  title: "<accent>Playtime leaderboard"
+  close: "Close"
+  alive: "Alive"
+  deceased: "Deceased"
+  missing: "Missing"
+  player: "Player: {player}"
+  character-time: "Character playtime: {time} {seconds}s"
+  character-status: "Character status: {status}"
+
+# Tutorials. Their texts are in tutorials.yml
+tutorial:
+  usage-rpcharacter-tutorial-dismiss: "Usage: <accent>/rpcharacter tutorial dismiss <tutorial>"
+  theres-no-tutorial-called: { text: "There's no tutorial called <val>{id}</val>.", sound: none }
+  got-wont-see-tutorial: "Got it! <text>You won't see that tutorial again."
+  usage-rpcharacter-admin-tutorial: "Usage: <accent>/rpcharacter admin tutorial reset <player> [tutorial]"
+  no-player-found: { text: "No player found.", sound: none }
+  reset-tutorials-show-again: "Reset tutorials for <val>{player}</val>. They will show again."
+  # The parts in <click> and <hover> tags are buttons. Change the words between the tags, not the command.
+  got-it: "<muted>---------------</muted><success><b><u><click:run_command:'/rpcharacter tutorial dismiss {id}'><hover:show_text:'<hint>Click to dismiss<newline><text>You will not see this tutorial again.'>[Got It]</hover></click></u></b></success><muted>---------------</muted>"
+
+# Reload, for staff
+reload:
+  reloading-configs: "Reloading configs…"
+  reload-failed-check-console: { text: "Reload failed. Check console.", sound: none }
+  complete: "Reloading complete!"
+  focus-failed: "Other configs reloaded; focus did not reload. Check console for the focus error."
+  messages-problems: "Some texts in messages.yml cannot be used. The console lists them."

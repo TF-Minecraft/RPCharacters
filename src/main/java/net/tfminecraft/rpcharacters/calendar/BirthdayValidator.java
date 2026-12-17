@@ -3,7 +3,7 @@ package net.tfminecraft.rpcharacters.calendar;
 import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.objects.races.Race;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class BirthdayValidator {
 
@@ -11,21 +11,20 @@ public final class BirthdayValidator {
 
 	public static String validateForCharacter(RPCharacter character, String birthdayIso) {
 		if (character == null) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "No character found.");
+			return Texts.errorText("birthday.no-character-found");
 		}
 		if (birthdayIso == null || birthdayIso.isBlank()) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Invalid birthday.");
+			return Texts.errorText("birthday.invalid-birthday");
 		}
 		Race race = character.getRace();
 		if (race == null) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Select a race before setting a birthday.");
+			return Texts.errorText("birthday.select-race-before-setting");
 		}
 		int age = AgeCalculator.computeAgeYears(birthdayIso, FantasyCalendar.getCurrentDate());
 		int ageMin = Cache.calendarAgeMinimum;
 		int ageMax = race.getAgeMax();
 		if (age < ageMin || age > ageMax) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Age must be between " + RPTexts.WARN + ageMin
-					+ " " + RPTexts.ERROR + "and " + RPTexts.WARN + ageMax + " " + RPTexts.ERROR + "for your race.");
+			return Texts.errorText("birthday.age-must-between-race", "age_min", ageMin, "age_max", ageMax);
 		}
 		return null;
 	}

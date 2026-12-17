@@ -24,6 +24,7 @@ import net.tfminecraft.rpcharacters.loaders.PermadeathZoneLoader;
 import net.tfminecraft.rpcharacters.objects.PermadeathZoneDefinition;
 import net.tfminecraft.rpcharacters.tutorial.TutorialService;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class PermadeathZoneListener implements Listener {
 
@@ -184,12 +185,12 @@ public final class PermadeathZoneListener implements Listener {
 	}
 
 	public static void onZoneEnter(Player player, PermadeathZoneDefinition zone) {
-		RPTexts.title(player, RPTexts.enterTitle(zone.getName()), RPTexts.ERROR + "Permadeath Zone");
+		RPTexts.title(player, Texts.line("permadeath.zone-enter", "zone", zone.getName()), Texts.errorText("permadeath.permadeath-zone"));
 
 		TutorialService.show(player, TutorialService.PERMADEATH_ZONE);
 	}
 
 	public static void onZoneLeave(Player player, PermadeathZoneDefinition zone) {
-		RPTexts.title(player, RPTexts.leaveTitle(zone.getName()), " ");
+		RPTexts.title(player, Texts.line("permadeath.zone-leave", "zone", zone.getName()), " ");
 	}
 }

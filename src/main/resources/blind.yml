@@ -58,6 +58,4 @@ warnings:
   # Blocks of fall that count as a drop.
   drop-depth: 3
   cooldown-seconds: 3
-  drop-message: "&cThe ground falls away ahead."
-  hazard-message: "&6Something dangerous is just ahead."
   sound: "minecraft:block.note_block.bass"

@@ -4,6 +4,7 @@ import org.bukkit.entity.Player;
 
 import net.tfminecraft.rpcharacters.objects.trait.Trait;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.utils.TraitChangeService;
 
 public final class PermadeathTitles {
@@ -21,26 +22,23 @@ public final class PermadeathTitles {
 	}
 
 	private static String buildPermakillTitle(String killedName) {
-		return RPTexts.ERROR + killedName + RPTexts.ERROR + " has died!";
+		return Texts.errorText("permadeath.died", "character", killedName);
 	}
 
 	private static String buildPermakillChat(String killedName, PermakillCause cause) {
 		if (cause == PermakillCause.PERMADEATH_ZONE) {
-			return RPTexts.ERROR + "Your character " + RPTexts.WARN + killedName
-					+ RPTexts.ERROR + " has been permanently killed in a permadeath zone.";
+			return Texts.errorText("permadeath.killed-in-zone", "character", killedName);
 		}
 		if (cause == PermakillCause.STRIKES) {
-			return RPTexts.ERROR + "That was your final strike. " + RPTexts.WARN + killedName
-					+ RPTexts.ERROR + " has been permanently killed.";
+			return Texts.errorText("permadeath.killed-by-final-strike", "character", killedName);
 		}
-		return RPTexts.ERROR + "Your character " + RPTexts.WARN + killedName
-				+ RPTexts.ERROR + " has been permanently killed.";
+		return Texts.errorText("permadeath.killed", "character", killedName);
 	}
 
 	private static String buildReplacementSubtitle(String replacementName) {
 		if (replacementName != null) {
-			return RPTexts.MUTED + "Now playing as " + RPTexts.WARN + replacementName;
+			return Texts.line("permadeath.now-playing-as", "character", replacementName);
 		}
-		return RPTexts.ERROR + "You have no active character";
+		return Texts.errorText("permadeath.no-active-character");
 	}
 }

@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.managers;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -218,7 +219,7 @@ class CommandManagerTest {
         run("create"); message("New character in the character menu");
         creators.verify(() -> CreationManager.initiateCreation(player), never());
         for (String verb : List.of("next", "back", "help", "cancel")) { run(verb); message("active creator"); }
-        CharacterCreation creator = creator(player); run("create"); message("New character in the character menu"); run("next"); message("cannot use");
+        CharacterCreation creator = creator(player); run("create"); message("New character in the character menu"); run("next"); message("can't use");
         when(creator.canNext()).thenReturn(true); run("next"); creators.verify(() -> CreationManager.next(player));
         run("back"); creators.verify(() -> CreationManager.back(player));
         var help = boundary(CreationStageHelp.class); run("help"); help.verify(() -> CreationStageHelp.send(player, creator));
@@ -253,13 +254,13 @@ class CommandManagerTest {
             for (String[] args : List.of(new String[]{"edit"}, new String[]{"edit", "name"})) { run(args); message(preview ? "busy previewing" : "busy creating"); }
         }
         when(creator.isEditing()).thenReturn(true); run("edit"); run("edit", "race"); creators.verify(() -> CreationManager.initiateEditEntry(player, "race"));
-        run("stage", "preview", "intro"); message("access"); admin(); run("stage", "preview"); message("Usage:");
+        run("stage", "preview", "intro"); message("have permission"); admin(); run("stage", "preview"); message("Usage:");
         run("stage", "preview", "intro"); creators.verify(() -> CreationManager.initiateStagePreview(player, "intro"));
     }
 
     @Test void classChangesValidateClassesAndUpdateDraftOrLiveLifecycle() throws Exception {
         ClassManager classes = classManager(); knownClass(classes, "WARRIOR");
-        run("setclass", "Iris", "warrior"); message("access"); admin();
+        run("setclass", "Iris", "warrior"); message("have permission"); admin();
         run("setclass", "Iris", "missing"); message("No class by the id MISSING");
         CharacterCreation draft = creator(target); run("setclass", "Iris", "warrior"); verify(character).setMMOClass("WARRIOR"); message("Draft class for Iris");
         assertTrue(messages(target).contains("Draft class set to Warrior"));
@@ -273,7 +274,7 @@ class CommandManagerTest {
     }
 
     @Test void settingAClassForAnOfflineTargetFailsWithoutDereferencingNull() throws Exception {
-        assertDoesNotThrow(() -> run("setclass", "offline", "warrior")); message("access");
+        assertDoesNotThrow(() -> run("setclass", "offline", "warrior")); message("have permission");
         admin(); ClassManager classes = classManager(); knownClass(classes, "WARRIOR");
         assertDoesNotThrow(() -> run("setclass", "offline", "warrior"));
         assertTrue(messages(player).toLowerCase(Locale.ROOT).contains("player")); verifyNoInteractions(data);
@@ -287,10 +288,10 @@ class CommandManagerTest {
     }
 
     @Test void ageAndCooldownAdministrationCheckTargetsAndApplyRequestedValues() {
-        for (String[] args : List.of(new String[]{"seteighteen", "Iris", "true"}, new String[]{"skipcooldown", "Iris"})) { run(args); message("access"); }
+        for (String[] args : List.of(new String[]{"seteighteen", "Iris", "true"}, new String[]{"skipcooldown", "Iris"})) { run(args); message("have permission"); }
         admin(); run("seteighteen", "offline", "true"); message("No player found"); run("skipcooldown", "offline"); message("No player found");
         for (String value : List.of("true", "false")) { run("seteighteen", "Iris", value); verify(data).setEighteen(Boolean.parseBoolean(value)); message("changed to " + value); }
-        run("skipcooldown", "Iris"); verify(data).clearCharacterSwitchCooldown(); message("Removed cooldown"); assertTrue(messages(target).contains("has been skipped"));
+        run("skipcooldown", "Iris"); verify(data).clearCharacterSwitchCooldown(); message("Removed cooldown"); Said.part(target, "skipped");
     }
 
     @Test void malformedAgeBooleanCannotSilentlyRevokeAdultStatus() {
@@ -310,7 +311,7 @@ class CommandManagerTest {
     }
 
     @Test void adminModeAndDiscordGateSwitchesRejectInvalidInputAndNotifyServices() {
-        run("adminmode", "on"); message("access"); run("discordgate", "Iris", "on"); message("access"); admin();
+        run("adminmode", "on"); message("have permission"); run("discordgate", "Iris", "on"); message("have permission"); admin();
         run("adminmode", "maybe"); message("Usage:"); run("discordgate", "Iris", "maybe"); message("Usage:");
         var modes = boundary(ClueAdminModeService.class); ClueDiscoveryVisualManager visual = mock(ClueDiscoveryVisualManager.class);
         boundary(ClueDiscoveryVisualManager.class).when(ClueDiscoveryVisualManager::get).thenReturn(visual);
@@ -329,7 +330,7 @@ class CommandManagerTest {
         var picker = boundary(ClassPickGui.class); assertTrue(run("class")); picker.verify(() -> ClassPickGui.open(player));
         assertTrue(run("subclass")); picker.verify(() -> ClassPickGui.openSubclasses(player));
         String[] spare = {"spare", "Iris"}; assertFalse(run(spare)); evil.verify(() -> EvilRpCommands.handleDecision(player, spare, StrikeChoice.SPARE));
-        run("setworldspawn"); message("access"); admin(); var zones = boundary(PermadeathZoneLoader.class); run("setworldspawn");
+        run("setworldspawn"); message("have permission"); admin(); var zones = boundary(PermadeathZoneLoader.class); run("setworldspawn");
         zones.verify(() -> PermadeathZoneLoader.saveWorldSpawn(player.getLocation())); message("world spawn set");
     }
 
@@ -342,7 +343,7 @@ class CommandManagerTest {
     @Test void traitAdministrationValidatesCharacterAndTraitThenSendsDomainMessages() {
         var traits = boundary(TraitLoader.class); var changes = boundary(TraitChangeService.class);
         Trait brave = mock(Trait.class), old = mock(Trait.class); when(brave.getId()).thenReturn("brave"); when(old.getId()).thenReturn("old");
-        for (String verb : List.of("addtrait", "removetrait")) { run(verb, "Iris", "brave"); message("access"); }
+        for (String verb : List.of("addtrait", "removetrait")) { run(verb, "Iris", "brave"); message("have permission"); }
         admin();
         for (String verb : List.of("addtrait", "removetrait")) {
             run(verb, "offline", "brave"); message("No player found"); run(verb, "Iris", "brave"); message("no active character");
@@ -363,7 +364,7 @@ class CommandManagerTest {
         creator(player); run("clues"); message("busy creating"); CreationManager.activeCreators.clear();
         run("clues"); message("no active character"); when(data.hasActiveCharacter()).thenReturn(true);
         try (var inventories = mockConstruction(InventoryManager.class)) { run("clues"); verify(inventories.constructed().getFirst()).cluesView(player, character); }
-        run("clues", "Iris"); message("access"); admin(); run("clues", "offline"); message("No player found");
+        run("clues", "Iris"); message("have permission"); admin(); run("clues", "offline"); message("No player found");
         when(data.hasActiveCharacter()).thenReturn(false); run("clues", "Iris"); message("no active character");
         players.when(() -> PlayerManager.get(target)).thenReturn(null); run("clues", "Iris"); message("no active character"); players.when(() -> PlayerManager.get(target)).thenReturn(data);
         when(data.hasActiveCharacter()).thenReturn(true); when(character.getPlayerClues()).thenReturn(List.of("One", "Two"));
@@ -383,7 +384,7 @@ class CommandManagerTest {
     }
 
     @Test void placingAndClearingCluesValidateArgumentsAndReportResults() {
-        run("placeclue", "text"); message("access"); run("clearclues", "5"); message("access"); admin();
+        run("placeclue", "text"); message("have permission"); run("clearclues", "5"); message("have permission"); admin();
         run("placeclue"); message("Usage:"); run("placeclue", " "); message("cannot be empty");
         when(data.hasActiveCharacter()).thenReturn(true); run("placeclue", " One", "two "); verify(placeClues).startAwaiting(player, "One two");
         run("clearclues"); message("Usage:"); run("clearclues", "many"); message("must be a number"); run("clearclues", "0"); message("greater than 0");
@@ -397,13 +398,13 @@ class CommandManagerTest {
         CreationManager.activeCreators.clear(); players.when(() -> PlayerManager.get(player)).thenReturn(null); run("placeclue", "A muddy footprint"); message("no active character");
         verifyNoInteractions(placeClues); players.when(() -> PlayerManager.get(player)).thenReturn(data);
         run("placeclue", "A", "muddy", "footprint"); verify(placeClues).startAwaiting(player, "A muddy footprint");
-        run("clearclues", "5"); message("access"); run("adminmode", "on"); message("access");
+        run("clearclues", "5"); message("have permission"); run("adminmode", "on"); message("have permission");
     }
 
     @Test void removeClueClearsOnlyTheCallersPlacedCluesNearby() {
         SpawnedClueManager clues = mock(SpawnedClueManager.class); boundary(SpawnedClueManager.class).when(SpawnedClueManager::get).thenReturn(clues);
         var log = boundary(net.tfminecraft.rpcharacters.database.Database.class);
-        run("removeclue"); message("access"); verifyNoInteractions(clues); grant(Permissions.PLACE_CLUE, true);
+        run("removeclue"); message("have permission"); verifyNoInteractions(clues); grant(Permissions.PLACE_CLUE, true);
         run("removeclue", "5"); message("Usage: /rpcharacter removeclue"); verifyNoInteractions(clues);
         run("removeclue"); message("no placed clues within 10 blocks"); log.verifyNoInteractions();
         when(clues.clearPlacedByOwnerNear(player.getLocation(), PlaceClueManager.REMOVE_RADIUS, player.getUniqueId())).thenReturn(2);

@@ -120,11 +120,10 @@ class ArmourDonningTest {
         assertEquals(3_000L, PvpLoader.getDonMs(ArmorType.LEGGINGS));
         assertEquals(2_000L, PvpLoader.getDonMs(ArmorType.BOOTS));
         assertEquals(1, PvpLoader.getDonSlownessAmplifier());
-        loadConfig("armour:\n  don-seconds:\n    helmet: -5\n    boots: 3\n  slowness-amplifier: -4\nmessages:\n  don-done: done {piece}\n");
+        loadConfig("armour:\n  don-seconds:\n    helmet: -5\n    boots: 3\n  slowness-amplifier: -4\n");
         assertEquals(0L, PvpLoader.getDonMs(ArmorType.HELMET));
         assertEquals(3_000L, PvpLoader.getDonMs(ArmorType.BOOTS));
         assertEquals(-1, PvpLoader.getDonSlownessAmplifier());
-        assertEquals("done {piece}", PvpLoader.getDonDone());
     }
 
     @Test void piecesAreFastenedInTurnWhileSlowed() {

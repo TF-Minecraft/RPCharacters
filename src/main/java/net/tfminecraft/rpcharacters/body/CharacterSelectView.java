@@ -60,6 +60,7 @@ import net.tfminecraft.rpcharacters.playerlist.SkinPortrait;
 import net.tfminecraft.rpcharacters.playerlist.SkinPortrait.SkinTexture;
 import net.tfminecraft.rpcharacters.utils.AgeFormatter;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.tlibs.character.CharacterRef;
 
 /**
@@ -106,12 +107,12 @@ public final class CharacterSelectView {
 	public record SwitchCooldown(int days, String leaving) {
 		/** "7 days", for how long it lasts. */
 		String length() {
-			return days + (days == 1 ? " day" : " days");
+			return days == 1 ? Texts.plain("selection.day") : Texts.plain("selection.days", "count", days);
 		}
 
 		/** "7-day", before the word cooldown. */
 		String hyphenated() {
-			return days + "-day";
+			return Texts.plain("selection.day-long", "count", days);
 		}
 	}
 
@@ -134,11 +135,23 @@ public final class CharacterSelectView {
 	 * frozen client sends all at once can't run through both steps.
 	 */
 	static final long END_CONFIRM_DELAY_MS = 1500;
-	static final String END_TOO_SOON = "Take a moment. Press End for good again to confirm.";
+	static String endTooSoon() {
+		return Texts.plain("selection.end-too-soon");
+	}
+
 	/** Shown when Switch was clicked on a warning whose cooldown length has since changed. */
-	static final String TERMS_CHANGED = "Your cooldown has changed. Check it before switching.";
-	public static final String LOADING = "Loading portrait…";
-	public static final String NO_PORTRAIT = "No portrait";
+	static String termsChanged() {
+		return Texts.plain("selection.cooldown-changed");
+	}
+
+	public static String loading() {
+		return Texts.plain("selection.portrait-loading");
+	}
+
+	public static String noPortrait() {
+		return Texts.plain("selection.portrait-none");
+	}
+
 	public static final TextColor TEAL = TextColor.color(0x66F0E2);
 	public static final TextColor PALE = TextColor.color(0xFFFFFF);
 	public static final TextColor MUTED = TextColor.color(0xD0DCDD);
@@ -306,7 +319,7 @@ public final class CharacterSelectView {
 		List<DialogBody> body = new ArrayList<>();
 		if (session.notice != null) body.add(text(Component.text(session.notice, WARN)));
 		if (session.actions.needsDiscordLink()) {
-			body.add(text(link(Component.text("Link Discord to play", TEAL), "Get your Discord link code", session, s -> {
+			body.add(text(link(Texts.part("selection.link-discord-play"), Texts.plain("selection.get-discord-link-code"), session, s -> {
 				end(s);
 				s.player.closeDialog();
 				s.actions.linkDiscord();
@@ -315,15 +328,14 @@ public final class CharacterSelectView {
 		body.add(DialogBody.plainMessage(strip(session, alive, selected), 360));
 		String reason = null;
 		if (session.creating) {
-			body.add(DialogBody.plainMessage(placeholder("New character"), SkinPortrait.ROW_WIDTH));
-			body.add(text(Component.text("Create a new character", TEAL, TextDecoration.BOLD)));
-			body.add(text(Component.text("Choose a name, class and race.\nReview your choices before you begin.", MUTED)));
+			body.add(DialogBody.plainMessage(placeholder(Texts.plain("selection.new-character")), SkinPortrait.ROW_WIDTH));
+			body.add(text(Texts.part("selection.create-title")));
+			body.add(text(Texts.part("selection.choose-name-class-race")));
 			String blocked = createBlockReason(player, data);
 			if (blocked != null) body.add(text(Component.text(blocked, WARN)));
 			else {
 				SwitchCooldown cooldown = session.actions.switchCooldown(null);
-				if (cooldown != null) body.add(text(Component.text("Playing your new character starts your "
-						+ cooldown.hyphenated() + " character switch cooldown.", WARN)));
+				if (cooldown != null) body.add(text(Texts.part("selection.new-starts-cooldown", "length", cooldown.hyphenated())));
 			}
 		} else {
 			reason = session.actions.blockReason(selected);
@@ -336,24 +348,24 @@ public final class CharacterSelectView {
 		List<ActionButton> buttons = new ArrayList<>();
 		if (!session.creating) {
 			String id = selected.getId();
-			Component label = reason == null ? Component.text("▶ Play", TEAL, TextDecoration.BOLD)
-					: Component.text("▶ Play", DIM);
-			String action = reason == null ? "Play as " + name(selected) : reason;
+			Component label = reason == null ? Texts.part("selection.play")
+					: Texts.part("selection.play-disabled");
+			String action = reason == null ? Texts.plain("selection.play-as", "character", name(selected)) : reason;
 			SwitchCooldown cooldown = reason == null ? session.actions.switchCooldown(selected) : null;
-			if (cooldown != null) action += "\nStarts your " + cooldown.hyphenated() + " character switch cooldown";
+			if (cooldown != null) action += "\n" + Texts.plain("selection.starts-cooldown", "length", cooldown.hyphenated());
 			buttons.add(button(label, action + "\n" + details(player.getUniqueId(), selected), 110, session,
 					s -> play(s, id, null)));
 		}
 		else {
 			String createBlock = createBlockReason(player, data);
-			buttons.add(button(Component.text("Create character", createBlock == null ? TEAL : DIM, TextDecoration.BOLD),
-					(createBlock == null ? "Start a new character" : createBlock) + "\n" + slotsUsed(player, alive.size()),
+			buttons.add(button(Texts.part(createBlock == null ? "selection.create" : "selection.create-blocked"),
+					(createBlock == null ? Texts.plain("selection.start-new-character") : createBlock) + "\n" + slotsUsed(player, alive.size()),
 					160, session, CharacterSelectView::create));
 		}
 		int fallen = memorials(data).size();
 		if (fallen > 0) {
-			body.add(text(link(Component.text("Memorials (" + fallen + ")", MUTED),
-					"Characters who have died or gone missing", session, s -> navigate(s, v -> {
+			body.add(text(link(Texts.part("selection.memorials-link", "count", fallen),
+					Texts.plain("selection.memorials-hover"), session, s -> navigate(s, v -> {
 						v.memorials = true;
 						v.memorialPage = 0;
 					}))));
@@ -361,7 +373,7 @@ public final class CharacterSelectView {
 		// Kept apart from the reading links above, so checking a character can't land on ending it.
 		if (!session.creating) body.add(text(endLink(session, selected)));
 		// One row of buttons: a shared grid would widen columns to the widest button.
-		show(session, Component.text("Choose your character", TEAL, TextDecoration.BOLD), body, buttons, null, 1);
+		show(session, Texts.part("selection.title"), body, buttons, null, 1);
 	}
 
 	private static void renderMemorials(Session session) {
@@ -373,18 +385,18 @@ public final class CharacterSelectView {
 		List<Component> cards = new ArrayList<>();
 		for (RPCharacter character : page(fallen, page)) cards.add(memorialCard(character));
 		List<DialogBody> body = new ArrayList<>();
-		body.add(text(cards.isEmpty() ? Component.text("No memorials.", MUTED)
+		body.add(text(cards.isEmpty() ? Texts.part("selection.no-memorials")
 				: Component.join(JoinConfiguration.separator(Component.text("\n\n")), cards)));
-		if (pages > 1) body.add(text(Component.text("Page " + (page + 1) + " of " + pages, DIM)));
+		if (pages > 1) body.add(text(Texts.part("selection.page", "page", (page + 1), "pages", pages)));
 
 		List<ActionButton> buttons = new ArrayList<>();
-		if (page > 0) buttons.add(button(Component.text("‹ Newer", PALE), null, 80, session,
+		if (page > 0) buttons.add(button(Texts.part("selection.newer"), null, 80, session,
 				s -> navigate(s, v -> v.memorialPage = page - 1)));
-		if (page + 1 < pages) buttons.add(button(Component.text("Older ›", PALE), null, 80, session,
+		if (page + 1 < pages) buttons.add(button(Texts.part("selection.older"), null, 80, session,
 				s -> navigate(s, v -> v.memorialPage = page + 1)));
-		buttons.add(button(Component.text("Back", TEAL, TextDecoration.BOLD), "Back to your characters", 100, session,
+		buttons.add(button(Texts.part("selection.back"), Texts.plain("selection.back-characters"), 100, session,
 				s -> navigate(s, v -> v.memorials = false)));
-		show(session, Component.text("Memorials", PALE, TextDecoration.BOLD), body, buttons, leave(session),
+		show(session, Texts.part("selection.memorials-title"), body, buttons, leave(session),
 				buttons.size());
 	}
 
@@ -397,9 +409,9 @@ public final class CharacterSelectView {
 			return;
 		}
 		List<DialogBody> body = List.of(text(Component.text(background(character), MUTED)));
-		List<ActionButton> buttons = List.of(button(Component.text("Back", TEAL, TextDecoration.BOLD),
-				"Back to your characters", 100, session, s -> navigate(s, v -> v.reading = null)));
-		show(session, Component.text(name(character) + "'s background", PALE, TextDecoration.BOLD), body, buttons, null, 1);
+		List<ActionButton> buttons = List.of(button(Texts.part("selection.back"),
+				Texts.plain("selection.back-characters"), 100, session, s -> navigate(s, v -> v.reading = null)));
+		show(session, Texts.part("selection.background-title", "character", name(character)), body, buttons, null, 1);
 	}
 
 	/** The character's clues, one per line, with how many are still needed. */
@@ -411,9 +423,9 @@ public final class CharacterSelectView {
 			return;
 		}
 		List<DialogBody> body = List.of(text(Component.text(cluesText(character), MUTED)));
-		List<ActionButton> buttons = List.of(button(Component.text("Back", TEAL, TextDecoration.BOLD),
-				"Back to your characters", 100, session, s -> navigate(s, v -> v.clues = null)));
-		show(session, Component.text(name(character) + "'s clues", PALE, TextDecoration.BOLD), body, buttons, null, 1);
+		List<ActionButton> buttons = List.of(button(Texts.part("selection.back"),
+				Texts.plain("selection.back-characters"), 100, session, s -> navigate(s, v -> v.clues = null)));
+		show(session, Texts.part("selection.clues-title", "character", name(character)), body, buttons, null, 1);
 	}
 
 	/**
@@ -432,20 +444,20 @@ public final class CharacterSelectView {
 		List<DialogBody> body = new ArrayList<>();
 		if (session.notice != null) body.add(text(Component.text(session.notice, WARN)));
 		body.add(text(session.sure
-				? Component.text("Are you sure? This cannot be undone.", WARN)
-				: Component.text(name + " will die and move to Memorials. Only staff can bring them back.", MUTED)));
+				? Texts.part("selection.end-sure")
+				: Texts.part("selection.end-warning", "name", name)));
 		// Same width as the action buttons, so Back covers the whole spot End character had.
-		ActionButton back = button(Component.text("Back", TEAL, TextDecoration.BOLD), "Back to your characters", 120,
+		ActionButton back = button(Texts.part("selection.back"), Texts.plain("selection.back-characters"), 120,
 				session, s -> navigate(s, v -> v.ending = null));
 		List<ActionButton> buttons = session.sure
-				? List.of(back, button(Component.text("End for good", WARN, TextDecoration.BOLD), "Kill " + name + " now",
+				? List.of(back, button(Texts.part("selection.end-good"), Texts.plain("selection.end-good-hover", "name", name),
 						120, session, s -> endCharacter(s, id)))
-				: List.of(button(Component.text("End character", WARN, TextDecoration.BOLD), null, 120, session,
+				: List.of(button(Texts.part("selection.end-character"), null, 120, session,
 						s -> navigate(s, v -> {
 							v.sure = true;
 							v.sureAt = clock.getAsLong();
 						})), back);
-		show(session, Component.text("End " + name + "?", PALE, TextDecoration.BOLD), body, buttons, null, buttons.size());
+		show(session, Texts.part("selection.end-title", "name", name), body, buttons, null, buttons.size());
 	}
 
 	/** Warns before a switch that starts the cooldown; one confirmation, since it is no permanent loss. */
@@ -456,42 +468,40 @@ public final class CharacterSelectView {
 		if (cooldown == null) {
 			// Nothing left to confirm here; the roster shows why the character can't be played, if it can't.
 			session.confirming = null;
-			if (TERMS_CHANGED.equals(session.notice)) session.notice = null;
+			if (termsChanged().equals(session.notice)) session.notice = null;
 			renderRoster(session);
 			return;
 		}
 		String id = character.getId();
 		String name = name(character);
-		String others = cooldown.leaving() == null ? "another character"
-				: "another character, including " + cooldown.leaving() + ",";
+		String others = cooldown.leaving() == null ? Texts.plain("selection.others")
+				: Texts.plain("selection.others-including", "character", cooldown.leaving());
 		// Prison-marked characters never fall under the cooldown, so the warning must not promise otherwise.
 		List<String> jailed = alive(session.data).stream()
 				.filter(c -> c.isPrisonSwitch() && !c.getId().equalsIgnoreCase(id)).map(CharacterSelectView::name).toList();
 		List<DialogBody> body = new ArrayList<>();
 		if (session.notice != null) body.add(text(Component.text(session.notice, WARN)));
-		body.add(text(Component.text("⚠ Switching starts your " + cooldown.hyphenated() + " character switch cooldown.",
-				WARN, TextDecoration.BOLD)));
-		body.add(text(Component.text("For " + cooldown.length() + " after you switch to " + name + ", you can't switch to "
-				+ others + " or create a new one.", MUTED)));
-		if (!jailed.isEmpty()) body.add(text(Component.text(listed(jailed) + (jailed.size() == 1 ? " is" : " are")
-				+ " in prison, so you can still switch to them during the cooldown.", MUTED)));
+		body.add(text(Texts.part("selection.switch-warning", "length", cooldown.hyphenated())));
+		body.add(text(Texts.part("selection.switch-terms", "length", cooldown.length(), "name", name, "others", others)));
+		if (!jailed.isEmpty()) body.add(text(Texts.part(jailed.size() == 1
+				? "selection.jailed-one" : "selection.jailed-many", "characters", listed(jailed))));
 		List<ActionButton> buttons = List.of(
-				button(Component.text("Switch", WARN, TextDecoration.BOLD), "Play as " + name + " and start the cooldown",
+				button(Texts.part("selection.switch"), Texts.plain("selection.switch-hover", "name", name),
 						100, session, s -> play(s, id, cooldown)),
-				button(Component.text("Back", TEAL, TextDecoration.BOLD), "Back to your characters", 100, session,
+				button(Texts.part("selection.back"), Texts.plain("selection.back-characters"), 100, session,
 						s -> navigate(s, v -> v.confirming = null)));
-		show(session, Component.text("Switch to " + name + "?", PALE, TextDecoration.BOLD), body, buttons, null,
+		show(session, Texts.part("selection.switch-title", "name", name), body, buttons, null,
 				buttons.size());
 	}
 
 	/** "Aria", "Aria and Bram", "Aria, Bram and Cole". */
 	static String listed(List<String> names) {
 		if (names.size() < 2) return String.join("", names);
-		return String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.getLast();
+		return Texts.plain("selection.names-and", "names", String.join(", ", names.subList(0, names.size() - 1)), "last", names.getLast());
 	}
 
 	private static ActionButton leave(Session session) {
-		return button(Component.text("Leave", MUTED), "Disconnect from the server", 80, session, s -> {
+		return button(Texts.part("selection.leave"), Texts.plain("selection.disconnect-server"), 80, session, s -> {
 			end(s);
 			s.actions.leave();
 		});
@@ -522,8 +532,8 @@ public final class CharacterSelectView {
 	/** Compact roster rows; arrows wrap around every character and the creation tab. */
 	private static Component strip(Session session, List<RPCharacter> alive, RPCharacter selected) {
 		TextComponent.Builder line = Component.text();
-		Component next = alive.isEmpty() ? Component.empty() : link(Component.text("›", PALE, TextDecoration.BOLD), "Next character", session, s -> step(s, 1));
-		if (!alive.isEmpty()) line.append(link(Component.text("‹", PALE, TextDecoration.BOLD), "Previous character", session, s -> step(s, -1)));
+		Component next = alive.isEmpty() ? Component.empty() : link(Component.text("›", PALE, TextDecoration.BOLD), Texts.plain("selection.next-character"), session, s -> step(s, 1));
+		if (!alive.isEmpty()) line.append(link(Component.text("‹", PALE, TextDecoration.BOLD), Texts.plain("selection.previous-character"), session, s -> step(s, -1)));
 		int index = 0;
 		for (RPCharacter character : alive) {
 			if (index > 0 && index % TABS == 0) {
@@ -534,8 +544,8 @@ public final class CharacterSelectView {
 			index++;
 		}
 		line.append(Component.text(alive.isEmpty() ? "" : "   ")).append(link(session.creating
-				? Component.text("New character", TEAL, TextDecoration.BOLD, TextDecoration.UNDERLINED)
-				: Component.text("New character", MUTED), "Create a new character", session, s -> navigate(s, v -> v.creating = true)));
+				? Texts.part("selection.new-character-selected")
+				: Texts.part("selection.new-character"), Texts.plain("selection.new-character-hover"), session, s -> navigate(s, v -> v.creating = true)));
 		if (!alive.isEmpty() && alive.size() <= TABS) line.append(Component.text("   ")).append(next);
 		return line.build();
 	}
@@ -579,7 +589,7 @@ public final class CharacterSelectView {
 		Component cached = session.portraits.get(id);
 		if (cached != null) return cached;
 		request(session, id);
-		return session.portraits.getOrDefault(id, placeholder(LOADING));
+		return session.portraits.getOrDefault(id, placeholder(loading()));
 	}
 
 	private static void request(Session session, String id) {
@@ -605,7 +615,7 @@ public final class CharacterSelectView {
 	private static void arrived(Session session, String id, BufferedImage front) {
 		session.loading.remove(id);
 		if (!session.live()) return;
-		session.portraits.put(id, front == null ? placeholder(NO_PORTRAIT) : bust(front));
+		session.portraits.put(id, front == null ? placeholder(noPortrait()) : bust(front));
 		if (!session.painting && !session.memorials && !session.creating && Objects.equals(id, session.selected)) render(session);
 	}
 
@@ -636,7 +646,7 @@ public final class CharacterSelectView {
 	}
 
 	private static String slotsUsed(Player player, int alive) {
-		return alive + " of " + CharacterSlotService.getMaxAliveCharacters(player) + " character slots used";
+		return Texts.plain("selection.character-slots-used", "count", alive, "max", CharacterSlotService.getMaxAliveCharacters(player));
 	}
 
 	/** Living characters, most recently played first, then memorials. */
@@ -671,11 +681,11 @@ public final class CharacterSelectView {
 
 	/** Mirrors CreationManager's slot and switch-cooldown checks; null when a character can be created. */
 	static String createBlockReason(Player player, PlayerData data) {
-		if (!CharacterSlotService.hasFreeSlot(player, data)) return "No free character slot";
+		if (!CharacterSlotService.hasFreeSlot(player, data)) return Texts.plain("selection.no-free-character-slot");
 		if (!data.getCharacters(Status.ALIVE).isEmpty() && !player.hasPermission(NO_COOLDOWN_PERMISSION)
 				&& PermissionGroupService.hasCharacterSwitchCooldown(player, data)) {
 			long minutes = PermissionGroupService.getRemainingCooldownMinutes(player, data);
-			return "New character available in " + AgeFormatter.formatCountdown(minutes * 60_000L);
+			return Texts.plain("selection.new-character-available", "time", AgeFormatter.formatCountdown(minutes * 60_000L));
 		}
 		return null;
 	}
@@ -697,9 +707,8 @@ public final class CharacterSelectView {
 		} catch (IllegalArgumentException | NullPointerException notACharacterId) {
 			return "";
 		}
-		if (!wallet.available()) return "Pouch and bank: unavailable";
-		return "Pouch: " + PaidChangeService.formatCents(wallet.balance(ref, Account.POUCH))
-				+ " • Bank: " + PaidChangeService.formatCents(wallet.balance(ref, Account.BANK));
+		if (!wallet.available()) return Texts.plain("selection.pouch-bank-unavailable");
+		return Texts.plain("selection.pouch-bank", "pouch", PaidChangeService.formatCents(wallet.balance(ref, Account.POUCH)), "bank", PaidChangeService.formatCents(wallet.balance(ref, Account.BANK)));
 	}
 
 	/** The card keeps to who the character is; the Play tooltip carries the rest. */
@@ -708,7 +717,7 @@ public final class CharacterSelectView {
 				.append(Component.text(name(character), PALE, TextDecoration.BOLD));
 		line(card, joined(race(character), className(character), age(character)), TEAL);
 		line(card, joined(guild(character), lastPlayed(character)), MUTED);
-		if (character.isPrisonSwitch()) line(card, "In prison: no switch cooldown", TEAL);
+		if (character.isPrisonSwitch()) line(card, Texts.plain("selection.prison-no-switch-cooldown"), TEAL);
 		if (blockReason != null) line(card, blockReason, WARN);
 		return card.build();
 	}
@@ -718,13 +727,13 @@ public final class CharacterSelectView {
 		List<Component> parts = new ArrayList<>();
 		String id = character.getId();
 		if (!background(character).isBlank()) {
-			parts.add(link(Component.text("Background", MUTED), "Read " + name(character) + "'s background", session,
+			parts.add(link(Texts.part("selection.background"), Texts.plain("selection.read-s-background", "character", name(character)), session,
 					s -> navigate(s, v -> v.reading = id)));
 		}
-		hover(parts, "Traits", traits.apply(character));
+		hover(parts, Texts.plain("selection.traits"), traits.apply(character));
 		List<String> clues = character.getPlayerClues() == null ? List.of() : character.getPlayerClues();
 		if (character.getCluesNeeded() > 0 || !clues.isEmpty()) {
-			parts.add(link(Component.text("Clues", MUTED), cluesText(character), session, s -> navigate(s, v -> v.clues = id)));
+			parts.add(link(Texts.part("selection.clues"), cluesText(character), session, s -> navigate(s, v -> v.clues = id)));
 		}
 		return parts.isEmpty() ? null : Component.join(JoinConfiguration.separator(Component.text(" • ", DIM)), parts);
 	}
@@ -733,16 +742,16 @@ public final class CharacterSelectView {
 	private static Component endLink(Session session, RPCharacter character) {
 		String id = character.getId();
 		return Component.text().append(Component.newline())
-				.append(link(Component.text("End character", WARN), "Kill this character for good", session,
+				.append(link(Texts.part("selection.end-link"), Texts.plain("selection.end-link-hover"), session,
 						s -> navigate(s, v -> { v.ending = id; v.sure = false; })))
 				.build();
 	}
 
 	private static String cluesText(RPCharacter character) {
 		List<String> clues = character.getPlayerClues() == null ? List.of() : character.getPlayerClues();
-		String text = clues.isEmpty() ? "No clues yet." : plain(clues);
+		String text = clues.isEmpty() ? Texts.plain("selection.no-clues-yet") : plain(clues);
 		int missing = character.getCluesNeeded() - clues.size();
-		if (missing > 0) text += "\n" + missing + " more needed.";
+		if (missing > 0) text += "\n" + Texts.plain("selection.clues-needed", "count", missing);
 		return text;
 	}
 
@@ -763,8 +772,8 @@ public final class CharacterSelectView {
 	static String details(UUID owner, RPCharacter character) {
 		List<String> lines = new ArrayList<>();
 		String born = birthday(character);
-		if (born != null) lines.add("Born " + born);
-		lines.add("Played " + formatPlaytime(character.getOnlinePlaytimeSeconds()));
+		if (born != null) lines.add(Texts.plain("selection.born", "born", born));
+		lines.add(Texts.plain("selection.played", "time", formatPlaytime(character.getOnlinePlaytimeSeconds())));
 		String money = balances(owner, character);
 		if (!money.isEmpty()) lines.add(money);
 		return String.join("\n", lines);
@@ -773,11 +782,11 @@ public final class CharacterSelectView {
 	private static String lastPlayed(RPCharacter character) {
 		if (character.getLastPlayedAt() == null) return null;
 		long seconds = Duration.between(character.getLastPlayedAt(), Instant.now()).getSeconds();
-		return seconds < 3600 ? "Last played <1h ago" : "Last played " + AgeFormatter.formatAge(seconds) + " ago";
+		return seconds < 3600 ? Texts.plain("selection.last-played-1h-ago") : Texts.plain("selection.last-played-ago", "time", AgeFormatter.formatAge(seconds));
 	}
 
 	static Component memorialCard(RPCharacter character) {
-		String fate = character.getStatus() == Status.MISSING ? "Missing" : "Deceased";
+		String fate = character.getStatus() == Status.MISSING ? Texts.plain("selection.missing") : Texts.plain("selection.deceased");
 		if (character.getStatus() == Status.DEAD && character.getDiedAt() != null) {
 			fate += " " + FantasyCalendar.formatDate(character.getDiedAt().toEpochMilli());
 		}
@@ -802,7 +811,7 @@ public final class CharacterSelectView {
 	}
 
 	private static String name(RPCharacter character) {
-		return character.getName() == null || character.getName().isBlank() ? "Unnamed" : character.getName();
+		return character.getName() == null || character.getName().isBlank() ? Texts.plain("selection.unnamed") : character.getName();
 	}
 
 	private static String race(RPCharacter character) {
@@ -822,7 +831,7 @@ public final class CharacterSelectView {
 	}
 
 	private static String age(RPCharacter character) {
-		return birthday(character) == null ? null : "Age " + AgeCalculator.formatAge(character.getBirthday());
+		return birthday(character) == null ? null : Texts.plain("selection.age", "age", AgeCalculator.formatAge(character.getBirthday()));
 	}
 
 	private static String birthday(RPCharacter character) {
@@ -845,7 +854,7 @@ public final class CharacterSelectView {
 		RPCharacter character = session.data.getCharacterById(characterId);
 		session.confirming = null;
 		if (character == null || character.getStatus() != Status.ALIVE) {
-			notice(session, "That character can no longer be played.");
+			notice(session, Texts.plain("selection.character-no-longer-played"));
 			return;
 		}
 		String reason = session.actions.blockReason(character);
@@ -858,7 +867,7 @@ public final class CharacterSelectView {
 		if (current != null && (accepted == null || current.days() != accepted.days())) {
 			session.revision++;
 			session.confirming = characterId;
-			session.notice = accepted == null ? null : TERMS_CHANGED;
+			session.notice = accepted == null ? null : termsChanged();
 			render(session);
 			return;
 		}
@@ -872,12 +881,12 @@ public final class CharacterSelectView {
 		boolean alive = character != null && character.getStatus() == Status.ALIVE;
 		if (alive && clock.getAsLong() - session.sureAt < END_CONFIRM_DELAY_MS) {
 			// Too soon after the page opened to be a deliberate second confirmation; ask again.
-			notice(session, END_TOO_SOON);
+			notice(session, endTooSoon());
 			return;
 		}
 		session.ending = null;
 		if (!alive) {
-			notice(session, "That character has already gone.");
+			notice(session, Texts.plain("selection.character-already-gone"));
 			return;
 		}
 		boolean ended;
@@ -887,13 +896,13 @@ public final class CharacterSelectView {
 			// The death may already be saved, so this must not claim the character survived.
 			Logger.getLogger(CharacterSelectView.class.getName()).log(Level.WARNING,
 					"Could not end character " + characterId + " for " + session.player.getUniqueId(), failure);
-			if (session.live()) notice(session, "Something went wrong. Check Memorials before trying again.");
+			if (session.live()) notice(session, Texts.plain("selection.something-went-wrong-check"));
 			return;
 		}
 		if (!session.live()) return;
 		if (ended) session.selected = null;
-		notice(session, ended ? name(character) + " has died. You can find them in Memorials."
-				: "That character could not be ended.");
+		notice(session, ended ? Texts.plain("selection.died-find-them-memorials", "character", name(character))
+				: Texts.plain("selection.character-could-not-ended"));
 	}
 
 	private static void create(Session session) {

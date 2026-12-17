@@ -218,7 +218,7 @@ class WardrobeDescriptionsTest extends WardrobeFixture {
         assertTrue(said("this skin's own description"));
         cache(wardrobe("extra_1", true, null, null));
         WardrobeDescriptions.sendEquipHint(player, "extra_1");
-        assertTrue(said("Tip: shift-click"));
+        assertTrue(said("Shift-click a skin"));
         WardrobeDescriptions.sendEquipHint(player, "base");
         WardrobeDescriptions.sendCharacterDescriptionHint(player);
         assertTrue(said("This is your main description"));
@@ -249,7 +249,7 @@ class WardrobeDescriptionsTest extends WardrobeFixture {
         assertFalse(WardrobeDescriptionInput.isPending(player));
         var errors = new ArrayList<String>();
         WardrobeService.setDescription(player, "extra_1", TEXT, errors::add);
-        assertEquals(List.of("You need an active character."), errors);
+        assertEquals(List.of("You need an active character."), errors.stream().map(org.bukkit.ChatColor::stripColor).toList());
         active.set(character);
         assertFalse(WardrobeDescriptions.canDescribe(player, "extra_1"));
         assertTrue(said("still loading"));

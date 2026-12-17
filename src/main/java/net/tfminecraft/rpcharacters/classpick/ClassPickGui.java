@@ -25,14 +25,13 @@ import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.mmocore.MmoCoreClassGuiHelper;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Separate base-class and current-class subclass windows.
  * The first click on a class marks it, the second click picks it.
  */
 public final class ClassPickGui {
-	public static final String TITLE = "Class Selection";
-	public static final String SUBCLASS_TITLE = "Subclass Selection";
 	static final int SIZE = 54;
 	static final int INFO_SLOT = 4;
 	static final int CLOSE_SLOT = 49;
@@ -76,7 +75,7 @@ public final class ClassPickGui {
 		Holder holder = new Holder();
 		holder.subclasses = subclasses;
 		holder.inventory = Bukkit.createInventory(holder, SIZE,
-				RPTexts.formatGui(RPTexts.MUTED + (subclasses ? SUBCLASS_TITLE : TITLE)));
+				Texts.menuTitle(subclasses ? "class-menu.subclass-title" : "class-menu.title"));
 		render(holder, player);
 		player.openInventory(holder.inventory);
 	}
@@ -94,15 +93,15 @@ public final class ClassPickGui {
 			place(holder, OPTION_SLOTS[index], options.get(index), character, level);
 		}
 		inventory.setItem(NAV_SLOT, simpleItem(Material.ARROW,
-				holder.subclasses ? RPTexts.WARN + "Classes" : RPTexts.WARN + "Subclasses",
-				List.of(RPTexts.MUTED + (holder.subclasses ? "Choose a base class."
-						: "View subclasses of your current class."))));
+				holder.subclasses ? Texts.line("class-menu.classes") : Texts.line("class-menu.subclasses"),
+				List.of(Texts.line(holder.subclasses ? "class-menu.choose-base-class"
+						: "class-menu.view-subclasses"))));
 		if (holder.subclasses && options.isEmpty()) {
-			inventory.setItem(22, simpleItem(Material.PAPER, RPTexts.WARN + "No subclasses available",
-					List.of(RPTexts.MUTED + "Choose a base class with subclasses first.")));
+			inventory.setItem(22, simpleItem(Material.PAPER, Texts.line("class-menu.no-subclasses-available"),
+					List.of(Texts.line("class-menu.choose-base-class-subclasses"))));
 		}
 		inventory.setItem(INFO_SLOT, infoItem(character, level));
-		inventory.setItem(CLOSE_SLOT, simpleItem(Material.BARRIER, RPTexts.ERROR + "Close", List.of()));
+		inventory.setItem(CLOSE_SLOT, simpleItem(Material.BARRIER, Texts.errorText("class-menu.close"), List.of()));
 		for (int slot = 0; slot < SIZE; slot++) {
 			if (inventory.getItem(slot) == null) {
 				inventory.setItem(slot, simpleItem(Material.GRAY_STAINED_GLASS_PANE, RPTexts.MUTED + " ", List.of()));
@@ -122,28 +121,27 @@ public final class ClassPickGui {
 		}
 		List<String> lore = new ArrayList<>();
 		if (option.isSubclass()) {
-			lore.add(RPTexts.MUTED + "Subclass of " + ClassPickService.className(option.base()));
+			lore.add(Texts.line("class-menu.subclass", "class", ClassPickService.className(option.base())));
 		}
 		lore.addAll(MmoCoreClassGuiHelper.buildClassLore(option.playerClass()));
 		lore.add(RPTexts.spacer());
 		boolean pending = classId.equals(holder.pending);
 		if (current) {
-			lore.add(RPTexts.SUCCESS + "Your current class");
+			lore.add(Texts.successText("class-menu.current-class"));
 		} else if (!unlocked) {
-			lore.add(RPTexts.ERROR + "Unlocks at level " + option.requiredLevel());
+			lore.add(Texts.errorText("class-menu.unlocks-level", "level", option.requiredLevel()));
 		} else {
 			if (subclass != null) {
 				String name = ClassPickService.className(subclass);
-				lore.add(RPTexts.SUCCESS + "Your class, via " + name);
-				lore.add(RPTexts.ERROR + "Picking it removes your " + name + RPTexts.ERROR + " subclass.");
+				lore.add(Texts.successText("class-menu.class-via", "name", name));
+				lore.add(Texts.errorText("class-menu.picking-removes-subclass", "name", name));
 			}
-			lore.add(RPTexts.MUTED + "Cost: " + RPTexts.WARN
-					+ ClassPickService.priceText(ClassPickService.price(character, option)));
+			lore.add(Texts.line("class-menu.cost", "amount", ClassPickService.priceText(ClassPickService.price(character, option))));
 			String pathSwitch = ClassPickService.pathSwitchNote(character, option);
 			if (pathSwitch != null) {
 				lore.add(pathSwitch);
 			}
-			lore.add(pending ? RPTexts.WARN + "Click again to confirm" : RPTexts.MUTED + "Click to choose");
+			lore.add(pending ? Texts.line("class-menu.click-again-confirm") : Texts.line("class-menu.click-choose"));
 		}
 		ItemStack icon = option.playerClass().getIcon();
 		ItemStack item = icon == null || icon.getType() == Material.AIR ? new ItemStack(Material.PAPER) : icon.clone();
@@ -156,10 +154,11 @@ public final class ClassPickGui {
 				? net.Indyuce.mmocore.MMOCore.plugin.classManager.get(character.getMMOClass())
 				: null;
 		List<String> lore = new ArrayList<>();
-		lore.add(RPTexts.MUTED + "Class: " + (current == null ? RPTexts.WARN + "None" : ClassPickService.className(current)));
-		lore.add(RPTexts.MUTED + "Level: " + RPTexts.WARN + level);
+		lore.add(Texts.line("class-menu.class-name", "class",
+				current == null ? Texts.plain("class-menu.no-class") : ClassPickService.className(current)));
+		lore.add(Texts.line("class-menu.level", "level", level));
 		lore.addAll(ClassPickService.pricingLore(character, RPTexts.spacer()));
-		return simpleItem(Material.BOOK, RPTexts.WARN + "Your Class", lore);
+		return simpleItem(Material.BOOK, Texts.line("class-menu.class"), lore);
 	}
 
 	private static ItemStack simpleItem(Material material, String name, List<String> lore) {

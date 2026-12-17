@@ -1,6 +1,5 @@
 bypass-cooldown-perm: rpchar.chat.bypasscooldown
 default: rp
-no-character-message: '&cNo active character. &e/rpcharacter &cto create one, or &e/ooc &cfor OOC.'
 
 channel-switcher:
   enabled: true
@@ -24,18 +23,6 @@ channel-toggler:
     - fooc
     - pooc
 
-messages:
-  run-as-player: '&cPlayers only.'
-  channel-switch-disabled: '&cChannel switching is disabled.'
-  channel-toggle-disabled: '&cChannel toggling is disabled.'
-  invalid-use: '&cBad syntax. Try /{usage}.'
-  invalid-channel: '&cYou cannot target that channel. Allowed channels: {channels}.'
-  already-switched: '&cYou are already using that channel.'
-  switched: '&aSwitched to {channel}.'
-  current-channel: '&7Your default chat channel is &e{channel}&7.'
-  toggled-on: '&aToggled {channel} visibility ON.'
-  toggled-off: '&eToggled {channel} visibility OFF.'
-  cant-use-when-toggled-off: '&cChannel is toggled off. Toggle it back on.'
 
 channels:
   rp:

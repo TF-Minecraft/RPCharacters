@@ -20,7 +20,7 @@ class ClueDiscoveryConfigurationTest {
         new ClueDiscoveryLoader().load(file); return ClueDiscoveryLoader.getSettings();
     }
 
-    @Test void allDiscoveryPoliciesAndMessagesLoadTogether() throws Exception {
+    @Test void allDiscoveryPoliciesLoadTogether() throws Exception {
         var s = load("""
             investigation-points: {max: 12, regen-cycle: 2m}
             passive-discovery: {enabled: false, interval-seconds: 25, radius: 6, base-chance: 0.21, min-potency: 0.22}
@@ -31,7 +31,6 @@ class ClueDiscoveryConfigurationTest {
               target-interact: {enabled: false, potency-loss-min: 0.11, potency-loss-max: 0.23, zero-loss-chance: 0.24}
               foot-traffic: {enabled: false, radius: 8, chance-per-check: 0.09, max-events-per-clue-per-hour: 9, only-undiscovered-players: false, potency-loss-min: 0.03, potency-loss-max: 0.07}
             readability: {full-clarity: 0.8, min-audible: 0.2, too-faint-placeholder: Faint}
-            messages: {discovered: Found, no-investigation-points: Rest, attribute-too-low: Train, no-clue-nearby: Nothing}
             """);
         assertEquals(12, s.getInvestigationPointsMax()); assertEquals(120000, s.getInvestigationRegenCycleMs());
         assertFalse(s.isPassiveDiscoveryEnabled()); assertEquals(25, s.getPassiveIntervalSeconds());
@@ -47,14 +46,12 @@ class ClueDiscoveryConfigurationTest {
         assertEquals(9, s.getFootTrafficMaxEventsPerHour()); assertFalse(s.isFootTrafficOnlyUndiscovered());
         assertEquals(.03, s.getFootTrafficLossMin()); assertEquals(.07, s.getFootTrafficLossMax());
         assertEquals(.8, s.getReadabilityFullClarity()); assertEquals(.2, s.getReadabilityMinAudible());
-        assertEquals("Faint", s.getReadabilityTooFaintPlaceholder()); assertEquals("Found", s.getMessageDiscovered());
-        assertEquals("Rest", s.getMessageNoInvestigationPoints()); assertEquals("Train", s.getMessageAttributeTooLow()); assertEquals("Nothing", s.getMessageNoClueNearby());
+        assertEquals("Faint", s.getReadabilityTooFaintPlaceholder());
         var defaults = load("{}"); assertNotSame(s, defaults);
         assertEquals(20, defaults.getInvestigationPointsMax()); assertEquals(30000, defaults.getInvestigationRegenCycleMs());
         assertTrue(defaults.isPassiveDiscoveryEnabled()); assertTrue(defaults.isActiveDiscoveryEnabled());
         assertTrue(defaults.isTargetInteractEnabled()); assertTrue(defaults.isFootTrafficEnabled());
         assertTrue(defaults.isFootTrafficOnlyUndiscovered()); assertTrue(defaults.isPotencyExpireWhenZero());
-        assertEquals("", defaults.getMessageNoClueNearby());
     }
 
     @Test void legacyRegenerationOnlyAppliesWhenNoExplicitCycleIsGiven() throws Exception {
@@ -82,10 +79,8 @@ class ClueDiscoveryConfigurationTest {
         assertEquals(0, s.getFootTrafficMaxEventsPerHour()); assertEquals(0, s.getTargetInteractZeroLossChance());
         s.setTargetInteractZeroLossChance(2); assertEquals(1, s.getTargetInteractZeroLossChance());
         s.setInvestigationRegenCycleMs(-1); assertEquals(0, s.getInvestigationRegenCycleMs());
-        s.setReadabilityTooFaintPlaceholder(null); s.setMessageDiscovered(null); s.setMessageNoInvestigationPoints(null);
-        s.setMessageAttributeTooLow(null); s.setMessageNoClueNearby(null);
-        assertEquals("", s.getReadabilityTooFaintPlaceholder()); assertEquals("", s.getMessageDiscovered());
-        assertEquals("", s.getMessageNoInvestigationPoints()); assertEquals("", s.getMessageAttributeTooLow()); assertEquals("", s.getMessageNoClueNearby());
+        s.setReadabilityTooFaintPlaceholder(null);
+        assertEquals("", s.getReadabilityTooFaintPlaceholder());
     }
 
     @Test void malformedAndMissingConfigurationResetToUsableDefaults() throws Exception {

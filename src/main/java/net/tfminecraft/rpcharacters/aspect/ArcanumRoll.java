@@ -19,6 +19,7 @@ import net.tfminecraft.rpcharacters.managers.CreationManager;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.objects.trait.Trait;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.utils.TraitChangeService;
 
 /**
@@ -151,7 +152,7 @@ public final class ArcanumRoll {
 
 	private static void grant(Player player, RPCharacter character, Trait arcanum) {
 		TraitChangeService.replaceTraits(player, character, replacedBy(character, arcanum), arcanum);
-		RPTexts.title(player, arcanum.getName(), "&7The perfection of the Arcanum awakens in you", 20, 100, 40);
+		RPTexts.title(player, arcanum.getName(), Texts.line("trait.arcanum-awakens"), 20, 100, 40);
 		TraitChangeService.sendGainedMessage(player, arcanum);
 		player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
 	}

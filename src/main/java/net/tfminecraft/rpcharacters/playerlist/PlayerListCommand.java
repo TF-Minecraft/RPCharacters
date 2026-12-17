@@ -12,7 +12,7 @@ import io.papermc.paper.connection.PlayerGameConnection;
 import io.papermc.paper.event.player.PlayerCustomClickEvent;
 import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.RPCharacters;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /** {@code /players} and the Quick Actions menu button both open the player list. */
 public final class PlayerListCommand implements CommandExecutor, Listener {
@@ -22,7 +22,7 @@ public final class PlayerListCommand implements CommandExecutor, Listener {
 	@Override
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 		if (!(sender instanceof Player player)) {
-			RPTexts.send(sender, RPTexts.ERROR + "Only players can open the player list.");
+			Texts.error(sender, "player-list.only-players-open-player");
 			return true;
 		}
 		open(player);
@@ -50,7 +50,7 @@ public final class PlayerListCommand implements CommandExecutor, Listener {
 
 	private static void open(Player player) {
 		if (!player.hasPermission(Cache.playerList.permission())) {
-			RPTexts.send(player, RPTexts.ERROR + "You do not have permission to view the player list.");
+			Texts.error(player, "player-list.not-permission-view-player");
 			return;
 		}
 		PlayerListDialogs.openList(player);

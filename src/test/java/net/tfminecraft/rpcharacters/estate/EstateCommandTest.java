@@ -61,7 +61,7 @@ class EstateCommandTest {
         run(player, "collect");
         verify(player).sendMessage("Play the character that inherited, then collect.");
         run(console, "collect");
-        verify(console).sendMessage("Only a player can collect an inheritance.");
+        org.mockito.Mockito.verify(console).sendMessage(org.mockito.ArgumentMatchers.contains("Only players can use this command."));
         run(player, "list");
         run(player);
         verify(player, times(2)).sendMessage("Use /estate collect to collect an inheritance.");

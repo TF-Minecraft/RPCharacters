@@ -70,22 +70,6 @@ public final class RPTexts {
 		return MUTED + "----------------------------------------";
 	}
 
-	public static String enterTitle(String zoneName) {
-		return MUTED + "Now entering " + WARN + zoneName;
-	}
-
-	public static String leaveTitle(String zoneName) {
-		return MUTED + "Now leaving " + WARN + zoneName;
-	}
-
-	public static String prefix(String label) {
-		return ACCENT + "[RPCharacters] " + MUTED;
-	}
-
-	public static void sendPrefixed(CommandSender sender, String raw) {
-		send(sender, prefix("") + raw);
-	}
-
 	/** Lore spacer that resets inherited formatting (avoids default purple italic). */
 	public static String spacer() {
 		return formatGui(RESET + MUTED + " ");
@@ -103,21 +87,6 @@ public final class RPTexts {
 
 	public static String mutedParenthetical(String plainText) {
 		return formatGui(" " + MUTED + "(" + plainText + ")");
-	}
-
-	public static String joinFormatted(java.util.List<String> formattedParts, String separator) {
-		if (formattedParts == null || formattedParts.isEmpty()) {
-			return formatGui(MUTED + "Not selected");
-		}
-		String formattedSeparator = formatGui(RESET + separator);
-		StringBuilder builder = new StringBuilder();
-		for (int i = 0; i < formattedParts.size(); i++) {
-			if (i > 0) {
-				builder.append(formattedSeparator);
-			}
-			builder.append(formattedParts.get(i));
-		}
-		return builder.toString();
 	}
 
 	/** Ensures plain lore text always has an explicit colour (defaults to muted gray). */

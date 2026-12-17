@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.focus;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -70,21 +71,21 @@ class FocusListenerTest extends FocusRuntimeFixture {
         var event = new PlayerInteractEvent(player, Action.RIGHT_CLICK_AIR, new ItemStack(Material.DIAMOND), null, BlockFace.UP, EquipmentSlot.HAND);
         event.setUseItemInHand(Event.Result.DEFAULT); listener.onRestoreItemUse(event);
         assertHeld(Material.POTION, 1); assertEquals(100, service.getPoints(player));
-        assertEquals("§a+50 focus §7(100/150)", player.nextMessage());
+        assertEquals("+50 focus (100/150)", player.nextMessage());
         verify(player).playSound(any(Location.class), eq(Sound.ENTITY_GENERIC_DRINK), eq(.8f), eq(1f));
     }
 
     @Test void fullFocusAndInactiveCharactersKeepThePotionAndExplainWhy() {
         hold(Material.POTION, 2); var full = drink(); assertEquals(Event.Result.DENY, full.useItemInHand());
-        assertEquals("§eYour focus is already full.", player.nextMessage()); assertHeld(Material.POTION, 2);
-        accounts.clear(); drink(); assertEquals("§cYou need an active character to restore focus.", player.nextMessage());
+        Said.onActionBar(player, "Your focus is already full."); assertHeld(Material.POTION, 2);
+        accounts.clear(); drink(); Said.onActionBar(player, "You need an active character to restore focus.");
         assertHeld(Material.POTION, 2); verify(player, never()).playSound(any(Location.class), any(Sound.class), anyFloat(), anyFloat());
     }
 
     @Test void potionRestoresOnlyMissingFocusAndConsumesExactlyOne() {
         service.trySpend(player, 10); hold(Material.POTION, 2); drink();
         assertEquals(150, service.getPoints(player)); assertHeld(Material.POTION, 1);
-        assertEquals("§a+10 focus §7(150/150)", player.nextMessage());
+        assertEquals("+10 focus (150/150)", player.nextMessage());
     }
 
     @Test void activationWithMissingOwnerOrCharacterDoesNotReplaceTheBalance() {

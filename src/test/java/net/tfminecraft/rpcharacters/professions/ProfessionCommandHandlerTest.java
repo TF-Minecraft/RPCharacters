@@ -57,13 +57,13 @@ class ProfessionCommandHandlerTest {
     Player addOnline(String name,PlayerData account) {var p=mock(Player.class);when(p.getName()).thenReturn(name);when(p.getUniqueId()).thenReturn(UUID.randomUUID());when(p.isOnline()).thenReturn(true);online.add(p);if(account!=null)loaded.put(p,account);return p;}
 
     @Test void commandIdentityMenuConsoleAndUnknownSubcommandsHaveExplicitResults() {
-        when(command.getName()).thenReturn("unrelated");assertFalse(handler.onCommand(console,command,"other",new String[0]));when(command.getName()).thenReturn("profession");run(console);message(console,"Players only");run(player);verify(menus.constructed().getFirst()).openMainMenu(player);assertFalse(handler.onCommand(console,command,"profession",new String[]{"unknown"}));
+        when(command.getName()).thenReturn("unrelated");assertFalse(handler.onCommand(console,command,"other",new String[0]));when(command.getName()).thenReturn("profession");run(console);message(console,"Only players can use this command.");run(player);verify(menus.constructed().getFirst()).openMainMenu(player);assertFalse(handler.onCommand(console,command,"profession",new String[]{"unknown"}));
     }
 
     @Test void administrativeCommandsRejectMissingPermissionBeforeDoingWork() {
         when(console.hasPermission(ProfessionPermissions.ADMIN)).thenReturn(false);
         for(String sub:List.of("reload","givepoints","removeupgrade","reset","restoreall","refund","fixperms"))run(console,sub);
-        message(console,"do not have access"); verifyNoInteractions(manager); points.verifyNoInteractions();integrator.verifyNoInteractions();
+        message(console,"have permission"); verifyNoInteractions(manager); points.verifyNoInteractions();integrator.verifyNoInteractions();
     }
 
     @Test void topAndGivePointsValidateArgumentsResolveTargetsAndDelegate() {

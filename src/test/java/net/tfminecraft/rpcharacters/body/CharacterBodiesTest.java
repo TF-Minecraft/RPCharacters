@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.body;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -557,7 +558,7 @@ class CharacterBodiesTest {
         verify(other).hidePlayer(plugin,player);verify(player).hidePlayer(plugin,other);verify(transitions,never()).selected(any());
         bodies.prepare(account);drain();verify(progress).prepare(account);verify(migration).ensureBody(account,a);assertNotNull(actions);
         assertTrue(actions.isCurrent(player,account));assertFalse(actions.isCurrent(other,account));assertNull(actions.blockReason(a));
-        actions.leave();verify(player).kickPlayer("See you next time.");
+        actions.leave();verify(player).kickPlayer(contains("See you next time."));
     }
     @Test void selectionRestoresBeforePublishingTheSessionAndQuitStowsBeforeClearing() throws Exception {
         play();assertEquals(first,bodies.liveCharacter(player));assertFalse(bodies.isSelecting(player));assertFalse(bodies.isApplying(player));
@@ -867,8 +868,8 @@ class CharacterBodiesTest {
         play(); leaveRunsOutgoing(); clearInvocations(player,other,progress); skins.clearInvocations(); actions=null;
         bodies.requestSelection(player); verify(player).sendMessage(contains("5 seconds"));
         net.tfminecraft.rpcharacters.pvp.PvpStartSessions.begin(List.of(owner),System.currentTimeMillis()-120_000L,60_000L);
-        countdown(4); verify(transitions,never()).leave(any(),any(),any()); verify(player,times(4)).sendActionBar(any(net.kyori.adventure.text.Component.class));
-        verify(player).sendActionBar(net.kyori.adventure.text.Component.text("Character selection in 1..."));
+        countdown(4); verify(transitions,never()).leave(any(),any(),any()); Said.parts(4,player,"Character selection in ");
+        Said.onActionBar(player,"Character selection in 1...");
         timer.run(); verify(timerTask).cancel();
         InOrder order=inOrder(transitions,store,player);
         order.verify(transitions).leave(eq(account),eq(Reason.SWITCH),any());

@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.creation;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -200,15 +201,15 @@ class CharacterCreationTest {
         assertNull(CharacterCreation.forStagePreview(player, null));
         assertNull(CharacterCreation.forStagePreview(player, " "));
         assertNull(CharacterCreation.forStagePreview(player, "missing"));
-        texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + "Unknown stage id."));
+        Said.part(player, "Unknown stage id.");
         Stage template = mock(Stage.class);
         loader.when(() -> StageLoader.getById("broken")).thenReturn(template);
         assertNull(CharacterCreation.forStagePreview(player, "broken"));
-        texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + "Could not preview that stage."));
+        Said.part(player, "Could not preview that stage.");
         stageFactory.when(() -> Stage.another(template)).thenReturn(mock(Stage.class));
         assertNull(CharacterCreation.forStagePreview(player, "broken"));
         assertFalse(CreationManager.activeCreators.containsKey(player));
-        texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + "That stage type cannot be previewed."));
+        Said.part(player, "That stage type cannot be previewed.");
     }
 
     @Test
@@ -278,7 +279,7 @@ class CharacterCreationTest {
         CharacterCreation draft = draft();
         when(draft.getCharacter().hasEnoughClues()).thenReturn(false);
         draft.openSummary();
-        texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + "Missing clues."));
+        Said.part(player, "Missing clues.");
     }
 
     @Test
@@ -287,17 +288,17 @@ class CharacterCreationTest {
         creation.jumpToStageForEdit(null);
         creation.jumpToStageForEdit(" ");
         creation.jumpToStageForEdit("missing");
-        texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + "Could not open editor for that choice."));
+        Said.part(player, "Could not open editor for that choice.");
         Stage template = stage(SelectionStage.class);
         loader.when(() -> StageLoader.getById("choice")).thenReturn(template);
         when(character.getPendingPaidChange()).thenReturn(mock(PendingPaidChange.class));
         creation.jumpToStageForEdit("choice");
         assertFalse(creation.isEditingFromSummary());
-        texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + "Your last refund hasn't gone through yet. Try again after you rejoin."));
+        Said.part(player, "Your last refund hasn't gone through yet. Try again after you rejoin.");
         when(character.getPendingPaidChange()).thenReturn(null);
         locks.when(() -> StageEditLock.isSealed(template, character)).thenReturn(true);
         creation.jumpToStageForEdit("choice");
-        texts.verify(() -> RPTexts.send(player, StageEditLock.SEALED_MESSAGE));
+        texts.verify(() -> RPTexts.send(player, StageEditLock.sealedMessage()));
         payments.verify(() -> PaidChangeService.payToOpen(any(), any(), any()), never());
         assertNull(creation.getEditStage());
         locks.when(() -> StageEditLock.isSealed(template, character)).thenReturn(false);
@@ -335,7 +336,7 @@ class CharacterCreationTest {
         stageFactory.when(() -> Stage.another(unsupported)).thenReturn(unsupported);
         creation.jumpToStageForEdit("choice");
         assertFalse(creation.isEditingFromSummary());
-        texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + "That choice cannot be edited from the summary."));
+        Said.part(player, "That choice cannot be edited from the summary.");
         CharacterCreation draft = draft();
         draft.returnToSummary();
         verify(playerManager, times(4)).savePlayer(player);
@@ -429,7 +430,7 @@ class CharacterCreationTest {
         when(draft.getPersonaDescription()).thenReturn(null, " ");
         creation.finish(); creation.finish();
         for (String message : List.of("Missing clues.", "Name not set.", "Class not set.", "Race not set.", "Age not set.", "Description not set.")) {
-            texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + message), atLeastOnce());
+            Said.part(player, message);
         }
         verify(playerManager, never()).savePlayer(any());
         verify(playerData, never()).addCharacter(any());
@@ -551,7 +552,7 @@ class CharacterCreationTest {
         CharacterCreation creation = draft();
         set(creation, "currentStage", 0);
         creation.goBack();
-        texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + "There is no previous stage."));
+        texts.verify(() -> RPTexts.send(eq(player), contains("There is no previous stage.")));
         set(creation, "currentStage", 100);
         assertSame(stages.getLast(), creation.getCurrentStage());
         creation.goBack();

@@ -105,7 +105,7 @@ class EvilRpServiceTest extends EvilRpFixture {
         long before = System.currentTimeMillis();
         assertEquals(StrikeOutcome.HEALING_INJURY, EvilRpService.applyStrike(player, character));
         assertEquals(1, character.getEvilRpStrikes()); assertTrue(character.getLastStrikeAtMs() >= before);
-        assertEquals(List.of("§cStrike 1", "Injury received"), titles.getFirst());
+        assertEquals(List.of("Strike 1", "Injury received"), titles.getFirst().stream().map(org.bukkit.ChatColor::stripColor).toList());
         assertTrue(message(player).contains("healing injury"));
         assertEquals(StrikeOutcome.PERMANENT_INJURY, EvilRpService.applyStrike(player, character));
         assertTrue(message(player).contains("One more strike"));

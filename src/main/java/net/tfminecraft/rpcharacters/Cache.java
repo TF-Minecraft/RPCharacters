@@ -96,24 +96,11 @@ public class Cache {
 
 	public static String chatDefaultChannel = "rp";
 	public static String chatBypassCooldownPermission = "rpchar.chat.bypasscooldown";
-	public static String chatNoCharacterMessage = "&cNo active character. &e/rpcharacter &cto create one, or &e/ooc &cfor OOC.";
 
 	public static boolean chatChannelSwitcherEnabled = true;
 	public static List<String> chatSwitchableChannels = new ArrayList<>();
 	public static boolean chatChannelTogglerEnabled = true;
 	public static List<String> chatToggleableChannels = new ArrayList<>();
-
-	public static String chatRunAsPlayerMessage = "&cPlayers only.";
-	public static String chatChannelSwitchDisabledMessage = "&cChannel switching is disabled.";
-	public static String chatChannelToggleDisabledMessage = "&cChannel toggling is disabled.";
-	public static String chatChannelInvalidUseMessage = "&cBad syntax. Try /{usage}.";
-	public static String chatChannelInvalidChannelMessage = "&cYou cannot target that channel. Allowed channels: {channels}.";
-	public static String chatChannelAlreadySwitchedMessage = "&cYou are already using that channel.";
-	public static String chatChannelSwitchedMessage = "&aSwitched to {channel}.";
-	public static String chatChannelCurrentMessage = "&7Your default chat channel is &e{channel}&7.";
-	public static String chatChannelToggledOnMessage = "&aToggled {channel} visibility ON.";
-	public static String chatChannelToggledOffMessage = "&eToggled {channel} visibility OFF.";
-	public static String chatChannelCantUseWhenToggledOffMessage = "&cChannel is toggled off. Toggle it back on.";
 
 	public static String profilePermission = "rpchar.profile";
 	public static boolean profileRequireSneak = true;

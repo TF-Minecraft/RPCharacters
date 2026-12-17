@@ -39,11 +39,9 @@ public final class ChatLoader implements LoaderInterface {
 		Cache.chatBypassCooldownPermission = config.getString("bypass-cooldown-perm",
 				Cache.chatBypassCooldownPermission);
 		Cache.chatDefaultChannel = config.getString("default", Cache.chatDefaultChannel);
-		Cache.chatNoCharacterMessage = config.getString("no-character-message", Cache.chatNoCharacterMessage);
 
 		loadChannelSwitcher(config);
 		loadChannelToggler(config);
-		loadMessages(config);
 
 		if (!config.isConfigurationSection("channels")) {
 			syncCommands();
@@ -101,29 +99,6 @@ public final class ChatLoader implements LoaderInterface {
 		} else if (Cache.chatToggleableChannels.isEmpty()) {
 			Cache.chatToggleableChannels = List.of("looc", "ooc", "helper", "admin");
 		}
-	}
-
-	private static void loadMessages(FileConfiguration config) {
-		ConfigurationSection section = config.getConfigurationSection("messages");
-		if (section == null) {
-			return;
-		}
-		Cache.chatRunAsPlayerMessage = section.getString("run-as-player", Cache.chatRunAsPlayerMessage);
-		Cache.chatChannelSwitchDisabledMessage = section.getString("channel-switch-disabled",
-				Cache.chatChannelSwitchDisabledMessage);
-		Cache.chatChannelToggleDisabledMessage = section.getString("channel-toggle-disabled",
-				Cache.chatChannelToggleDisabledMessage);
-		Cache.chatChannelInvalidUseMessage = section.getString("invalid-use", Cache.chatChannelInvalidUseMessage);
-		Cache.chatChannelInvalidChannelMessage = section.getString("invalid-channel",
-				Cache.chatChannelInvalidChannelMessage);
-		Cache.chatChannelAlreadySwitchedMessage = section.getString("already-switched",
-				Cache.chatChannelAlreadySwitchedMessage);
-		Cache.chatChannelSwitchedMessage = section.getString("switched", Cache.chatChannelSwitchedMessage);
-		Cache.chatChannelCurrentMessage = section.getString("current-channel", Cache.chatChannelCurrentMessage);
-		Cache.chatChannelToggledOnMessage = section.getString("toggled-on", Cache.chatChannelToggledOnMessage);
-		Cache.chatChannelToggledOffMessage = section.getString("toggled-off", Cache.chatChannelToggledOffMessage);
-		Cache.chatChannelCantUseWhenToggledOffMessage = section.getString("cant-use-when-toggled-off",
-				Cache.chatChannelCantUseWhenToggledOffMessage);
 	}
 
 	private static List<String> normalizeChannelIds(List<String> channelIds) {

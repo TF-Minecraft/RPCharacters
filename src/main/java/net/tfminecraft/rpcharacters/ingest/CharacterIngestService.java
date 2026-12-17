@@ -265,7 +265,8 @@ public final class CharacterIngestService {
 				RosterSyncService.pushRosterAsync(playerUuid);
 			} else {
 				result.put("ok", false);
-				result.put("error", outcome.error);
+				// A hidden text in messages.yml must not leave the website without a reason.
+				result.put("error", outcome.error.isBlank() ? "character refused" : outcome.error);
 			}
 		} catch (Exception e) {
 			result.put("ok", false);

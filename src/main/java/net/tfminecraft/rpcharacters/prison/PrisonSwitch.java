@@ -14,6 +14,7 @@ import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.permadeath.PermadeathAdminCommands;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Prison roleplay: staff mark an imprisoned character with {@code /rpcharacter admin prison}, and its player
@@ -25,7 +26,6 @@ public final class PrisonSwitch {
 
 	public static final String SUBCOMMAND = "prison";
 	public static final String PERMISSION = "rpchar.prison";
-	static final String USAGE = "/rpcharacter admin " + SUBCOMMAND + " <player> [character] [on|off]";
 
 	private static final Logger LOG = Logger.getLogger("RPCharacters");
 
@@ -94,7 +94,7 @@ public final class PrisonSwitch {
 	/** {@code /rpcharacter admin prison <player> [character] [on|off]}; without on/off the mark flips. */
 	public static boolean handle(CommandSender sender, String[] args, int index) {
 		if (!canUse(sender)) {
-			RPTexts.send(sender, RPTexts.ERROR + "You do not have permission to use this command.");
+			Texts.noPermission(sender);
 			return true;
 		}
 		int end = args.length;
@@ -104,24 +104,25 @@ public final class PrisonSwitch {
 			end--;
 		}
 		if (end <= index || end > index + 2) {
-			RPTexts.send(sender, RPTexts.ERROR + "Usage: " + USAGE);
+			Texts.usage(sender, "prison.usage");
 			return true;
 		}
 		Player player = Bukkit.getPlayerExact(args[index]);
 		PlayerData account = player == null ? null : PlayerManager.get(player);
 		if (account == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "No online player with loaded characters named " + RPTexts.WARN
-					+ args[index] + RPTexts.ERROR + ".");
+			Texts.error(sender, "prison.no-online-player-loaded", "input", args[index]);
 			return true;
 		}
 		RPCharacter character = end == index + 2
 				? PermadeathAdminCommands.findCharacter(account, args[index + 1])
 				: account.getActiveCharacter();
 		if (character == null || character.getStatus() != Status.ALIVE) {
-			RPTexts.send(sender, RPTexts.ERROR + (end == index + 2
-					? "No living character matching " + RPTexts.WARN + args[index + 1] + RPTexts.ERROR + " for "
-					: "No active character for ") + RPTexts.WARN + player.getName() + RPTexts.ERROR
-					+ ". Name the character: " + USAGE);
+			if (end == index + 2) {
+				Texts.error(sender, "prison.no-living-character", "input", args[index + 1], "player", player.getName());
+			} else {
+				Texts.error(sender, "prison.no-active-character", "player", player.getName());
+			}
+			Texts.usage(sender, "prison.usage");
 			return true;
 		}
 		boolean before = character.isPrisonSwitch();
@@ -131,27 +132,18 @@ public final class PrisonSwitch {
 			character.setPrisonSwitch(before);
 			// A failed save may already have replaced the file, so write the old mark back before saying so.
 			boolean restored = RPCharacters.getPlayerManager().saveCharacterNow(player.getUniqueId(), character);
-			RPTexts.send(sender, RPTexts.ERROR + "Could not save " + RPTexts.WARN + character.getName() + RPTexts.ERROR
-					+ (restored ? ", so prison switching was not changed."
-							: ". Its saved prison switching may be either value until it saves again.")
-					+ " See the console.");
+			Texts.error(sender, restored ? "prison.not-saved" : "prison.not-saved-unknown", "character", character.getName());
 			return true;
 		}
 		LOG.info("[RPCharacters] " + sender.getName() + " turned prison switching " + (marked ? "on" : "off")
 				+ " for " + character.getName() + " (" + character.getId() + ") of " + player.getName() + ".");
 		String note;
 		if (marked) {
-			RPTexts.send(sender, RPTexts.SUCCESS + "Prison switching is on for " + RPTexts.WARN + character.getName()
-					+ RPTexts.SUCCESS + " (" + RPTexts.WARN + player.getName() + RPTexts.SUCCESS
-					+ "). They can switch into and out of this character without the switch cooldown.");
-			note = RPTexts.WARN + character.getName() + RPTexts.INFO + " is in prison. You can switch"
-					+ " to and from them at any time without the character switch cooldown.";
+			Texts.staff(sender, "prison.prison-switching-switch-into", "character", character.getName(), "player", player.getName());
+			note = Texts.line("prison.prison-switch-them-any", "character", character.getName());
 		} else {
-			RPTexts.send(sender, RPTexts.SUCCESS + "Prison switching is off for " + RPTexts.WARN + character.getName()
-					+ RPTexts.SUCCESS + " (" + RPTexts.WARN + player.getName() + RPTexts.SUCCESS
-					+ "). The normal switch cooldown applies again.");
-			note = RPTexts.WARN + character.getName() + RPTexts.INFO + " is out of prison. The"
-					+ " character switch cooldown applies to them again.";
+			Texts.staff(sender, "prison.prison-switching-off-normal", "character", character.getName(), "player", player.getName());
+			note = Texts.line("prison.out-prison-character-switch", "character", character.getName());
 		}
 		// Chat waits for Play in character selection, so there the note goes into the selection, which redraws.
 		if (RPCharacters.getCharacterBodies() != null) {

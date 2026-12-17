@@ -7,7 +7,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
 import net.tfminecraft.rpcharacters.managers.CreationManager;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class ChatChannelCommandInterceptor implements Listener {
 
@@ -26,7 +26,7 @@ public final class ChatChannelCommandInterceptor implements Listener {
 		event.setCancelled(true);
 
 		if (!parsed.hasMessage()) {
-			RPTexts.send(player, RPTexts.ERROR + "Usage: /" + parsed.label() + " <message>");
+			Texts.usage(player, "chat.usage-message", "label", parsed.label());
 			return;
 		}
 

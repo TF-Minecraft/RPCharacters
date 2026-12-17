@@ -32,7 +32,7 @@ import net.tfminecraft.rpcharacters.enums.Status;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * {@code /rpcharacter admin body ...}: staff read and change the items in a stowed character body, also while the
@@ -156,7 +156,7 @@ public final class BodyAdminCommand {
 
     private static boolean listCharacters(CommandSender sender, CharacterBodies bodies, Account account) {
         if (account.data.getCharacters().isEmpty()) return error(sender, account.name + " has no characters.");
-        RPTexts.send(sender, RPTexts.ACCENT + "Characters of " + account.name + ":");
+        Texts.staff(sender, "body-admin.characters", "name", account.name);
         for (RPCharacter character : account.data.getCharacters()) {
             String body;
             try {
@@ -165,8 +165,7 @@ public final class BodyAdminCommand {
             } catch (IOException error) {
                 body = "body unreadable: " + error.getMessage();
             }
-            RPTexts.send(sender, RPTexts.MUTED + "- " + RPTexts.WARN + character.getName() + RPTexts.MUTED + " id "
-                    + character.getId().substring(0, 8) + ", " + character.getStatus() + ", " + body);
+            Texts.staff(sender, "body-admin.character", "character", character.getName(), "id", character.getId().substring(0, 8), "status", character.getStatus(), "body", body);
         }
         return true;
     }
@@ -177,20 +176,21 @@ public final class BodyAdminCommand {
         BodyRecord record = editor.read(account.owner, characterId);
         String blocked = character.getStatus() != Status.ALIVE ? "the character is " + character.getStatus()
                 : bodies.editBlocked(account.owner, characterId);
-        RPTexts.send(sender, RPTexts.ACCENT + character.getName() + RPTexts.MUTED + " (" + account.name + ") body version "
-                + RPTexts.WARN + record.rev() + RPTexts.MUTED + ", saved " + record.savedAt() + " (" + record.reason() + "). "
-                + (blocked == null ? RPTexts.SUCCESS + "Can be changed now." : RPTexts.ERROR + "Cannot be changed now: " + blocked));
+        Texts.staff(sender, "body-admin.body", "character", character.getName(), "player", account.name, "rev", record.rev(),
+                "saved", record.savedAt(), "reason", record.reason());
+        if (blocked == null) Texts.staff(sender, "body-admin.can-change");
+        else Texts.error(sender, "body-admin.cannot-change", "reason", blocked);
         int shown = 0;
         for (Container container : Container.values()) {
             for (int slot = 0; slot < record.body().slotCount(container); slot++) {
                 byte[] item = record.body().slot(container, slot);
                 if (item.length == 0) continue;
-                RPTexts.send(sender, RPTexts.MUTED + slotName(container, slot)
-                        + (editor.accessorySlot(container, slot) ? " (accessory)" : "") + ": " + RPTexts.WHITE + describe(item));
+                Texts.staff(sender, editor.accessorySlot(container, slot) ? "body-admin.accessory-slot" : "body-admin.slot",
+                        "slot", slotName(container, slot), "item", describe(item));
                 shown++;
             }
         }
-        if (shown == 0) RPTexts.send(sender, RPTexts.MUTED + "The body holds no items.");
+        if (shown == 0) Texts.staff(sender, "body-admin.no-items");
     }
 
     private static void put(CommandSender sender, CharacterBodies bodies, Account account, UUID characterId, String[] args,
@@ -241,8 +241,7 @@ public final class BodyAdminCommand {
             save(holder);
         }
         audit(sender, "put", account, characterId, container, version, change, source);
-        RPTexts.send(sender, RPTexts.SUCCESS + "Put " + describe(change.item()) + " into " + slotName(container, change.slot())
-                + ". Body version is now " + change.record().rev() + ".");
+        Texts.staff(sender, "body-admin.item-put", "item", describe(change.item()), "slot", slotName(container, change.slot()), "rev", change.record().rev());
     }
 
     private static void take(CommandSender sender, CharacterBodies bodies, Account account, UUID characterId, String[] args,
@@ -286,8 +285,7 @@ public final class BodyAdminCommand {
             save(to);
         }
         audit(sender, "take", account, characterId, container, version, change, where);
-        RPTexts.send(sender, RPTexts.SUCCESS + "Took " + describe(change.item()) + " out of " + slotName(container, slot)
-                + " (" + where + "). Body version is now " + change.record().rev() + ".");
+        Texts.staff(sender, "body-admin.item-taken", "item", describe(change.item()), "slot", slotName(container, slot), "where", where, "rev", change.record().rev());
     }
 
     /** True when the whole stack fits in the receiver's storage, so nothing would be dropped on the ground. */
@@ -394,7 +392,7 @@ public final class BodyAdminCommand {
     }
 
     private static boolean error(CommandSender sender, String message) {
-        RPTexts.send(sender, RPTexts.ERROR + message);
+        Texts.error(sender, "common.staff-error", "text", message);
         return true;
     }
 }

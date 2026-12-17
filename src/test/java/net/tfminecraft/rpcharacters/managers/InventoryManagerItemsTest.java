@@ -44,7 +44,7 @@ class InventoryManagerItemsTest extends InventoryFixture {
         assertTrue(lore(manager.getKillItem()).contains("Only staff can reverse this"));
         assertEquals(Material.EMERALD, manager.getSwitchItem().getType());
         assertTrue(lore(manager.getSwitchItem()).contains("cooldown"));
-        assertEquals("CONFIRM", name(manager.getConfirmItem()));
+        assertEquals("Confirm", name(manager.getConfirmItem()));
         assertEquals("0m", manager.formatTime(0)); assertEquals("1m", manager.formatTime(1));
         assertEquals("1h", manager.formatTime(60)); assertEquals("1d", manager.formatTime(1440));
         assertEquals("2d 3h 4m", manager.formatTime(3064));
@@ -230,7 +230,7 @@ class InventoryManagerItemsTest extends InventoryFixture {
         assertTrue(lore(rendered).contains("Educated"));
         assertFalse(lore(rendered).contains("Requires all"));
         assertFalse(lore(rendered).contains("Requires at least one"));
-        assertEquals("CONFIRM", name(top().getItem(26)));
+        assertEquals("Confirm", name(top().getItem(26)));
     }
 }
 

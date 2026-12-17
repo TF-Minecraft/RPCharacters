@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.managers;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -295,7 +296,7 @@ class CreationManagerTest {
         locks.when(() -> StageEditLock.isSealed(stage, character)).thenReturn(true);
         paid.when(() -> PaidChangeService.canPayToOpen(stage)).thenReturn(true);
         CreationManager.initiateEditEntry(player, "race");
-        texts.verify(() -> RPTexts.send(player, StageEditLock.SEALED_MESSAGE));
+        texts.verify(() -> RPTexts.send(player, StageEditLock.sealedMessage()));
         verify(creation, never()).jumpToStageForEdit("race_stage");
         locks.when(() -> StageEditLock.isSealed(stage, character)).thenReturn(false);
         CreationManager.initiateEditEntry(player, "race");
@@ -407,7 +408,7 @@ class CreationManagerTest {
     @Test
     void backCancelsPendingCluesAndReturnsToTheAppropriateSessionView() {
         CreationManager.back(player);
-        message("You dont have an active creator");
+        message("You don't have an active creator");
         active();
         CreationManager.back(player);
         verify(creation).goBack();
@@ -682,7 +683,7 @@ class CreationManagerTest {
         locks.when(() -> StageEditLock.isSealed(stage, character)).thenReturn(true);
         paid.when(() -> PaidChangeService.canPayToOpen(stage)).thenReturn(true);
         manager.selectionClick(summary("edit:race"));
-        texts.verify(() -> RPTexts.send(player, StageEditLock.SEALED_MESSAGE));
+        texts.verify(() -> RPTexts.send(player, StageEditLock.sealedMessage()));
         verify(creation, never()).jumpToStageForEdit(anyString());
         locks.when(() -> StageEditLock.isSealed(stage, character)).thenReturn(false);
         manager.selectionClick(summary("edit:race"));
@@ -853,7 +854,7 @@ class CreationManagerTest {
     @Test
     void closeRespectsOverridesInactiveStagesPreviewAndSummaryLifetime() {
         manager.stopClose(close(null));
-        manager.stopClose(close(new RPCHolder(player)));
+        manager.stopClose(close(new RPCHolder(player, RPCHolder.Menu.CHARACTERS)));
         manager.stopClose(close(new RPCHolder(player, mock(InfoStage.class))));
         RPCHolder overridden = new RPCHolder(player, mock(SelectionStage.class));
         overridden.override();
@@ -950,7 +951,12 @@ class CreationManagerTest {
     }
 
     private void active() { CreationManager.activeCreators.put(player, creation); }
-    private void message(String message) { texts.verify(() -> RPTexts.send(player, RPTexts.ERROR + message), atLeastOnce()); }
+    void message(String message) {
+        // Texts handed over as finished strings still go through RPTexts, which this test replaces.
+        if (Said.all(player).stream().noneMatch(text -> text.contains(message))) {
+            texts.verify(() -> RPTexts.send(eq(player), contains(message)), atLeastOnce());
+        }
+    }
     private InventoryManager lastInventory() { return inventories.constructed().getLast(); }
 
     private SelectionStage selection(String target, int max) {
@@ -1002,7 +1008,7 @@ class CreationManagerTest {
     }
 
     private InventoryClickEvent summary(String action) {
-        InventoryClickEvent event = event(Bukkit.createInventory(new RPCHolder(player, mock(SummaryStage.class)), 27), "§7Creation Summary", 0);
+        InventoryClickEvent event = event(Bukkit.createInventory(new RPCHolder(player, RPCHolder.Menu.CREATION_SUMMARY, mock(SummaryStage.class), creation), 27), "Summary", 0);
         if (action != null) event.getInventory().setItem(0, tagged(Map.of("summary_action", action)));
         return event;
     }

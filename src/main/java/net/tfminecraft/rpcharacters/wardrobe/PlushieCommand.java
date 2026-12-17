@@ -29,6 +29,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.api.ProvinceSystemClient;
 import net.tfminecraft.rpcharacters.playerlist.SkinPortrait;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.tlibs.character.CharacterInfo;
 import net.tfminecraft.tlibs.character.Characters;
 
@@ -42,11 +43,11 @@ public final class PlushieCommand implements CommandExecutor, TabCompleter {
 	@Override
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 		if (!sender.hasPermission(PERMISSION)) {
-			sender.sendMessage("You do not have permission to create plushies.");
+			Texts.noPermission(sender);
 			return true;
 		}
 		if (!(sender instanceof Player player)) {
-			sender.sendMessage("Run this command in game to receive the plushie.");
+			Texts.playersOnly(sender);
 			return true;
 		}
 		int outfit = 1;
@@ -59,7 +60,7 @@ public final class PlushieCommand implements CommandExecutor, TabCompleter {
 			}
 		}
 		if (nameLength == 0 || outfit < 1 || outfit > SLOTS.size()) {
-			sender.sendMessage("Usage: /" + label + " <character name or UUID> [1-" + SLOTS.size() + "]");
+			Texts.usage(sender, "plushie.usage", "label", label, "max", SLOTS.size());
 			return true;
 		}
 		String name = String.join(" ", Arrays.copyOf(args, nameLength)).trim();
@@ -71,39 +72,42 @@ public final class PlushieCommand implements CommandExecutor, TabCompleter {
 			matches = identity.findByName(name);
 		}
 		if (matches.size() != 1) {
-			sender.sendMessage(matches.isEmpty() ? "Character not found: " + name
-					: "More than one character has that name. Use their character UUID: "
-							+ matches.stream().map(info -> info.ref().characterId().toString()).toList());
+			if (matches.isEmpty()) {
+				Texts.error(sender, "plushie.not-found", "name", name);
+			} else {
+				Texts.error(sender, "plushie.several", "ids",
+						matches.stream().map(info -> info.ref().characterId().toString()).toList());
+			}
 			return true;
 		}
 		UUID playerId = player.getUniqueId();
 		if (!pending.add(playerId)) {
-			sender.sendMessage("Your previous plushie is still loading.");
+			Texts.info(sender, "plushie.still-loading");
 			return true;
 		}
 		CharacterInfo character = matches.getFirst();
 		String slot = SLOTS.get(outfit - 1);
 		int selectedOutfit = outfit;
 		var session = Characters.currentSession(player).orElse(null);
-		player.sendMessage("Creating " + character.name() + "'s plushie from outfit " + outfit + ". A new outfit may take a moment…");
+		Texts.info(player, "plushie.creating", "character", character.name(), "outfit", outfit);
 		Bukkit.getScheduler().runTaskAsynchronously(RPCharacters.plugin, () -> loadTexture(character, slot, null, 90, texture -> {
 			Bukkit.getScheduler().runTask(RPCharacters.plugin, () -> {
 				pending.remove(playerId);
 				if (!player.isOnline() || !player.hasPermission(PERMISSION)) return;
 				if (session == null ? Characters.currentSession(player).isPresent() : !Characters.isCurrent(session)) {
-					player.sendMessage("Your character changed while loading. Run the command again.");
+					Texts.error(player, "plushie.character-changed");
 					return;
 				}
 				if (texture == null) {
-					player.sendMessage("Could not create that plushie. The outfit may be unavailable or generation failed. Try again shortly. No plushie was created.");
+					Texts.error(player, "plushie.failed");
 					return;
 				}
 				ItemStack head = createHead(character.name(), texture);
 				if (!player.getInventory().addItem(head).isEmpty()) {
-					player.sendMessage("Your inventory is full. Make room and try again.");
+					Texts.error(player, "plushie.inventory-full");
 					return;
 				}
-				player.sendMessage("Created " + character.name() + " Plushie from wardrobe outfit " + selectedOutfit + ".");
+				Texts.success(player, "plushie.created", "character", character.name(), "outfit", selectedOutfit);
 			});
 		}));
 		return true;

@@ -21,7 +21,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 
-import net.kyori.adventure.text.Component;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.database.Database;
 import net.tfminecraft.rpcharacters.enums.Status;
@@ -39,6 +38,7 @@ import net.tfminecraft.rpcharacters.pvp.Duels;
 import net.tfminecraft.rpcharacters.pvp.PvpSituations;
 import net.tfminecraft.rpcharacters.pvp.PvpStartSessions;
 import net.tfminecraft.rpcharacters.permadeath.PermadeathBattleExemption;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.wardrobe.SkinApplyHelper;
 import net.tfminecraft.rpcharacters.wardrobe.WardrobeCache;
 import net.tfminecraft.rpcharacters.wardrobe.WardrobeService;
@@ -165,18 +165,17 @@ public final class CharacterBodies {
      * moved one as broken data.
      */
     String editBlocked(UUID owner, UUID character) throws IOException {
-        if (failed.contains(owner)) return "This account's character data needs attention first.";
+        if (failed.contains(owner)) return Texts.plain("selection.accounts-character-data-needs");
         // An unfinished first migration still expects the bodies it wrote at their first revision.
-        if (!migration.migrated(owner)) return "This account's character bodies are not fully set up yet.";
+        if (!migration.migrated(owner)) return Texts.plain("selection.accounts-character-bodies-not");
         BodyTag.Live body = live.get(owner);
-        if (body != null && body.characterId().equals(character)) return "The player is playing this character right now.";
+        if (body != null && body.characterId().equals(character)) return Texts.plain("selection.player-playing-character-right");
         if (leases.names(owner, character)) {
-            return "This character's body is still on the player (playing, or not saved back since a crash or a death)."
-                    + " It can be changed once they leave it.";
+            return Texts.plain("selection.characters-body-still-player");
         }
         if (requests.containsKey(owner) || applying.contains(owner) || enteringRoom.containsKey(owner)
                 || pendingAccounts.containsKey(owner) || deferredPrepare.contains(owner)) {
-            return "The player is joining or entering a character right now. Try again in a moment.";
+            return Texts.plain("selection.player-joining-entering-character");
         }
         return null;
     }
@@ -441,7 +440,7 @@ public final class CharacterBodies {
                 if (!CreationManager.activeCreators.containsKey(player) && CharacterSelectView.session(player.getUniqueId()) == null) show(player);
             }
             public boolean endCharacter(RPCharacter character) { return CharacterBodies.this.endCharacter(account, character); }
-            public void leave() { player.kickPlayer("See you next time."); }
+            public void leave() { player.kickPlayer(Texts.line("kick.leave")); }
             public boolean needsDiscordLink() { return discordRequired(player); }
             public void linkDiscord() {
                 interact(player);
@@ -463,9 +462,9 @@ public final class CharacterBodies {
         if (isReadyToChoose(player)) {
             show(player);
             if (presentation.available()) CharacterSelectView.notice(player, net.tfminecraft.rpcharacters.utils.ClueFormatter.stripColor(message));
-            else player.sendMessage(message);
+            else Texts.error(player, "selection.notice", "text", message);
         } else if (!presentation.holds(player)) {
-            player.sendMessage(message);
+            Texts.error(player, "selection.notice", "text", message);
         }
     }
 
@@ -474,7 +473,7 @@ public final class CharacterBodies {
         presentation.interact(player);
         CharacterSelectView.close(player);
         player.closeDialog();
-        player.sendMessage("Use /rpcharacter menu to return when you have finished.");
+        Texts.info(player, "selection.menu-closed");
     }
 
     public void refreshPresentation(Player player) {
@@ -498,22 +497,22 @@ public final class CharacterBodies {
 
     public String blockReason(PlayerData account, RPCharacter character) {
         Player player = account.getPlayer();
-        if (!current(player, account) || !ready.contains(account.getUniqueId())) return "Character data is still loading.";
-        if (!packs.ready(player)) return "The TFMC resource pack is still loading.";
-        if (!account.getCharacters().contains(character) || character.getStatus() != Status.ALIVE) return "This character cannot be played.";
-        if (CreationManager.activeCreators.containsKey(player)) return "Finish or cancel character creation first.";
-        if (discordRequired(player)) return "Link your Discord account before playing.";
-        if (net.tfminecraft.rpcharacters.evilrp.EvilRpService.blocksCharacterSwitch(player)) return "Your current roleplay situation must finish first.";
+        if (!current(player, account) || !ready.contains(account.getUniqueId())) return Texts.plain("selection.character-data-still-loading");
+        if (!packs.ready(player)) return Texts.plain("selection.tfmc-resource-pack-still");
+        if (!account.getCharacters().contains(character) || character.getStatus() != Status.ALIVE) return Texts.plain("selection.character-cannot-played");
+        if (CreationManager.activeCreators.containsKey(player)) return Texts.plain("selection.finish-cancel-character-creation");
+        if (discordRequired(player)) return Texts.plain("selection.link-discord-account-before");
+        if (net.tfminecraft.rpcharacters.evilrp.EvilRpService.blocksCharacterSwitch(player)) return Texts.plain("selection.current-roleplay-situation-must");
         BodyTag currentTag;
         try { currentTag = BodyTag.read(player); }
-        catch (IOException error) { return "Your saved body needs recovery. Please contact staff."; }
+        catch (IOException error) { return Texts.plain("selection.saved-body-needs-recovery"); }
         // Prison-marked characters switch freely; the cooldown counts from the last unmarked character.
         if (currentTag instanceof BodyTag.Room tag && tag.lastCharacterId() != null
                 && PrisonSwitch.cooldownApplies(account, tag.lastCharacterId().toString(), character)
                 && !player.hasPermission(CharacterSelectView.NO_COOLDOWN_PERMISSION)
                 && PermissionGroupService.hasCharacterSwitchCooldown(player, account)) {
             long minutes = PermissionGroupService.getRemainingCooldownMinutes(player, account);
-            return "You can switch in " + (minutes / 1440) + "d " + (minutes / 60 % 24) + "h " + (minutes % 60) + "m. You can resume your current character.";
+            return Texts.plain("selection.switch-cooldown", "days", (minutes / 1440), "hours", (minutes / 60 % 24), "minutes", (minutes % 60));
         }
         return null;
     }
@@ -590,13 +589,13 @@ public final class CharacterBodies {
                 progress.preflight(account, character);
             } catch (IOException error) {
                 plugin.getLogger().warning("Character " + character.getId() + " cannot activate for " + owner + ": " + error.getMessage());
-                feedback(player, "This character needs attention. Choose another character or contact staff.");
+                feedback(player, Texts.plain("selection.character-needs-attention-choose"));
                 return;
             }
             var resources = progress.resources(account, character);
             if (!player.teleport(destination)) {
                 if (current(player, account)) {
-                    feedback(player, "Your character could not be entered yet. If a resource pack is loading, wait for it to finish and try again.");
+                    feedback(player, Texts.plain("selection.character-could-not-entered"));
                 }
                 return;
             }
@@ -670,29 +669,29 @@ public final class CharacterBodies {
         }
         UUID owner = account.getUniqueId();
         if (returning.containsKey(owner)) {
-            player.sendMessage("You are already returning to character selection.");
+            Texts.error(player, "selection.already-returning");
             return;
         }
         String blocked = returnBlockReason(player, account);
         if (blocked != null) {
-            player.sendMessage(blocked);
+            Texts.error(player, "selection.notice", "text", blocked);
             return;
         }
         Countdown countdown = new Countdown(account, player.getLocation(), returnSeconds);
         returning.put(owner, countdown);
-        player.sendMessage("Returning to character selection in " + returnSeconds + " seconds. Stand still.");
+        Texts.info(player, "selection.returning", "seconds", returnSeconds);
         countdown.task = Bukkit.getScheduler().runTaskTimer(plugin, () -> tick(countdown), 20L, 20L);
     }
 
     /** Damage, like movement, keeps the player with their character. */
     public void interruptReturn(Player player, String message) {
-        if (stopReturn(player.getUniqueId())) player.sendMessage(message);
+        if (stopReturn(player.getUniqueId())) Texts.error(player, "selection.notice", "text", message);
     }
 
     /** Interrupts a return once the player leaves the spot where it started. */
     public void interruptReturnIfMoved(Player player, Location to) {
         Countdown countdown = returning.get(player.getUniqueId());
-        if (countdown != null && leftSpot(countdown.start, to)) interruptReturn(player, CharacterSelectionGuard.MOVED);
+        if (countdown != null && leftSpot(countdown.start, to)) interruptReturn(player, CharacterSelectionGuard.moved());
     }
 
     private static boolean leftSpot(Location start, Location now) {
@@ -717,7 +716,7 @@ public final class CharacterBodies {
         }
         Location now = player.getLocation();
         if (leftSpot(countdown.start, now)) {
-            interruptReturn(player, CharacterSelectionGuard.MOVED);
+            interruptReturn(player, CharacterSelectionGuard.moved());
             return;
         }
         String blocked = returnBlockReason(player, account);
@@ -726,7 +725,7 @@ public final class CharacterBodies {
             return;
         }
         if (--countdown.remaining > 0) {
-            player.sendActionBar(Component.text("Character selection in " + countdown.remaining + "..."));
+            Texts.progress(player, "selection.countdown", "seconds", countdown.remaining);
             return;
         }
         stopReturn(owner);
@@ -734,20 +733,20 @@ public final class CharacterBodies {
     }
 
     private String returnBlockReason(Player player, PlayerData account) {
-        if (player.isDead() || awaitingDeadBody(player) || isRespawning(player)) return "You cannot change character while dead.";
-        if (isApplying(player)) return "Your character is still loading.";
-        if (player.isInsideVehicle()) return "Dismount before returning to character selection.";
-        if (player.getFallDistance() > 0) return "Land before returning to character selection.";
-        if (CreationManager.activeCreators.containsKey(player)) return "Finish or cancel character editing first.";
-        if (Duels.isDuelling(account.getUniqueId())) return "Finish your duel first.";
+        if (player.isDead() || awaitingDeadBody(player) || isRespawning(player)) return Texts.plain("selection.blocked-dead");
+        if (isApplying(player)) return Texts.plain("selection.character-still-loading");
+        if (player.isInsideVehicle()) return Texts.plain("selection.dismount-before-returning-character");
+        if (player.getFallDistance() > 0) return Texts.plain("selection.land-before-returning-character");
+        if (CreationManager.activeCreators.containsKey(player)) return Texts.plain("selection.finish-cancel-character-editing");
+        if (Duels.isDuelling(account.getUniqueId())) return Texts.plain("selection.finish-duel-first");
         if (PvpSituations.involves(account.getUniqueId()) || PvpStartSessions.isActive(account.getUniqueId(), System.currentTimeMillis())) {
-            return "Finish your fight first.";
+            return Texts.plain("selection.finish-fight-first");
         }
         // Logging out of a started battle counts against the player's side; selection must not skip that.
-        if (PermadeathBattleExemption.isInStartedBattle(player)) return "You cannot leave a battle for character selection.";
+        if (PermadeathBattleExemption.isInStartedBattle(player)) return Texts.plain("selection.cannot-leave-battle-character");
         var knockouts = RPCharacters.getPvpKnockoutManager();
-        if (knockouts != null && knockouts.isDown(player)) return "You cannot change character while knocked out.";
-        if (net.tfminecraft.rpcharacters.evilrp.EvilRpService.blocksCharacterSwitch(player)) return "Your current roleplay situation must finish first.";
+        if (knockouts != null && knockouts.isDown(player)) return Texts.plain("selection.blocked-knocked-out");
+        if (net.tfminecraft.rpcharacters.evilrp.EvilRpService.blocksCharacterSwitch(player)) return Texts.plain("selection.current-roleplay-situation-must");
         CharacterSelectionRequestEvent event = new CharacterSelectionRequestEvent(player);
         Bukkit.getPluginManager().callEvent(event);
         return event.isCancelled() ? event.getReason() : null;
@@ -769,7 +768,7 @@ public final class CharacterBodies {
                 stow(account, "selection");
             });
         } catch (IllegalStateException busy) {
-            player.sendMessage("Your character is busy. Try again in a moment.");
+            Texts.error(player, "selection.busy");
             return;
         }
         if (failed.contains(owner)) return;
@@ -962,7 +961,7 @@ public final class CharacterBodies {
         failed.add(player.getUniqueId());
         requests.remove(player.getUniqueId());
         plugin.getLogger().log(Level.SEVERE, "Failed " + operation + " for " + player.getUniqueId(), error);
-        if (player.isOnline()) player.kickPlayer("Your character data needs attention. Please contact staff.");
+        if (player.isOnline()) player.kickPlayer(Texts.errorText("kick.needs-attention"));
     }
 
     private void hide(Player player) {

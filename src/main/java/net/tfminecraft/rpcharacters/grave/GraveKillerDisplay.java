@@ -14,7 +14,8 @@ import net.tfminecraft.rpcharacters.identity.DisplayIdentityService;
 
 public final class GraveKillerDisplay {
 
-	private static final String PREFIX = "Killed by ";
+	/** Saved with the grave, so it is not a player text. */
+	static final String PREFIX = "Killed by ";
 
 	private GraveKillerDisplay() {
 	}

@@ -23,8 +23,8 @@ import net.tfminecraft.rpcharacters.objects.SpawnedClue;
 import net.tfminecraft.rpcharacters.objects.attributes.AttributeModifier;
 import net.tfminecraft.rpcharacters.clues.discovery.ClueDiscoveryService;
 import net.tfminecraft.rpcharacters.clues.discovery.ClueDiscoverySettings;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
 import net.tfminecraft.rpcharacters.clues.discovery.InvestigationPointService;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class MagnifyingGlassListener implements Listener {
 
@@ -52,7 +52,7 @@ public final class MagnifyingGlassListener implements Listener {
 		if (character == null) return;
 
 		if (!meetsRequirements(character, glass)) {
-			RPTexts.send(player, settings.getMessageAttributeTooLow());
+			Texts.denied(player, "clue.not-perceptive");
 			return;
 		}
 
@@ -87,10 +87,7 @@ public final class MagnifyingGlassListener implements Listener {
 		}
 
 		if (!discovered) {
-			String msg = settings.getMessageNoClueNearby();
-			if (msg != null && !msg.isBlank()) {
-				RPTexts.send(player, msg);
-			}
+			Texts.info(player, "clue.none-nearby");
 		}
 	}
 

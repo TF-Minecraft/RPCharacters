@@ -1059,7 +1059,7 @@ class CreationWizardTest {
 		playtime.when(() -> PlaytimeGate.canSelectTrait(player, gift)).thenReturn(false);
 		playtime.when(() -> PlaytimeGate.denialMessage(player, gift)).thenReturn("Need 2h playtime. 1h left.");
 		ui.click(earlier, player, Map.of());
-		assertTrue(body().contains("Disabled because Need 2h playtime. 1h left."));
+		assertTrue(body().contains("Disabled because: Need 2h playtime. 1h left."));
 		assertNull(optionRow("gift").clickEvent());
 		TraitLoader.oList.clear(); creation.getWizard().resume();
 		assertNull(optionRow("gift").clickEvent());

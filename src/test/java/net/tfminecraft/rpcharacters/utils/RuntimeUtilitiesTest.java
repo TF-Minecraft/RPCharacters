@@ -37,12 +37,10 @@ class RuntimeUtilitiesTest {
     @Test void textFormattingPreservesDisplayAndGuiColoursAndLoreStructure() {
         assertNull(RPTexts.formatDisplay(null)); assertEquals("", RPTexts.formatDisplay("")); assertEquals("§aHello", RPTexts.formatDisplay("&aHello"));
         assertEquals(RPTexts.formatGui("#abcdefName"), RPTexts.formatGui("&#abcdefName")); assertEquals("Name", ChatColor.stripColor(RPTexts.formatGui("&#abcdefName")));
-        RPTexts.sendPrefixed(player, "&aDone"); assertTrue(player.nextMessage().endsWith("§aDone"));
-        assertTrue(RPTexts.separator().endsWith("----")); assertTrue(RPTexts.enterTitle("Forest").contains("Forest")); assertTrue(RPTexts.leaveTitle("Forest").contains("Forest"));
+        assertTrue(RPTexts.separator().endsWith("----"));
         assertEquals(" ", ChatColor.stripColor(RPTexts.spacer())); assertEquals("- Text", ChatColor.stripColor(RPTexts.bullet("Text")));
         assertEquals("- Text", ChatColor.stripColor(RPTexts.bulletFormatted("§aText"))); assertEquals(" (Text)", ChatColor.stripColor(RPTexts.mutedParenthetical("Text")));
-        assertEquals("Not selected", ChatColor.stripColor(RPTexts.joinFormatted(null, ", "))); assertEquals("Not selected", ChatColor.stripColor(RPTexts.joinFormatted(List.of(), ", ")));
-        assertEquals("A, B", ChatColor.stripColor(RPTexts.joinFormatted(List.of("§aA", "§bB"), ", "))); assertEquals("Text", ChatColor.stripColor(RPTexts.lore("Text"))); assertEquals("Name: Aria", ChatColor.stripColor(RPTexts.labeled("Name: ", "§aAria")));
+        assertEquals("Text", ChatColor.stripColor(RPTexts.lore("Text"))); assertEquals("Name: Aria", ChatColor.stripColor(RPTexts.labeled("Name: ", "§aAria")));
         Player recipient = mock(Player.class); RPTexts.title(recipient, "&aTitle", "&eSubtitle"); verify(recipient).sendTitle("§aTitle", "§eSubtitle", 10, 60, 20);
         RPTexts.longTitle(recipient, "Long", "Sub"); verify(recipient).sendTitle("Long", "Sub", 10, 400, 20);
     }
@@ -96,8 +94,8 @@ class RuntimeUtilitiesTest {
     @Test void clueProgressAndWrappingShowStoredCountsAndRespectEmptyLore() {
         Cache.clueMinLength = 1; Cache.clueMaxLength = 50; Cache.maxClues = 5;
         character.addPlayerClue("A footprint");
-        assertTrue(ChatColor.stripColor(ClueProgressFormatter.guiTitle(character)).contains("1 stored, max 5"));
-        assertTrue(ChatColor.stripColor(ClueProgressFormatter.progressLine(character)).contains("1 stored"));
+        assertTrue(ChatColor.stripColor(ClueProgressFormatter.guiTitle(character)).contains("Clues (1/"));
+        assertTrue(ChatColor.stripColor(ClueProgressFormatter.progressLine(character)).contains("1/"));
         assertTrue(ClueProgressFormatter.lackingCluesMessage(character).contains("enough clues"));
         assertEquals("", TextWrapUtil.stripColor(null)); assertEquals(List.of("§7"), TextWrapUtil.wrapLines(null, 10, null));
         assertEquals(List.of("§a"), TextWrapUtil.wrapLines(" ", 10, "§a"));

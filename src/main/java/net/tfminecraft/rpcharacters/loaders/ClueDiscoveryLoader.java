@@ -37,7 +37,6 @@ public final class ClueDiscoveryLoader implements LoaderInterface {
 		loadPotency(config.getConfigurationSection("potency"), loaded);
 		loadDisturbance(config.getConfigurationSection("disturbance"), loaded);
 		loadReadability(config.getConfigurationSection("readability"), loaded);
-		loadMessages(config.getConfigurationSection("messages"), loaded);
 		settings = loaded;
 	}
 
@@ -117,13 +116,5 @@ public final class ClueDiscoveryLoader implements LoaderInterface {
 		s.setReadabilityFullClarity(section.getDouble("full-clarity", s.getReadabilityFullClarity()));
 		s.setReadabilityMinAudible(section.getDouble("min-audible", s.getReadabilityMinAudible()));
 		s.setReadabilityTooFaintPlaceholder(section.getString("too-faint-placeholder", s.getReadabilityTooFaintPlaceholder()));
-	}
-
-	private static void loadMessages(ConfigurationSection section, ClueDiscoverySettings s) {
-		if (section == null) return;
-		s.setMessageDiscovered(section.getString("discovered", s.getMessageDiscovered()));
-		s.setMessageNoInvestigationPoints(section.getString("no-investigation-points", s.getMessageNoInvestigationPoints()));
-		s.setMessageAttributeTooLow(section.getString("attribute-too-low", s.getMessageAttributeTooLow()));
-		s.setMessageNoClueNearby(section.getString("no-clue-nearby", s.getMessageNoClueNearby()));
 	}
 }

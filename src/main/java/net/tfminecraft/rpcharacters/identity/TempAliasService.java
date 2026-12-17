@@ -5,7 +5,7 @@ import org.bukkit.entity.Player;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.persona.AliasValidator;
 
 public final class TempAliasService {
@@ -32,7 +32,7 @@ public final class TempAliasService {
 	public static String setPlain(Player player, String input) {
 		PlayerData data = PlayerManager.get(player);
 		if (data == null) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Player data not loaded.");
+			return Texts.errorText("char.player-data-not-loaded");
 		}
 		data.setTempAlias(ClueFormatter.stripColor(input).trim());
 		return null;

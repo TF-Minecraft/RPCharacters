@@ -35,10 +35,13 @@ import org.bukkit.plugin.Plugin;
 import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import net.tfminecraft.rpcharacters.managers.CreationManager;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /** Selection has no playable body, even when a player dismisses a dialog or sends packets directly. */
 final class CharacterSelectionGuard implements Listener {
-    static final String MOVED = "You moved, so you stay with your character.";
+    static String moved() {
+        return Texts.plain("selection.moved");
+    }
     private final CharacterBodies bodies;
     private final Plugin plugin;
 
@@ -104,7 +107,7 @@ final class CharacterSelectionGuard implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void hurt(EntityDamageEvent event) {
-        if (event.getEntity() instanceof Player player) bodies.interruptReturn(player, "You were hurt, so you stay with your character.");
+        if (event.getEntity() instanceof Player player) bodies.interruptReturn(player, Texts.plain("selection.hurt"));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -119,7 +122,7 @@ final class CharacterSelectionGuard implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void mounted(EntityMountEvent event) {
-        if (event.getEntity() instanceof Player player) bodies.interruptReturn(player, MOVED);
+        if (event.getEntity() instanceof Player player) bodies.interruptReturn(player, moved());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -182,7 +185,7 @@ final class CharacterSelectionGuard implements Listener {
     public void chat(AsyncPlayerChatEvent event) {
         if (bodies.isSelecting(event.getPlayer()) && !CreationManager.activeCreators.containsKey(event.getPlayer())) {
             event.setCancelled(true);
-            Bukkit.getScheduler().runTask(plugin, () -> bodies.feedback(event.getPlayer(), "Choose a character before chatting."));
+            Bukkit.getScheduler().runTask(plugin, () -> bodies.feedback(event.getPlayer(), Texts.plain("selection.choose-before-chat")));
         }
     }
 
@@ -199,6 +202,6 @@ final class CharacterSelectionGuard implements Listener {
         if (words.length == 2 && (words[0].equals("/rpcharacter") || words[0].equals("/rpcharacters:rpcharacter"))
                 && java.util.Set.of("menu", "cancel", "next", "back", "help").contains(words[1])) return;
         event.setCancelled(true);
-        bodies.feedback(event.getPlayer(), "Choose a character before using commands. Use /rpcharacter menu to reopen selection.");
+        bodies.feedback(event.getPlayer(), Texts.plain("selection.choose-before-command"));
     }
 }

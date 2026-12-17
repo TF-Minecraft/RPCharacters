@@ -1,5 +1,6 @@
 package net.tfminecraft.rpcharacters.mmocore;
 
+import net.tfminecraft.rpcharacters.testsupport.Said;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -50,7 +51,7 @@ class ClassServiceTest extends MmoServiceFixture {
         own.put("warrior",3);ClassService.applyFreeSkillPoints(player);assertEquals(2,skillPoints.get(),"Its own total minus what it spent; the shared 10 stay out");
         skillPoints.set(6);Cache.skillPointsAdminDebugMessages=true;ClassService.syncSkillPoints(player,player);Cache.skillPointsAdminDebugMessages=false;
         assertEquals(7,own.get("warrior"));assertEquals(10,accountSkills.get());verify(manager).saveCharacterNow(owner,character);verify(manager,never()).savePlayer(player);assertEquals(6,skillPoints.get());
-        texts.verify(() -> RPTexts.sendPrefixed(eq(player),argThat(message->org.bukkit.ChatColor.stripColor(message).contains("skill points: class total 3 → 7"))));
+        Said.part(player,"skill points: class total 3 to 7");
         own.put("warrior",1);skillLevels.put("known",3);ClassService.refreshSkillPoints(player);assertEquals(2,skillLevels.get("known"));assertEquals(0,skillPoints.get());ClassService.refreshSkillPoints(null);
         when(account.getActiveCharacter()).thenReturn(null);ClassService.applyFreeSkillPoints(player);assertEquals(9,skillPoints.get());
         when(account.getActiveCharacter()).thenReturn(character);current.set(null);ClassService.applyFreeSkillPoints(player);assertEquals(9,skillPoints.get());
@@ -69,8 +70,8 @@ class ClassServiceTest extends MmoServiceFixture {
     }
 
     @Test void syncingSanitizesForeignSkillsReportsBreakdownAndSchedulesOnlineOnly(){
-        skillLevels.put("known",3);skillLevels.put("foreign",4);skillLevels.put("base",1);skillLevels.put("null-level",null);skillPoints.set(4);accountSkills.set(2);addSkill("known","Known Skill");addSkill("base","Base Skill");Cache.skillPointsAdminDebugMessages=true;ClassService.syncSkillPoints(player,player);assertEquals(1,skillLevels.get("foreign"));assertEquals(3,skillLevels.get("known"));assertEquals(6,accountSkills.get());assertEquals(4,skillPoints.get());texts.verify(() -> RPTexts.sendPrefixed(eq(player),contains("Known Skill lvl3 (+2)")));texts.verify(() -> RPTexts.sendPrefixed(eq(player),argThat(message->org.bukkit.ChatColor.stripColor(message).contains("Stripped foreign skills: foreign"))));
-        clearInvocations(manager);ClassService.syncSkillPoints(player);verify(manager,never()).savePlayer(player);skillLevels.clear();ClassService.syncSkillPoints(player,player);texts.verify(() -> RPTexts.sendPrefixed(eq(player),contains("none")));Cache.skillPointsAdminDebugMessages=false;ClassService.syncSkillPoints(player,player);
+        skillLevels.put("known",3);skillLevels.put("foreign",4);skillLevels.put("base",1);skillLevels.put("null-level",null);skillPoints.set(4);accountSkills.set(2);addSkill("known","Known Skill");addSkill("base","Base Skill");Cache.skillPointsAdminDebugMessages=true;ClassService.syncSkillPoints(player,player);assertEquals(1,skillLevels.get("foreign"));assertEquals(3,skillLevels.get("known"));assertEquals(6,accountSkills.get());assertEquals(4,skillPoints.get());Said.part(player,"Known Skill lvl3 (+2)");Said.part(player,"Stripped foreign skills: foreign");
+        clearInvocations(manager);ClassService.syncSkillPoints(player);verify(manager,never()).savePlayer(player);skillLevels.clear();ClassService.syncSkillPoints(player,player);Said.part(player,"none");Cache.skillPointsAdminDebugMessages=false;ClassService.syncSkillPoints(player,player);
         ClassService.scheduleSyncSkillPoints(player);ClassService.scheduleSyncSkillPoints(player,player);assertEquals(2,later.size());when(player.isOnline()).thenReturn(false);later.removeFirst().run();when(player.isOnline()).thenReturn(true);later.removeFirst().run();assertEquals(skillPoints.get(),accountSkills.get());
     }
 

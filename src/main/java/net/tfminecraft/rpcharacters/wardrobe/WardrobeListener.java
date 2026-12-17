@@ -16,6 +16,7 @@ import net.tfminecraft.tlibs.armour.ArmorType;
 
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Mask helmet on/off → re-apply wardrobe skin; wardrobe GUI clicks; clear cache on quit.
@@ -74,7 +75,7 @@ public final class WardrobeListener implements Listener {
 
 		WardrobeSnapshot snapshot = WardrobeCache.get(player);
 		if (snapshot == null) {
-			RPTexts.send(player, RPTexts.WARN + "Wardrobe is still loading.");
+			Texts.info(player, "wardrobe.wardrobe-still-loading");
 			return;
 		}
 		WardrobeSlotData data = snapshot.getSlot(slotId);
@@ -90,12 +91,7 @@ public final class WardrobeListener implements Listener {
 			return;
 		}
 		if (!filled) {
-			RPTexts.send(
-				player,
-				RPTexts.WARN
-					+ "That slot is empty. Upload a skin on the website "
-					+ "(character → Wardrobe)."
-			);
+			Texts.info(player, "wardrobe.slot-empty-upload-skin");
 			player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
 			return;
 		}
@@ -112,12 +108,7 @@ public final class WardrobeListener implements Listener {
 
 		String active = snapshot.getActiveSlot();
 		if (active != null && active.equalsIgnoreCase(slotId)) {
-			RPTexts.send(
-				player,
-				RPTexts.SUCCESS + "Already using "
-					+ RPTexts.WARN + WardrobeService.labelForSlot(snapshot, slotId)
-					+ RPTexts.SUCCESS + "."
-			);
+			Texts.success(player, "wardrobe.already-using", "skin", WardrobeService.labelForSlot(snapshot, slotId));
 			return;
 		}
 
@@ -126,7 +117,7 @@ public final class WardrobeListener implements Listener {
 
 		WardrobeService.setActiveAndApply(player, slotId, error -> {
 			if (error != null) {
-				RPTexts.send(player, RPTexts.ERROR + error);
+				RPTexts.send(player, error);
 				player.playSound(
 					player.getLocation(),
 					Sound.ENTITY_VILLAGER_NO,
@@ -135,15 +126,10 @@ public final class WardrobeListener implements Listener {
 				);
 				return;
 			}
-			RPTexts.send(
-				player,
-				RPTexts.SUCCESS + "Equipped "
-					+ RPTexts.WARN + WardrobeService.labelForSlot(
+			Texts.success(player, "wardrobe.equipped", "skin", WardrobeService.labelForSlot(
 						WardrobeCache.get(player),
 						slotId
-					)
-					+ RPTexts.SUCCESS + "."
-			);
+					));
 			WardrobeDescriptions.sendEquipHint(player, slotId);
 			player.playSound(
 				player.getLocation(),

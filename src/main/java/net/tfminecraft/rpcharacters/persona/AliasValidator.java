@@ -2,7 +2,7 @@ package net.tfminecraft.rpcharacters.persona;
 
 import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.utils.ClueFormatter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class AliasValidator {
 
@@ -14,13 +14,13 @@ public final class AliasValidator {
 
 	public static String validate(String alias, boolean enforceMaxLength) {
 		if (alias == null) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Alias cannot be empty.");
+			return Texts.errorText("char.alias-cannot-empty");
 		}
 		String plain = ClueFormatter.stripColor(alias);
 		if (plain.isEmpty()) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Alias cannot be empty.");
+			return Texts.errorText("char.alias-cannot-empty");
 		}
-		String lengthError = validateLength(plain, "Alias", enforceMaxLength);
+		String lengthError = validateLength(plain, Texts.plain("char.alias-label"), enforceMaxLength);
 		if (lengthError != null) {
 			return lengthError;
 		}
@@ -28,8 +28,7 @@ public final class AliasValidator {
 		for (int i = 0; i < plain.length(); i++) {
 			char c = plain.charAt(i);
 			if (!isAllowed(c, allowed)) {
-				return RPTexts.formatDisplay(RPTexts.ERROR + "Alias contains disallowed character: "
-						+ RPTexts.WARN + c);
+				return Texts.errorText("char.alias-contains-disallowed-character", "character", c);
 			}
 		}
 		return null;
@@ -37,14 +36,13 @@ public final class AliasValidator {
 
 	public static String validateCharacterName(String name) {
 		if (name == null || name.isBlank()) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Name cannot be empty.");
+			return Texts.errorText("char.name-cannot-empty");
 		}
 		String trimmed = name.trim();
 		if (containsColourCodes(trimmed)) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + "Colour codes are not allowed in character names. Use "
-					+ RPTexts.COMMAND + "/char namecolour " + RPTexts.ERROR + "for display colour.");
+			return Texts.errorText("char.colour-codes-not-allowed");
 		}
-		return validateLength(trimmed, "Name", true);
+		return validateLength(trimmed, Texts.plain("char.name-label"), true);
 	}
 
 	private static boolean containsColourCodes(String input) {
@@ -63,12 +61,10 @@ public final class AliasValidator {
 	public static String validateLength(String plain, String label, boolean enforceMaxLength) {
 		int length = plain.length();
 		if (length < Cache.personaDisplayNameMinLength) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + label + " must be at least "
-					+ Cache.personaDisplayNameMinLength + " characters.");
+			return Texts.errorText("char.must-least-characters", "label", label, "min", Cache.personaDisplayNameMinLength);
 		}
 		if (enforceMaxLength && length > Cache.personaDisplayNameMaxLength) {
-			return RPTexts.formatDisplay(RPTexts.ERROR + label + " cannot exceed "
-					+ Cache.personaDisplayNameMaxLength + " characters.");
+			return Texts.errorText("char.cannot-exceed-characters", "label", label, "max", Cache.personaDisplayNameMaxLength);
 		}
 		return null;
 	}

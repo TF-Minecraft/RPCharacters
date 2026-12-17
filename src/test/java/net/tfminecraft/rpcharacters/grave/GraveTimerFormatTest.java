@@ -41,10 +41,4 @@ class GraveTimerFormatTest {
 		assertEquals("0:05", GraveExpiryLogic.formatRemainingTime(5_000L));
 		assertEquals("18:42", GraveExpiryLogic.formatRemainingTime((18 * 60L + 42) * 1000L));
 	}
-
-	@Test
-	void applyTimePlaceholderSubstitutesTime() {
-		String result = GraveTimerFormat.applyTimePlaceholder("&7Despawns in &e{time}", 1_122_000L);
-		assertTrue(result.contains("18:42"));
-	}
 }

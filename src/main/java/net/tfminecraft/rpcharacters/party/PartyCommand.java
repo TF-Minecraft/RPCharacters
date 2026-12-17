@@ -9,8 +9,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import net.tfminecraft.rpcharacters.loaders.PartyLoader;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class PartyCommand {
 
@@ -20,11 +20,11 @@ public final class PartyCommand {
 
 	public static boolean handle(CommandSender sender, String[] args) {
 		if (!(sender instanceof Player player)) {
-			RPTexts.send(sender, PartyLoader.getPlayersOnly());
+			Texts.playersOnly(sender);
 			return true;
 		}
 		if (args == null || args.length < 2) {
-			RPTexts.send(player, PartyLoader.getUsage());
+			Texts.usage(player, "party.usage");
 			return true;
 		}
 
@@ -37,7 +37,7 @@ public final class PartyCommand {
 			case "kick" -> handleKick(player, args);
 			case "info" -> handleInfo(player);
 			default -> {
-				RPTexts.send(player, PartyLoader.getUsage());
+				Texts.usage(player, "party.usage");
 				yield true;
 			}
 		};
@@ -45,7 +45,7 @@ public final class PartyCommand {
 
 	private static boolean handleCreate(Player player, String[] args) {
 		if (args.length < 3) {
-			RPTexts.send(player, PartyLoader.getUsage());
+			Texts.usage(player, "party.usage");
 			return true;
 		}
 		String name = String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length));
@@ -55,12 +55,12 @@ public final class PartyCommand {
 
 	private static boolean handleInvite(Player player, String[] args) {
 		if (args.length != 3) {
-			RPTexts.send(player, PartyLoader.getUsage());
+			Texts.usage(player, "party.usage");
 			return true;
 		}
 		Player target = Bukkit.getPlayerExact(args[2]);
 		if (target == null) {
-			RPTexts.send(player, PartyLoader.getTargetNotFound().replace("{player}", args[2]));
+			Texts.error(player, "party.target-not-found", "player", args[2]);
 			return true;
 		}
 		PartyResult result = PartyManager.get().invite(player.getUniqueId(), target.getUniqueId());
@@ -68,9 +68,7 @@ public final class PartyCommand {
 		if (result.ok() && result.notifyIds().contains(target.getUniqueId())) {
 			Party party = PartyManager.get().getParty(player.getUniqueId());
 			if (party != null) {
-				RPTexts.send(target, PartyLoader.getInvitedTarget()
-						.replace("{leader}", player.getName())
-						.replace("{name}", party.getName()));
+				Texts.confirm(target, "party.invited-target", "leader", player.getName(), "name", party.getName());
 			}
 		}
 		return true;
@@ -83,7 +81,7 @@ public final class PartyCommand {
 			for (UUID notifyId : result.notifyIds()) {
 				Player online = Bukkit.getPlayer(notifyId);
 				if (online != null) {
-					RPTexts.send(online, PartyLoader.getJoinedNotify().replace("{player}", player.getName()));
+					Texts.info(online, "party.joined-notify", "player", player.getName());
 				}
 			}
 		}
@@ -97,7 +95,7 @@ public final class PartyCommand {
 
 	private static boolean handleKick(Player player, String[] args) {
 		if (args.length != 3) {
-			RPTexts.send(player, PartyLoader.getUsage());
+			Texts.usage(player, "party.usage");
 			return true;
 		}
 		Player target = Bukkit.getPlayerExact(args[2]);
@@ -114,13 +112,13 @@ public final class PartyCommand {
 			}
 		}
 		if (targetId == null) {
-			RPTexts.send(player, PartyLoader.getTargetNotFound().replace("{player}", args[2]));
+			Texts.error(player, "party.target-not-found", "player", args[2]);
 			return true;
 		}
 		PartyResult result = PartyManager.get().kick(player.getUniqueId(), targetId);
 		deliver(player, result);
 		if (result.ok() && result.kind() == PartyResult.Kind.MEMBER_KICKED && target != null) {
-			RPTexts.send(target, PartyLoader.getKickedNotify());
+			Texts.warning(target, "party.kicked-notify");
 		}
 		return true;
 	}
@@ -128,7 +126,7 @@ public final class PartyCommand {
 	private static boolean handleInfo(Player player) {
 		Party party = PartyManager.get().getParty(player.getUniqueId());
 		if (party == null) {
-			RPTexts.send(player, PartyLoader.getNotInParty());
+			Texts.error(player, "party.not-in-party");
 			return true;
 		}
 		for (String line : PartyManager.get().buildInfoLines(party)) {
@@ -156,7 +154,7 @@ public final class PartyCommand {
 					}
 					Player online = Bukkit.getPlayer(memberId);
 					if (online != null) {
-						RPTexts.send(online, PartyLoader.getDisbanded());
+						Texts.info(online, "party.disbanded");
 					}
 				}
 				return;

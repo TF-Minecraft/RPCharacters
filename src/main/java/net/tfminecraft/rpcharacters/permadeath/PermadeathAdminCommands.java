@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.enums.Status;
 
 public final class PermadeathAdminCommands {
@@ -25,7 +25,7 @@ public final class PermadeathAdminCommands {
 			return true;
 		}
 		if (!target.character.getStatus().equals(Status.ALIVE)) {
-			RPTexts.send(sender, RPTexts.ERROR + "That character is not alive.");
+			Texts.error(sender, "permadeath-admin.character-not-alive");
 			return true;
 		}
 
@@ -33,14 +33,11 @@ public final class PermadeathAdminCommands {
 				? PermadeathService.applyRandomPermanentInjury(target.player, target.character)
 				: PermadeathService.applyRandomInjury(target.player, target.character);
 		if (!applied) {
-			RPTexts.send(sender, RPTexts.ERROR + target.character.getName() + " has no injuries left to receive.");
+			Texts.error(sender, "permadeath-admin.no-injuries-left-receive", "character", target.character.getName());
 			return true;
 		}
 
-		String injuryType = target.permanent ? "permanent injury" : "injury";
-		RPTexts.send(sender, RPTexts.SUCCESS + "Applied a random " + injuryType + " to " + RPTexts.WARN
-				+ target.character.getName() + RPTexts.SUCCESS + " (" + RPTexts.WARN + target.player.getName()
-				+ RPTexts.SUCCESS + ").");
+		Texts.staff(sender, target.permanent ? "permadeath-admin.applied-random-permanent" : "permadeath-admin.applied-random", "character", target.character.getName(), "player", target.player.getName());
 		return true;
 	}
 
@@ -54,22 +51,21 @@ public final class PermadeathAdminCommands {
 			return true;
 		}
 		if (!target.character.getStatus().equals(Status.ALIVE)) {
-			RPTexts.send(sender, RPTexts.ERROR + "That character is already dead.");
+			Texts.error(sender, "permadeath-admin.character-already-dead");
 			return true;
 		}
 		if (!PermadeathService.killCharacter(target.player, target.character, PermakillCause.COMMAND)) {
-			RPTexts.send(sender, RPTexts.ERROR + "Permakill was cancelled.");
+			Texts.error(sender, "permadeath-admin.permakill-cancelled");
 			return true;
 		}
-		RPTexts.send(sender, RPTexts.SUCCESS + "Permanently killed " + RPTexts.WARN + target.character.getName()
-				+ RPTexts.SUCCESS + " (" + RPTexts.WARN + target.player.getName() + RPTexts.SUCCESS + ").");
+		Texts.staff(sender, "permadeath-admin.killed", "character", target.character.getName(), "player", target.player.getName());
 		return true;
 	}
 
 	private static InjureTarget resolveInjureTarget(CommandSender sender, String[] args, int playerArgIndex,
 			String usage) {
 		if (args.length <= playerArgIndex) {
-			RPTexts.send(sender, RPTexts.ERROR + "Usage: " + usage);
+			Texts.usage(sender, "permadeath-admin.usage", "usage", usage);
 			return null;
 		}
 
@@ -82,14 +78,13 @@ public final class PermadeathAdminCommands {
 
 		Player player = Bukkit.getPlayerExact(args[playerArgIndex]);
 		if (player == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "No player found.");
+			Texts.error(sender, "permadeath-admin.no-player-found");
 			return null;
 		}
 
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "Player data not loaded for " + RPTexts.WARN + player.getName()
-					+ RPTexts.ERROR + ".");
+			Texts.error(sender, "permadeath-admin.player-data-not-loaded", "player", player.getName());
 			return null;
 		}
 
@@ -97,14 +92,12 @@ public final class PermadeathAdminCommands {
 		if (endIndex > playerArgIndex) {
 			character = findCharacter(pd, args[playerArgIndex + 1]);
 			if (character == null) {
-				RPTexts.send(sender, RPTexts.ERROR + "No character found matching " + RPTexts.WARN
-						+ args[playerArgIndex + 1]
-						+ RPTexts.ERROR + " for " + RPTexts.WARN + player.getName() + RPTexts.ERROR + ".");
+				Texts.error(sender, "permadeath-admin.no-character-found-matching", "input", args[playerArgIndex + 1], "player", player.getName());
 				return null;
 			}
 		} else {
 			if (!pd.hasActiveCharacter()) {
-				RPTexts.send(sender, RPTexts.ERROR + player.getName() + " has no active character.");
+				Texts.error(sender, "permadeath-admin.no-active-character", "player", player.getName());
 				return null;
 			}
 			character = pd.getActiveCharacter();
@@ -116,19 +109,19 @@ public final class PermadeathAdminCommands {
 	private static ResolvedTarget resolveTarget(CommandSender sender, String[] args, int playerArgIndex,
 			String commandName) {
 		if (args.length <= playerArgIndex) {
-			RPTexts.send(sender, RPTexts.ERROR + "Usage: /rpcharacter admin " + commandName + " <player> [character]");
+			Texts.usage(sender, "permadeath-admin.usage-rpcharacter-admin-player", "command_name", commandName);
 			return null;
 		}
 
 		Player player = Bukkit.getPlayerExact(args[playerArgIndex]);
 		if (player == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "No player found.");
+			Texts.error(sender, "permadeath-admin.no-player-found");
 			return null;
 		}
 
 		PlayerData pd = PlayerManager.get(player);
 		if (pd == null) {
-			RPTexts.send(sender, RPTexts.ERROR + "Player data not loaded for " + RPTexts.WARN + player.getName() + RPTexts.ERROR + ".");
+			Texts.error(sender, "permadeath-admin.player-data-not-loaded", "player", player.getName());
 			return null;
 		}
 
@@ -136,13 +129,12 @@ public final class PermadeathAdminCommands {
 		if (args.length > playerArgIndex + 1) {
 			character = findCharacter(pd, args[playerArgIndex + 1]);
 			if (character == null) {
-				RPTexts.send(sender, RPTexts.ERROR + "No character found matching " + RPTexts.WARN + args[playerArgIndex + 1]
-						+ RPTexts.ERROR + " for " + RPTexts.WARN + player.getName() + RPTexts.ERROR + ".");
+				Texts.error(sender, "permadeath-admin.no-character-found-matching", "input", args[playerArgIndex + 1], "player", player.getName());
 				return null;
 			}
 		} else {
 			if (!pd.hasActiveCharacter()) {
-				RPTexts.send(sender, RPTexts.ERROR + player.getName() + " has no active character.");
+				Texts.error(sender, "permadeath-admin.no-active-character", "player", player.getName());
 				return null;
 			}
 			character = pd.getActiveCharacter();
