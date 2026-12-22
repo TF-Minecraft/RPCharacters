@@ -77,8 +77,8 @@ class FocusListenerTest extends FocusRuntimeFixture {
 
     @Test void fullFocusAndInactiveCharactersKeepThePotionAndExplainWhy() {
         hold(Material.POTION, 2); var full = drink(); assertEquals(Event.Result.DENY, full.useItemInHand());
-        Said.onActionBar(player, "Your focus is already full."); assertHeld(Material.POTION, 2);
-        accounts.clear(); drink(); Said.onActionBar(player, "You need an active character to restore focus.");
+        Said.onActionBar(player, "Your focus is already full"); assertHeld(Material.POTION, 2);
+        accounts.clear(); drink(); Said.onActionBar(player, "You need an active character to restore focus");
         assertHeld(Material.POTION, 2); verify(player, never()).playSound(any(Location.class), any(Sound.class), anyFloat(), anyFloat());
     }
 

@@ -279,7 +279,7 @@ char:
   invalid-age-30h-1800s: { text: "Invalid age. Use <val>30h</val>, <val>1800s</val>, decimal hours, or <val>clear</val>.", sound: none }
   set-account-age: "Set account age for <val>{player}</val> to <val>{time}</val>."
   must-active-character: { text: "You must have an active character.", sound: none }
-  wait-s: "Wait <val>{remaining}</val>s."
+  wait-s: "<denied>Wait</denied> <val>{remaining}s"
   invalid-hex-colour: { text: "Invalid hex colour: <val>{arg}", sound: none }
   player-data-not-loaded: "Player data not loaded."
   alias-cannot-empty: "Alias cannot be empty."
@@ -1063,7 +1063,7 @@ estate:
 
 # Graves
 grave:
-  locked: "This grave is locked."
+  locked: "<text>This grave is <denied>locked"
   recovered: "You recovered your belongings."
   looted: "You looted this grave."
   inventory-full: "Some items did not fit and were dropped."
@@ -1332,10 +1332,10 @@ injury-menu:
 
 # Prosthetics
 prosthetic:
-  need-active-character-install: "You need an active character to install prosthetics."
-  need-living-character-install: "You need a living character to install prosthetics."
-  already-prosthetic: "You already have that prosthetic."
-  see-no-injury-would: "You see no injury that would require this."
+  need-active-character-install: "<text>You need <denied>an active character</denied> to install prosthetics"
+  need-living-character-install: "<text>You need <denied>a living character</denied> to install prosthetics"
+  already-prosthetic: "<text>You <denied>already have</denied> that prosthetic"
+  see-no-injury-would: "<text>You see <denied>no injury</denied> that would require this"
   need-active-character-install-2: { text: "You need an active character to install prosthetics.", sound: none }
   need-living-character-install-2: { text: "You need a living character to install prosthetics.", sound: none }
   prosthetic-swap-no-longer: { text: "That prosthetic swap is no longer valid.", sound: none }
@@ -1345,10 +1345,10 @@ prosthetic:
   install: "and install {name}."
   current-prosthetic-destroyed: "<error>Your current prosthetic is destroyed."
   not-returned-as-item: "<error>It is not returned as an item."
-  need-active-character-refuel: "You need an active character to refuel prosthetics."
-  need-living-character-refuel: "You need a living character to refuel prosthetics."
-  not-prosthetic-uses-fuel: "You do not have a prosthetic that uses that fuel."
-  prosthetic-fuel-already-full: "Your prosthetic fuel is already full."
+  need-active-character-refuel: "<text>You need <denied>an active character</denied> to refuel prosthetics"
+  need-living-character-refuel: "<text>You need <denied>a living character</denied> to refuel prosthetics"
+  not-prosthetic-uses-fuel: "<text>You do not have <denied>a prosthetic that uses that fuel"
+  prosthetic-fuel-already-full: "<text>Your prosthetic fuel is <denied>already full"
   fuel: "Fuel: <text>{fuel}"
 
 # Clues
@@ -1361,9 +1361,9 @@ clue:
   spawned-clue-marker-appear: "A spawned clue marker will appear near the target."
   no-longer-place-clues: { text: "You can no longer place clues.", sound: none }
   wait-held-item-recover: { text: "Wait for your held item to recover, or switch items.", sound: none }
-  cant-place-clue-there: "You can't place a clue there. Right-click another block."
+  cant-place-clue-there: "You can't place a clue there<bar><text>Right-click another block"
   busy-creating-character: { text: "You are busy creating a character.", sound: none }
-  no-valid-clue-anchor: "No valid clue anchor found near that block. Try another location."
+  no-valid-clue-anchor: "No valid clue anchor found near that block<bar><text>Try another location"
   could-not-spawn-world: { text: "Could not spawn world clue. Ensure you have an active character.", sound: none }
   placed-clue-linked-block: "Placed a clue linked to that block."
   remove-clues-nearby-rpcharacter: "Remove your clues nearby with <accent>/rpcharacter removeclue</accent>."
@@ -1375,8 +1375,8 @@ clue:
   character-does-not-enough: "Your character does not have enough clues ({progress})."
   menu-title: "Clues ({stored}/{required}, max {max})"
   discovered: "<i>*Something seems off.*"
-  no-focus: "Out of focus. Rest up first."
-  not-perceptive: "You are not perceptive enough to use this lens."
+  no-focus: "Out of focus<bar><text>Rest up first"
+  not-perceptive: "<text>You are <denied>not perceptive enough</denied> to use this lens"
   none-nearby: ""
 
 # Blind aid
@@ -1386,8 +1386,8 @@ blind:
 
 # Focus
 focus:
-  need-active-character-restore: "You need an active character to restore focus."
-  focus-already-full: "Your focus is already full."
+  need-active-character-restore: "<text>You need <denied>an active character</denied> to restore focus"
+  focus-already-full: "<text>Your focus is <denied>already full"
   focus: "+{added} focus <text>({player}/{max})"
   reloaded: "Focus configuration reloaded."
   reload-failed: { text: "Focus configuration did not reload. Check console for the configuration error.", sound: none }
@@ -1429,14 +1429,14 @@ party:
 chat:
   cannot-chat-channel: { text: "You cannot use this chat channel.", sound: none }
   usage-message: "Usage: <accent>/{label} <message>"
-  wait-s: "Wait <val>{remaining}</val>s."
+  wait-s: "<denied>Wait</denied> <val>{remaining}s"
   no-one-hear-channel: { text: "No one can hear you in this channel.", sound: none }
   no-character: { text: "No active character. Use <accent>/rpcharacter</accent> to create one, or <accent>/ooc</accent> for OOC.", sound: none }
   channel-switch-disabled: { text: "Channel switching is disabled.", sound: none }
   channel-toggle-disabled: { text: "Channel toggling is disabled.", sound: none }
   invalid-use: "Usage: <accent>/{usage}"
   invalid-channel: { text: "You cannot target that channel. Allowed channels: <val>{channels}</val>.", sound: none }
-  already-switched: "You are already using that channel."
+  already-switched: "<text>You are <denied>already using</denied> that channel"
   switched: "Switched to <val>{channel}</val>."
   current-channel: "Your default chat channel is <val>{channel}</val>."
   toggled-on: "Turned <val>{channel}</val> on."
@@ -1461,7 +1461,7 @@ profession:
   upgrade-lost: "Lost the <val>{upgrade}</val> upgrade!"
   upgrade-removed: "You lost the <val>{upgrade}</val> upgrade."
   fixing-profession-permissions-online: "Fixing profession permissions for online players…"
-  not-yet-learned-how: "You have not yet learned how to breed this animal."
+  not-yet-learned-how: "<text>You have <denied>not yet learned</denied> how to breed this animal"
   already-maximum-amount-upgrades: { text: "You already have the maximum amount of upgrades!", sound: none }
   cannot-remove-upgrade-as: { text: "Cannot remove this upgrade as it is a requirement for another upgrade!", sound: none }
   sure-want-remove-upgrade: "Are you sure you want to remove this upgrade? Points are not refunded!"
@@ -1491,10 +1491,10 @@ profession-menu:
 
 # Tomes
 tome:
-  need-active-character-attribute: "You need an active character to use attribute point tomes."
-  cant-attribute-point-tomes: "You can't use attribute point tomes right now."
-  need-active-character-skill: "You need an active character to use skill point tomes."
-  cant-skill-point-tomes: "You can't use skill point tomes right now."
+  need-active-character-attribute: "<text>You need <denied>an active character</denied> to use attribute point tomes"
+  cant-attribute-point-tomes: "<text>You <denied>can't use attribute point tomes</denied> right now"
+  need-active-character-skill: "<text>You need <denied>an active character</denied> to use skill point tomes"
+  cant-skill-point-tomes: "<text>You <denied>can't use skill point tomes</denied> right now"
   attribute-point: "+<val>{points}</val> attribute point for all your characters"
   attribute-points: "+<val>{points}</val> attribute points for all your characters"
   skill-point: "+<val>{points}</val> skill point for all your characters"
@@ -1600,9 +1600,9 @@ plushie:
 # Profiles
 profile:
   not-permission-view-character: { text: "You do not have permission to view character profiles.", sound: none }
-  player-no-active-character: "That player has no active character."
-  players-identity-concealed: "That player's identity is concealed."
-  wait-s: "Wait <val>{remaining}</val>s."
+  player-no-active-character: "<text>That player has <denied>no active character"
+  players-identity-concealed: "<text>That player's identity is <denied>concealed"
+  wait-s: "<denied>Wait</denied> <val>{remaining}s"
 
 # Player list
 player-list:
