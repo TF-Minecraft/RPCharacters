@@ -134,13 +134,15 @@ class EstateModuleTest {
         when(identity.deaths()).thenReturn(List.of(new CharacterDirectory.Death(
                 new CharacterInfo(bran, "Bran", CharacterStatus.DEAD, "elf", Set.of(), 0, null), later)));
         server.getScheduler().performTicks(EstateModule.HOUR_TICKS);
+        assertFalse(Files.exists(root.resolve("data/estates/" + later + ".json")), "the hour is the autosave's tick");
+        server.getScheduler().performTicks(EstateModule.HOURLY_OFFSET_TICKS);
         assertTrue(Files.exists(root.resolve("data/estates/" + later + ".json")));
         module.stop();
         assertNull(server.getServicesManager().load(EstateService.class));
         UUID afterStop = UUID.randomUUID();
         when(identity.deaths()).thenReturn(List.of(new CharacterDirectory.Death(
                 new CharacterInfo(bran, "Bran", CharacterStatus.DEAD, "elf", Set.of(), 0, null), afterStop)));
-        server.getScheduler().performTicks(EstateModule.HOUR_TICKS);
+        server.getScheduler().performTicks(EstateModule.HOUR_TICKS + EstateModule.HOURLY_OFFSET_TICKS);
         assertFalse(Files.exists(root.resolve("data/estates/" + afterStop + ".json")));
     }
 
