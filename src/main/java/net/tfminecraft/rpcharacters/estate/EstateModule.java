@@ -42,6 +42,8 @@ import net.tfminecraft.tlibs.character.estate.Holdings;
 final class EstateModule implements EstateHooks, Listener {
     static final long MINUTE_TICKS = 20L * 60L;
     static final long HOUR_TICKS = MINUTE_TICKS * 60L;
+    /** Keeps the hourly pass off the ticks where the world autosave and other plugins' minute timers run. */
+    static final long HOURLY_OFFSET_TICKS = 20L * 37L;
     static String readyEvent = "net.tfminecraft.simplefactions.events.SimpleFactionsReadyEvent";
 
     private final RPCharacters plugin;
@@ -109,7 +111,7 @@ final class EstateModule implements EstateHooks, Listener {
         plugin.getCommand("estate").setTabCompleter(command);
         var scheduler = Bukkit.getScheduler();
         tasks.add(scheduler.runTaskTimer(plugin, coordinator::decideDue, MINUTE_TICKS, MINUTE_TICKS));
-        tasks.add(scheduler.runTaskTimer(plugin, coordinator::hourly, HOUR_TICKS, HOUR_TICKS));
+        tasks.add(scheduler.runTaskTimer(plugin, coordinator::hourly, HOUR_TICKS + HOURLY_OFFSET_TICKS, HOUR_TICKS));
         coordinator.reconcile();
         coordinator.closeRevived();
         afterSimpleFactions();
