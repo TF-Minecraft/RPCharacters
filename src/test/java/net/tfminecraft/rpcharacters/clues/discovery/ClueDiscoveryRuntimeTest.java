@@ -35,7 +35,7 @@ class ClueDiscoveryRuntimeTest {
     @Test void bootstrapInitialisesOnceClampsAndHandlesMissingAccounts() {
         players.when(() -> PlayerManager.get(player)).thenReturn(null);InvestigationPointService.bootstrap(player);InvestigationPointService.regen(player);assertFalse(InvestigationPointService.hasPoints(player,1));assertFalse(InvestigationPointService.spend(player,1));assertTrue(InvestigationPointService.spend(player,0));
         players.when(() -> PlayerManager.get(player)).thenReturn(data);InvestigationPointService.bootstrap(player);assertEquals(20,data.getInvestigationPoints());assertNotNull(data.getLastInvestigationRegenMs());assertTrue(InvestigationPointService.spend(player,3));assertEquals(17,data.getInvestigationPoints());assertFalse(InvestigationPointService.spend(player,18));assertTrue(InvestigationPointService.hasPoints(player,17));assertFalse(InvestigationPointService.hasPoints(player,18));
-        settings.setInvestigationPointsMax(4);InvestigationPointService.bootstrap(player);assertEquals(4,data.getInvestigationPoints());InvestigationPointService.sendNoPointsMessage(player);Said.onActionBar(player,"Out of focus. Rest up first.");
+        settings.setInvestigationPointsMax(4);InvestigationPointService.bootstrap(player);assertEquals(4,data.getInvestigationPoints());InvestigationPointService.sendNoPointsMessage(player);Said.onActionBar(player,"Out of focus | Rest up first");
     }
     @Test void regenerationKeepsRemainderAndAppliesCharacterAttributes() {
         data.setInvestigationPoints(0);data.setLastInvestigationRegenMs(null);InvestigationPointService.regen(player);assertNotNull(data.getLastInvestigationRegenMs());assertEquals(0,data.getInvestigationPoints());

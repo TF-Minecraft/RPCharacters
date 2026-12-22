@@ -322,7 +322,7 @@ class GraveEventsTest extends GraveRuntimeFixture {
         player.getInventory().setItemInMainHand(new ItemStack(Material.PAPER));
         new GraveInsuranceListener().onPlayerInteract(interact(Action.RIGHT_CLICK_AIR,EquipmentSlot.HAND));
         assertNotNull(manager.getById(own.getId())); assertEquals(Material.PAPER,player.getInventory().getItemInMainHand().getType());
-        Said.onActionBar(player,"This grave is locked.");
+        Said.onActionBar(player,"This grave is locked");
     }
 
     @Test void insuranceRecoversRemotelyAndConsumesExactlyOneTicket() {
@@ -399,7 +399,7 @@ class GraveEventsTest extends GraveRuntimeFixture {
 
     @Test void lockedForeignGraveShowsLockedMessageButAllowsStealingPluginsToHandleIt() {
         Grave grave=new Grave(null,UUID.randomUUID(),new Location(world,1,64,1)); manager.register(grave); GraveInteractListener listener=new GraveInteractListener();
-        PlayerInteractEvent event=interact(Action.RIGHT_CLICK_BLOCK,EquipmentSlot.HAND); when(event.getClickedBlock()).thenReturn(grave.getBlockLocation().getBlock()); listener.onInteract(event); Said.onActionBar(player,"This grave is locked.");
+        PlayerInteractEvent event=interact(Action.RIGHT_CLICK_BLOCK,EquipmentSlot.HAND); when(event.getClickedBlock()).thenReturn(grave.getBlockLocation().getBlock()); listener.onInteract(event); Said.onActionBar(player,"This grave is locked");
         try(var rules=mockStatic(GraveLootRules.class)) { rules.when(() -> GraveLootRules.canSteal(player,grave)).thenReturn(true); listener.onInteract(event); assertNull(player.nextMessage()); }
     }
 
