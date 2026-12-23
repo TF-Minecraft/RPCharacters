@@ -14,6 +14,7 @@ import net.tfminecraft.tlibs.feedback.Message;
 import net.tfminecraft.tlibs.feedback.MessageType;
 import net.tfminecraft.tlibs.feedback.PluginMessages;
 import net.tfminecraft.tlibs.feedback.SharedText;
+import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 
 /**
  * RPCharacters' wording, from {@code messages.yml}. Until {@link #load} it is the copy in the jar.
@@ -169,11 +170,15 @@ public final class Texts {
 		if (hasTags(raw)) {
 			return configMessage(raw, values).legacy();
 		}
+		if (raw == null) {
+			return null;
+		}
 		String filled = raw;
-		for (int i = 0; filled != null && i < values.length; i += 2) {
+		for (int i = 0; i < values.length; i += 2) {
 			filled = filled.replace("{" + values[i] + "}", String.valueOf(values[i + 1]));
 		}
-		return RPTexts.formatGui(filled);
+		// Only real codes: an & between words stays.
+		return StringFormatter.formatHex(filled.replaceAll("(?i)&(?=#[0-9a-f]{6})", ""));
 	}
 
 	/** Only the characters of a {@link #configLine} with tags. */

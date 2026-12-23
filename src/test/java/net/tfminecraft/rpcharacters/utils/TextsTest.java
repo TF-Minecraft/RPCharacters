@@ -63,7 +63,8 @@ class TextsTest {
 		assertEquals(Texts.code("text") + "Use " + Texts.code("accent") + "/pvp" + Texts.code("text") + " now",
 				Texts.configLine("<text>Use <accent>/pvp</accent> now"));
 		assertEquals("§aHi §x§3§2§e§d§7§3Aria §7there", Texts.configLine("&aHi #32ed73{name} §7there", "name", "Aria"));
-		assertEquals("§lPlain", Texts.configLine("&lPlain"));
+		assertEquals("§lStaff & Friends", Texts.configLine("&lStaff & Friends"));
+		assertEquals("§x§3§2§e§d§7§3Hex", Texts.configLine("&#32ed73Hex"));
 		assertEquals("", Texts.configLine(""));
 		assertEquals(null, Texts.configLine(null));
 	}
@@ -78,6 +79,7 @@ class TextsTest {
 	void colourAndCodeFollowTheSharedPalette() {
 		assertEquals(TextColor.fromHexString("#E8706A"), Texts.colour("error"));
 		assertEquals(Texts.colour("accent"), Texts.colour("header"));
+		assertEquals(TextColor.fromHexString("#2A93C7"), Texts.colour("gradient:#2A93C7:#2224B5"));
 		assertEquals("§x§8§7§d§6§5§c", Texts.code("success").toLowerCase(Locale.ROOT));
 	}
 

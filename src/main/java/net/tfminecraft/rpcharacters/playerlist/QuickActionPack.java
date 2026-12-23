@@ -19,7 +19,7 @@ import com.google.gson.JsonObject;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Keeps a small data pack in the main world that puts player lists on the
@@ -128,7 +128,7 @@ public final class QuickActionPack {
 	public static void syncMainWorld(Path worldFolder, PlayerListSettings settings, Logger logger) {
 		try {
 			boolean changed = sync(worldFolder.resolve("datapacks"), settings.quickAction(),
-					GuiText.component(StringFormatter.formatHex(settings.title())),
+					GuiText.component(Texts.configLine(settings.title())),
 					settings.quickActionLabel());
 			if (changed) {
 				logger.info(settings.quickAction()
