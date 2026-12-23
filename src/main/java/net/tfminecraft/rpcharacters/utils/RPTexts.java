@@ -6,27 +6,14 @@ import org.bukkit.entity.Player;
 import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 
 /**
- * Text colours for RPCharacters. See COLOUR-PALETTE.md at workspace root.
+ * Helpers for text with the old colour codes. Shared colours come from {@link Texts#code}; the codes here end up in
+ * character data and item lore, so they stay as they are.
  */
 public final class RPTexts {
 
-	// Display (chat, titles, action bar)
-	public static final String ERROR = "§c";
-	public static final String SUCCESS = "§a";
-	public static final String WARN = "§e";
-	public static final String ACCENT = "§6";
-	public static final String INFO = "§b";
-	public static final String COMMAND = "§a";
 	public static final String MUTED = "§7";
 	public static final String RESET = "§r";
 	public static final String WHITE = "§f";
-
-	// GUI (item lore, inventory titles)
-	public static final String GUI_SUCCESS = "#87d65c";
-	public static final String GUI_WARN = "#d6cf69";
-	public static final String GUI_ACCENT = "#c9a24f";
-	public static final String GUI_INFO = "#56ccf2";
-	public static final String GUI_COMMAND = "#32ed73";
 
 	private RPTexts() {
 	}

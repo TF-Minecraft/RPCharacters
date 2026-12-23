@@ -166,14 +166,14 @@ public final class CreationWizard {
 		List<ActionButton> actions = new ArrayList<>();
 		List<Stage> available = creation.getStages().stream().filter(this::isAvailable).toList();
 		int index = available.indexOf(displayed);
-		body.add(message(index < 0 ? Texts.plain("wizard.review-character") : Texts.plain("wizard.step", "number", (index + 1), "count", available.size()), NamedTextColor.GRAY));
+		body.add(message(index < 0 ? Texts.plain("wizard.review-character") : Texts.plain("wizard.step", "number", (index + 1), "count", available.size()), "text"));
 		if (displayed == null || displayed instanceof SummaryStage) {
 			review(body, actions, available, seen);
 		} else if (displayed instanceof InfoStage info) {
 			List<String> copy = info.hasWebMessages() && info.runsOnWeb() ? info.getWebMessages() : info.getMessages();
 			for (String raw : copy) {
 				String line = copyBody(InfoStage.substitutePlaceholders(raw));
-				if (!line.contains("/rpcharacter") && !line.isBlank()) body.add(message(line, NamedTextColor.GRAY));
+				if (!line.contains("/rpcharacter") && !line.isBlank()) body.add(message(Texts.configLine(line), "text"));
 			}
 		} else if (displayed instanceof SetterStage setter) {
 			setter(body, inputs, actions, setter, seen);
@@ -185,11 +185,11 @@ public final class CreationWizard {
 			clues(body, inputs);
 		} else if (displayed instanceof QuestionStage question) {
 			if (question.getCurrentQuestion() < question.getQuestions().size()) {
-				body.add(message(question.getQuestions().get(question.getCurrentQuestion()).getQuestion(), NamedTextColor.WHITE));
+				body.add(message(Texts.configLine(question.getQuestions().get(question.getCurrentQuestion()).getQuestion()), "val"));
 				inputs.add(input("answer", Texts.plain("wizard.answer"), remembered("answer", ""), 256, false));
 			}
 		}
-		body.add(message(error == null ? " " : error, NamedTextColor.RED));
+		body.add(message(error == null ? " " : error, "error"));
 		boolean review = displayed == null || displayed instanceof SummaryStage;
 		actions.add(button(creation.isEditingFromSummary() ? Texts.plain("wizard.back-review") : Texts.plain("wizard.back"), seen, response -> {
 			remember(response);
@@ -198,7 +198,7 @@ public final class CreationWizard {
 		actions.add(button(review ? Texts.plain("wizard.create-character") : creation.isEditingFromSummary() ? Texts.plain("wizard.save-review") : Texts.plain("wizard.next"), seen,
 				response -> { remember(response); submit(); }));
 		player.showDialog(Dialog.create(builder -> builder.empty()
-				.base(DialogBase.builder((review ? Texts.part("wizard.review-title") : Component.text(title(displayed), NamedTextColor.GOLD)))
+				.base(DialogBase.builder((review ? Texts.part("wizard.review-title") : Component.text(title(displayed), Texts.colour("accent"))))
 						.canCloseWithEscape(false).pause(false)
 						.afterAction(DialogBase.DialogAfterAction.NONE)
 						.body(body).inputs(inputs).build())
@@ -255,8 +255,8 @@ public final class CreationWizard {
 			SelectableItem item = options.get(i);
 			boolean selected = picked(stage).contains(item.getId());
 			String disabled = disabledReason(stage, item);
-			Component label = Component.text(selected ? "☑ " : disabled == null ? "☐ " : "☒ ", selected ? NamedTextColor.AQUA : NamedTextColor.DARK_GRAY)
-					.append(disabled == null ? optionLabel(stage, item) : Component.text(plain(item.getName()), NamedTextColor.DARK_GRAY));
+			Component label = Component.text(selected ? "☑ " : disabled == null ? "☐ " : "☒ ", Texts.colour(selected ? "accent" : "muted"))
+					.append(disabled == null ? optionLabel(stage, item) : Component.text(plain(item.getName()), Texts.colour("muted")));
 			label = label.hoverEvent(component(disabled == null ? details(item) : disabled + "\n\n" + details(item)));
 			if (disabled == null) label = link(label, seen, response -> togglePick(stage, item));
 			body.add(DialogBody.plainMessage(label, WIDTH));
@@ -268,7 +268,7 @@ public final class CreationWizard {
 	}
 
 	private Component optionLabel(SelectionStage stage, SelectableItem item) {
-		return component(item.getName()).colorIfAbsent(NamedTextColor.WHITE)
+		return component(item.getName()).colorIfAbsent(Texts.colour("val"))
 				.append(stage.hasPoints() ? Texts.part("wizard.option-cost", "cost", points(item.getCost())) : Component.empty())
 				.hoverEvent(component(details(item)));
 	}
@@ -357,7 +357,7 @@ public final class CreationWizard {
 	private DialogBody pageLinks(String kind, Stage stage, int page, int total, int seen) {
 		var line = Component.text();
 		if (page > 0) line.append(link(Texts.part(kind.equals("choices") ? "wizard.previous-choices" : "wizard.previous-entries"), seen, response -> changePage(stage, page - 1)));
-		if (page > 0 && (page + 1) * PAGE_SIZE < total) line.append(Component.text("   ·   ", NamedTextColor.DARK_GRAY));
+		if (page > 0 && (page + 1) * PAGE_SIZE < total) line.append(Component.text("   ·   ", Texts.colour("sep")));
 		if ((page + 1) * PAGE_SIZE < total) line.append(link(Texts.part(kind.equals("choices") ? "wizard.more-choices" : "wizard.more-entries"), seen, response -> changePage(stage, page + 1)));
 		return DialogBody.plainMessage(line.build(), WIDTH);
 	}
@@ -377,7 +377,7 @@ public final class CreationWizard {
 			int rank = attributeRank(stage, attr);
 			long cost = AttributesStage.costForRank(rank + 1);
 			String increase = rank >= stage.getMaxRank() ? Texts.plain("wizard.maximum-rank-reached") : cost > remaining ? Texts.plain("wizard.disabled-because-costs-available", "cost", points(cost), "left", points(Math.max(0, remaining))) : null;
-			Component row = GuiText.padded("§b" + pretty(attr), labelWidth)
+			Component row = GuiText.padded(Texts.code("text") + pretty(attr), labelWidth)
 					.append(attributeControl(stage, attr, -1, rank == 0 ? Texts.plain("wizard.already-rank-zero") : null, seen))
 					.append(Component.text("   "))
 					.append(GuiText.padded(Texts.line("wizard.rank", "rank", rank), 54).hoverEvent(Texts.part("wizard.spent", "points", points(rankCost(rank)))))
@@ -398,8 +398,8 @@ public final class CreationWizard {
 		String tooltip = disabled == null ? Texts.plain(delta > 0 ? "wizard.rank-upgrade" : "wizard.rank-reduce",
 				"attribute", pretty(attr), "rank", rank + delta,
 				"points", points(AttributesStage.costForRank(delta > 0 ? rank + 1 : rank))) : disabled;
-		Component label = Component.text(delta > 0 ? "[+]" : "[-]", disabled == null ? NamedTextColor.AQUA : NamedTextColor.DARK_GRAY)
-				.hoverEvent(Component.text(tooltip, disabled == null ? NamedTextColor.WHITE : NamedTextColor.GRAY));
+		Component label = Component.text(delta > 0 ? "[+]" : "[-]", Texts.colour(disabled == null ? "accent" : "muted"))
+				.hoverEvent(Component.text(tooltip, Texts.colour(disabled == null ? "val" : "text")));
 		if (disabled != null) return label;
 		return link(label, seen, response -> {
 			int current = attributeRank(stage, attr);
@@ -451,7 +451,7 @@ public final class CreationWizard {
 
 	private DialogBody namePreview() {
 		String name = remembered("value", creation.getCharacter().getName());
-		return message(name.isBlank() ? Texts.plain("wizard.name-preview") : DisplayIdentityService.colourPlain(name, NameColour.of(colours())), NamedTextColor.WHITE);
+		return message(name.isBlank() ? Texts.plain("wizard.name-preview") : DisplayIdentityService.colourPlain(name, NameColour.of(colours())), "val");
 	}
 
 	private void preview(DialogResponseView response) {
@@ -507,7 +507,7 @@ public final class CreationWizard {
 				render();
 			}));
 		}
-		if (error != null) body.add(message(error, NamedTextColor.RED));
+		if (error != null) body.add(message(error, "error"));
 		player.showDialog(Dialog.create(builder -> builder.empty()
 				.base(DialogBase.builder(Texts.part("wizard.name-colour")).canCloseWithEscape(false).pause(false)
 						.afterAction(DialogBase.DialogAfterAction.NONE).body(body).inputs(inputs).build())
@@ -568,8 +568,8 @@ public final class CreationWizard {
 		int page = Math.min(pages.getOrDefault(displayed, 0), Math.max(0, (entries.size() - 1) / PAGE_SIZE));
 		for (Stage stage : entries.subList(Math.min(page * PAGE_SIZE, entries.size()), Math.min((page + 1) * PAGE_SIZE, entries.size()))) {
 			String value = reviewValue(stage);
-			body.add(DialogBody.plainMessage(Component.text(title(stage) + ": ", NamedTextColor.GRAY)
-					.append(component(value).colorIfAbsent(NamedTextColor.WHITE)).append(Component.text("  "))
+			body.add(DialogBody.plainMessage(Component.text(title(stage) + ": ", Texts.colour("text"))
+					.append(component(value).colorIfAbsent(Texts.colour("val"))).append(Component.text("  "))
 					.append(link(Texts.part("wizard.edit").hoverEvent(Texts.part("wizard.edit-hover", "stage", title(stage))), seen,
 							response -> creation.jumpToStageForEdit(stage.getId()))), WIDTH));
 		}
@@ -813,8 +813,8 @@ public final class CreationWizard {
 		return DialogBody.plainMessage(text, WIDTH);
 	}
 
-	private static DialogBody message(String text, NamedTextColor colour) {
-		return DialogBody.plainMessage(component(text).colorIfAbsent(colour), WIDTH);
+	private static DialogBody message(String text, String tag) {
+		return DialogBody.plainMessage(component(text).colorIfAbsent(Texts.colour(tag)), WIDTH);
 	}
 
 	private static DialogInput choice(String key, String label, String initial, List<String> values, List<String> labels) {
@@ -909,8 +909,9 @@ public final class CreationWizard {
 		for (String attribute : affected) {
 			var key = new net.tfminecraft.rpcharacters.objects.attributes.AttributeModifier(attribute, 0);
 			int current = before.getAmount(key), result = after.getAmount(key), delta = result - current;
-			String tint = delta > 0 ? "§a" : "§c";
-			lines.add("§b" + pretty(attribute) + "§8: §f" + current + (delta == 0 ? "" : " §8→ " + tint + result + " §8(" + tint + (delta > 0 ? "+" : "") + delta + "§8)"));
+			String tint = Texts.code(delta > 0 ? "success" : "error"), sep = Texts.code("sep");
+			lines.add(Texts.code("text") + pretty(attribute) + sep + ": " + Texts.code("val") + current + (delta == 0 ? ""
+					: " " + sep + "→ " + tint + result + " " + sep + "(" + tint + (delta > 0 ? "+" : "") + delta + sep + ")"));
 		}
 		return lines;
 	}

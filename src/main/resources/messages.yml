@@ -870,6 +870,8 @@ class-admin:
   attribute-points-total-unspent: "{player} attribute points: {holder} total <success>{before_total} → {after_total}</success>, unspent now <success>{unspent}</success> (spent on character: <success>{spent}</success>, mmo pool: <success>{mmo_pool}</success>)"
   allocation: "Allocation: <val>{breakdown}"
   class-skill-spend: "Class {id} skill spend: {breakdown}"
+  class-skill-spend-none: "none <sep>[mmo spent=0]"
+  class-skill-spend-parts: "{parts} <sep>[mmo spent={total}]"
   stripped-foreign-skills: "Stripped foreign skills: <val>{options}"
   picks-usage: "Usage: <accent>/rpcharacter admin classpicks <player> [reset|freesubclass|paid <count>]"
   picks-reset: "{who} can change class and subclass for free {window}. Paid change prices start over and the next subclass is free."

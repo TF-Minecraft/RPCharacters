@@ -4,12 +4,12 @@ welcome_stage:
   interval: 60
   auto-next: false
   messages:
-  - title(§aWelcome to TFMC)
-  - subtitle(§ePlease pay attention to the screen)
-  - subtitle(§eYou can also read these instructions in chat)
-  - 'subtitle(§eMissed something? Use #32ed73/rpcharacter help§e to read it in chat)'
-  - subtitle(§eTo play on the server you must first make a character)
-  - 'subtitle(§eUse #32ed73/rpcharacter next§e to move on)'
+  - title(<accent>Welcome to TFMC)
+  - subtitle(<text>Please pay attention to the screen)
+  - subtitle(<text>You can also read these instructions in chat)
+  - 'subtitle(<text>Missed something? Use <accent>/rpcharacter help</accent> to read it in chat)'
+  - subtitle(<text>To play on the server you must first make a character)
+  - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
   web-messages:
   - title(Character Creator)
   - subtitle(Welcome to the TFMC Character Creator)
@@ -21,11 +21,11 @@ age_stage:
   interval: 60
   auto-next: true
   messages:
-  - title(§aAge Verification)
-  - subtitle(§eIn order to engage in certain types of RP like Romance RP)
-  - subtitle(§eYou have to be above the age of 18 in real life)
-  - subtitle(§eIf you lie on this question you will be)
-  - subtitle(§cPermanently banned with no chance of appeal)
+  - title(<accent>Age Verification)
+  - subtitle(<text>In order to engage in certain types of RP like Romance RP)
+  - subtitle(<text>You have to be above the age of 18 in real life)
+  - subtitle(<text>If you lie on this question you will be)
+  - subtitle(<error>Permanently banned with no chance of appeal)
   web-messages:
   - title(Age Verification)
   - subtitle(To take part in certain RP such as romance RP, you must be 18 or older in real life.)
@@ -34,26 +34,26 @@ creation_age_set_stage:
   type: setter
   target: real_age
   repeat: false
-  message: subtitle(§eAre you 18+ in real life? Yes/No in chat)
+  message: subtitle(<warning>Are you 18+ in real life? Yes/No in chat)
 creation_info_stage:
   type: info
   repeat: false
   interval: 60
   auto-next: false
   messages:
-  - title(§aCharacter Creation)
-  - subtitle(§eYou will now make a new character)
-  - subtitle(§eConsult the lore documents if you are confused)
-  - subtitle(§eAny choices made can be changed later in case of mistakes)
-  - subtitle(§eYou can also edit your traits later to fit changes in RP)
-  - subtitle(§eRace and backstory lock a day after creation)
-  - subtitle(§eMost other choices lock after 5 days)
-  - subtitle(§eYou can still change your class later for a fee)
-  - subtitle(§eYou are expected to roleplay your traits)
-  - subtitle(§eNot following your traits is FailRP)
-  - subtitle(§eRemember to edit your traits when it makes sense)
-  - subtitle(§eYou can always make a new character if you are unhappy)
-  - 'subtitle(§eUse #32ed73/rpcharacter next§e to move on)'
+  - title(<accent>Character Creation)
+  - subtitle(<text>You will now make a new character)
+  - subtitle(<text>Consult the lore documents if you are confused)
+  - subtitle(<text>Any choices made can be changed later in case of mistakes)
+  - subtitle(<text>You can also edit your traits later to fit changes in RP)
+  - subtitle(<text>Race and backstory lock a day after creation)
+  - subtitle(<text>Most other choices lock after 5 days)
+  - subtitle(<text>You can still change your class later for a fee)
+  - subtitle(<text>You are expected to roleplay your traits)
+  - subtitle(<text>Not following your traits is FailRP)
+  - subtitle(<text>Remember to edit your traits when it makes sense)
+  - subtitle(<text>You can always make a new character if you are unhappy)
+  - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
   web-messages:
   - title(Character Creation)
   - subtitle(You will now make a new character. Consult the lore documents if you are confused.)
@@ -67,14 +67,14 @@ creation_name_stage:
   interval: 60
   auto-next: false
   messages:
-  - title(§aCharacter Name)
-  - subtitle(§eA character needs a name)
-  - subtitle(§eIn the next stage you will type the name in chat)
-  - subtitle(§eMake a good name - your IGN is not permitted)
-  - subtitle(§eNo characters from other franchises/real life)
-  - subtitle(§eThis is your character's real name - others learn it in RP)
-  - subtitle(§eAfter it you pick an alias, the name other players see)
-  - 'subtitle(§eUse #32ed73/rpcharacter next§e to move on)'
+  - title(<accent>Character Name)
+  - subtitle(<text>A character needs a name)
+  - subtitle(<text>In the next stage you will type the name in chat)
+  - subtitle(<text>Make a good name - your IGN is not permitted)
+  - subtitle(<text>No characters from other franchises/real life)
+  - subtitle(<text>This is your character's real name - others learn it in RP)
+  - subtitle(<text>After it you pick an alias, the name other players see)
+  - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
   web-messages:
   - title(Character Name)
   - subtitle(Every character needs a name. On the next step you will enter it.)
@@ -83,24 +83,24 @@ creation_name_set_stage:
   type: setter
   target: name
   repeat: true
-  message: subtitle(§eType your character name in chat)
+  message: subtitle(<warning>Type your character name in chat)
 creation_alias_set_stage:
   type: setter
   target: alias
   repeat: true
   platform: both
-  message: subtitle(§eType the alias others see, or same to show your real name)
+  message: subtitle(<warning>Type the alias others see, or same to show your real name)
 class_info_stage:
   type: info
   repeat: true
   interval: 60
   auto-next: false
   messages:
-  - title(§aClass)
-  - subtitle(§eTFMC has several classes to choose from)
-  - subtitle(§eYour class decides which weapons and skills you can use)
-  - subtitle(§eSelect a class on the next stage)
-  - 'subtitle(§eUse #32ed73/rpcharacter next§e to move on)'
+  - title(<accent>Class)
+  - subtitle(<text>TFMC has several classes to choose from)
+  - subtitle(<text>Your class decides which weapons and skills you can use)
+  - subtitle(<text>Select a class on the next stage)
+  - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
   web-messages:
   - title(Class)
   - subtitle(TFMC has several classes to choose from. Your class decides which weapons and skills you can use.)
@@ -148,7 +148,7 @@ character_age_stage:
   target: age
   repeat: true
   auto-next: true
-  message: subtitle(§7Type your character age in chat)
+  message: subtitle(<warning>Type your character age in chat)
 homeland_selection_stage:
   type: selection
   lock-time: 5d
@@ -392,12 +392,12 @@ evil_locked_info_stage:
     - deceitful
     - cynical
   messages:
-  - title(§aEvil RP)
-  - subtitle(§eYour character has traits compatible with Evil RP)
-  - subtitle(§eYou cannot select Evil archetypes yet)
-  - subtitle(§eUnlock selecting an evil character after {hours} hours on the server)
-  - subtitle(§eThis is based on your account age, not this character)
-  - 'subtitle(§eUse #32ed73/rpcharacter next§e to move on)'
+  - title(<accent>Evil RP)
+  - subtitle(<text>Your character has traits compatible with Evil RP)
+  - subtitle(<text>You cannot select Evil archetypes yet)
+  - subtitle(<text>Unlock selecting an evil character after {hours} hours on the server)
+  - subtitle(<text>This is based on your account age, not this character)
+  - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
   web-messages:
   - title(Evil RP)
   - subtitle(Your character has traits compatible with Evil RP, but you cannot select Evil archetypes yet.)
@@ -418,12 +418,12 @@ evil_info_stage:
     - deceitful
     - cynical
   messages:
-  - title(§aEvil RP)
-  - subtitle(§eYour character has traits compatible with Evil RP)
-  - subtitle(§eOn the next stage you may select up to 2 Evil archetypes)
-  - subtitle(§eYou can select nothing and click confirm to skip)
-  - subtitle(§eMake sure you read the Evil RP rules if you are Evil)
-  - 'subtitle(§eUse #32ed73/rpcharacter next§e to move on)'
+  - title(<accent>Evil RP)
+  - subtitle(<text>Your character has traits compatible with Evil RP)
+  - subtitle(<text>On the next stage you may select up to 2 Evil archetypes)
+  - subtitle(<text>You can select nothing and click confirm to skip)
+  - subtitle(<text>Make sure you read the Evil RP rules if you are Evil)
+  - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
   web-messages:
   - title(Evil RP)
   - subtitle(Your character has traits compatible with Evil RP. On the next step you may pick up to two Evil archetypes, or skip.)
@@ -460,12 +460,12 @@ permanent_injury_info_stage:
   interval: 60
   auto-next: false
   messages:
-  - title(§aBackstory Injuries)
-  - subtitle(§eOptional permanent injuries from your character's past)
-  - subtitle(§eThese cost no points and you may pick several)
-  - subtitle(§eYou can skip this step if your character has no injuries)
-  - subtitle(§eOn the next stage, select any that apply and click confirm)
-  - 'subtitle(§eUse #32ed73/rpcharacter next§e to move on)'
+  - title(<accent>Backstory Injuries)
+  - subtitle(<text>Optional permanent injuries from your character's past)
+  - subtitle(<text>These cost no points and you may pick several)
+  - subtitle(<text>You can skip this step if your character has no injuries)
+  - subtitle(<text>On the next stage, select any that apply and click confirm)
+  - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
   web-messages:
   - title(Backstory Injuries)
   - subtitle(Optional permanent injuries from your character's past. These cost no points and you may pick several.)
@@ -494,13 +494,13 @@ prosthetic_info_stage:
   interval: 60
   auto-next: false
   messages:
-  - title(§aBackstory Prosthetic)
-  - subtitle(§eOptional prosthetic from your character's past)
-  - subtitle(§eCosts 1 point and you may pick at most one)
-  - subtitle(§eYou do not need a matching injury to pick a prosthetic)
-  - subtitle(§cArcane prosthetics require fuel to stay powered)
-  - subtitle(§eYou can skip by confirming with nothing selected)
-  - 'subtitle(§eUse #32ed73/rpcharacter next§e to move on)'
+  - title(<accent>Backstory Prosthetic)
+  - subtitle(<text>Optional prosthetic from your character's past)
+  - subtitle(<text>Costs 1 point and you may pick at most one)
+  - subtitle(<text>You do not need a matching injury to pick a prosthetic)
+  - subtitle(<warning>Arcane prosthetics require fuel to stay powered)
+  - subtitle(<text>You can skip by confirming with nothing selected)
+  - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
   web-messages:
   - title(Backstory Prosthetic)
   - subtitle(Optional prosthetic from your character's past. Costs 1 point and you may pick at most one.)
@@ -536,12 +536,12 @@ creation_description_stage:
   interval: 60
   auto-next: false
   messages:
-  - title(§aCharacter Description)
-  - subtitle(§eWrite a short description of your character)
-  - subtitle(§eIt must be between 32 and 256 characters)
-  - subtitle(§eDescribe how they look, sound, and come across)
-  - subtitle(§eKeep it clear enough for others to roleplay with)
-  - 'subtitle(§eUse #32ed73/rpcharacter next§e to move on)'
+  - title(<accent>Character Description)
+  - subtitle(<text>Write a short description of your character)
+  - subtitle(<text>It must be between 32 and 256 characters)
+  - subtitle(<text>Describe how they look, sound, and come across)
+  - subtitle(<text>Keep it clear enough for others to roleplay with)
+  - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
   web-messages:
   - title(Character Description)
   - subtitle(Write a short description of your character. It must be between 32 and 256 characters.)
@@ -551,20 +551,20 @@ creation_description_set_stage:
   target: description
   repeat: true
   auto-next: true
-  message: subtitle(§7Type your character description in chat)
+  message: subtitle(<warning>Type your character description in chat)
 clue_info_stage:
   type: info
   repeat: false
   interval: 60
   auto-next: false
   messages:
-  - title(§aCharacter Clues)
-  - subtitle(§eClues are how others know your character)
-  - subtitle(§eVisual features, smells, home, habits, and so on)
-  - subtitle(§eEvil characters need more clues)
-  - subtitle(§eLow effort or false clues can be punished)
-  - 'subtitle(§eUse #32ed73/rpcharacter help§e to read this stage in chat)'
-  - 'subtitle(§eUse #32ed73/rpcharacter next§e to move on)'
+  - title(<accent>Character Clues)
+  - subtitle(<text>Clues are how others know your character)
+  - subtitle(<text>Visual features, smells, home, habits, and so on)
+  - subtitle(<text>Evil characters need more clues)
+  - subtitle(<text>Low effort or false clues can be punished)
+  - 'subtitle(<text>Use <accent>/rpcharacter help</accent> to read this stage in chat)'
+  - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
   web-messages:
   - title(Character Clues)
   - subtitle(Clues are how others know your character, visual features, smells, home, habits, and so on.)
@@ -573,7 +573,7 @@ clue_entry_stage:
   type: clue
   repeat: true
   auto-next: true
-  message: subtitle(§7Type clue {current}/{needed} in chat)
+  message: subtitle(<warning>Type clue {current}/{needed} in chat)
 creation_wardrobe_info_stage:
   type: info
   platform: game
@@ -581,11 +581,11 @@ creation_wardrobe_info_stage:
   interval: 60
   auto-next: false
   messages:
-  - title(§aCharacter Skins)
-  - subtitle(§eOptional player skins live on the website)
-  - subtitle(§eAfter create, open your character → Wardrobe)
-  - 'subtitle(§eIn-game swap with #32ed73/rpcharacter wardrobe)'
-  - 'subtitle(§eUse #32ed73/rpcharacter next§e to move on)'
+  - title(<accent>Character Skins)
+  - subtitle(<text>Optional player skins live on the website)
+  - subtitle(<text>After create, open your character → Wardrobe)
+  - 'subtitle(<text>In-game swap with <accent>/rpcharacter wardrobe)'
+  - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
 creation_wardrobe_stage:
   type: wardrobe
   platform: web

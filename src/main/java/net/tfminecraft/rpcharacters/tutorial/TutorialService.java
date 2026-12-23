@@ -2,6 +2,7 @@ package net.tfminecraft.rpcharacters.tutorial;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.bukkit.entity.Player;
 
@@ -10,7 +11,6 @@ import net.tfminecraft.rpcharacters.managers.PlayerManager;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
 import net.tfminecraft.rpcharacters.utils.Texts;
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 
 /**
  * Chat tutorials from tutorials.yml. Each one repeats until the player clicks [Got It],
@@ -62,13 +62,7 @@ public final class TutorialService {
 	}
 
 	static String formatLine(String line, Map<String, String> placeholders) {
-		if (line == null || line.isEmpty()) {
-			return line;
-		}
-		String filled = line;
-		for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-			filled = filled.replace("{" + entry.getKey() + "}", entry.getValue());
-		}
-		return StringFormatter.formatHex(filled.replace('&', '§'));
+		return Texts.configLine(line, placeholders.entrySet().stream()
+				.flatMap(entry -> Stream.of(entry.getKey(), entry.getValue())).toArray());
 	}
 }

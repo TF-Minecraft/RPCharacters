@@ -23,7 +23,7 @@ import net.tfminecraft.rpcharacters.creation.CharacterCreation;
 
 import net.tfminecraft.rpcharacters.creation.Stage;
 
-import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 
 
@@ -113,7 +113,7 @@ public class InfoStage extends Stage{
 		if (open < 0 || !substituted.endsWith(")")) return;
 		String type = substituted.substring(0, open);
 
-		String info = RPTexts.formatGui(substituted.substring(open + 1, substituted.length() - 1));
+		String info = Texts.configLine(substituted.substring(open + 1, substituted.length() - 1));
 
 		if(type.equalsIgnoreCase("title")) {
 

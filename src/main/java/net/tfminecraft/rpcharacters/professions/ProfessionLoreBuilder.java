@@ -89,7 +89,7 @@ public final class ProfessionLoreBuilder {
 					: requirementId;
 			boolean met = character != null && character.hasProfessionUpgrade(requirementId);
 			if (met) {
-				lore.add(t(RPTexts.GUI_SUCCESS + "✔ " + displayName));
+				lore.add(t(Texts.code("success") + "✔ " + displayName));
 			} else {
 				lore.add(Texts.line("profession-menu.requires", "upgrade", displayName));
 			}

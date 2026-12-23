@@ -48,6 +48,8 @@ import net.tfminecraft.rpcharacters.api.ProvinceSystemClient;
 import net.tfminecraft.rpcharacters.kit.EditableKitPreviewBuilder;
 import net.tfminecraft.rpcharacters.mmocore.MmoCoreClassGuiHelper;
 import net.tfminecraft.rpcharacters.persona.CharacterSlotService;
+import net.tfminecraft.rpcharacters.utils.ClueFormatter;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /**
  * Build RPCharacters creation catalog JSON and push to ProvinceSystem (fail-soft).
@@ -777,13 +779,27 @@ public final class CreationCatalogSyncService {
 			.append(escape(value == null ? "" : value)).append('"');
 	}
 
+	/**
+	 * A stage line in the old colour codes, the only ones the website knows, so it gets the same text as before
+	 * stages.yml used style tags. A line with other tags is sent without colours.
+	 */
+	static String webLine(String raw) {
+		if (!Texts.hasTags(raw)) {
+			return raw;
+		}
+		String coded = raw.replace("<accent>", raw.startsWith("title(") ? "§a" : "#32ed73")
+			.replace("</accent>", "§e").replace("<text>", "§e").replace("<warning>", "§c").replace("<error>", "§c");
+		String plain = Texts.configPlain(raw);
+		return ClueFormatter.stripColor(coded).equals(plain.trim()) ? coded : plain;
+	}
+
 	private static List<String> substituteHoursList(List<String> values) {
 		List<String> out = new ArrayList<>();
 		if (values == null) {
 			return out;
 		}
 		for (String v : values) {
-			out.add(InfoStage.substitutePlaceholders(v));
+			out.add(webLine(InfoStage.substitutePlaceholders(v)));
 		}
 		return out;
 	}

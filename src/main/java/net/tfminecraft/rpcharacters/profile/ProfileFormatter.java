@@ -3,22 +3,23 @@ package net.tfminecraft.rpcharacters.profile;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.identity.DisplayIdentityService;
 import net.tfminecraft.rpcharacters.identity.PersonaService;
+import net.tfminecraft.rpcharacters.utils.RPTexts;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 public final class ProfileFormatter {
 
 	public static final List<String> DEFAULT_SHEET_FORMAT = List.of(
-			"&fGender: &e{gender}",
-			"&fAge: &e{age}",
-			"&fBirthday: &e{birthday}",
-			"&fRace: &e{race}",
+			"<text>Gender: <val>{gender}",
+			"<text>Age: <val>{age}",
+			"<text>Birthday: <val>{birthday}",
+			"<text>Race: <val>{race}",
 			"",
-			"&fDescription:",
-			"&7{description}");
+			"<text>Description:",
+			"<val>{description}");
 
 	private ProfileFormatter() {}
 
@@ -37,14 +38,13 @@ public final class ProfileFormatter {
 				lines.add("");
 				continue;
 			}
-			String withTokens = template
-					.replace("{display_tab}", DisplayIdentityService.resolveDisplayTab(character))
-					.replace("{gender}", PersonaService.resolveGender(character))
-					.replace("{age}", PersonaService.resolveAge(character))
-					.replace("{birthday}", PersonaService.resolveBirthday(character))
-					.replace("{race}", PersonaService.resolveRace(character))
-					.replace("{description}", PersonaService.resolveDescription(character));
-			lines.add(StringFormatter.formatHex(withTokens.replace('&', '\u00A7')));
+			lines.add(Texts.configLine(template,
+					"display_tab", RPTexts.formatGui(DisplayIdentityService.resolveDisplayTab(character)),
+					"gender", PersonaService.resolveGender(character),
+					"age", PersonaService.resolveAge(character),
+					"birthday", PersonaService.resolveBirthday(character),
+					"race", PersonaService.resolveRace(character),
+					"description", PersonaService.resolveDescription(character)));
 		}
 		return lines;
 	}

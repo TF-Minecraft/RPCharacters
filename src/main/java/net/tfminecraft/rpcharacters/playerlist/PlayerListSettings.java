@@ -34,8 +34,8 @@ public final class PlayerListSettings {
 	}
 
 	public static PlayerListSettings defaults() {
-		return new PlayerListSettings("rpchar.playerlist", true, true, "&lOnline players",
-				"&7Online players: &f&l{online}\n&8Hover a name to see who is playing them",
+		return new PlayerListSettings("rpchar.playerlist", true, true, "<header>Online players",
+				"<text>Online players: <val><b>{online}</b>\n<muted>Hover a name to see who is playing them",
 				"Who's online", Map.of());
 	}
 

@@ -22,7 +22,7 @@ public class ClueStage extends Stage {
 
 	public ClueStage(Stage s, ConfigurationSection config) {
 		copyBaseFields(s);
-		this.message = config.getString("message", "subtitle(§eType clue {current}/{needed} in chat)");
+		this.message = config.getString("message", "subtitle(<warning>Type clue {current}/{needed} in chat)");
 	}
 
 	public ClueStage(ClueStage another) {
@@ -60,7 +60,7 @@ public class ClueStage extends Stage {
 		int open = message.indexOf('(');
 		if (open < 0 || !message.endsWith(")")) return;
 		String type = message.substring(0, open);
-		String info = RPTexts.formatGui(message.substring(open + 1, message.length() - 1));
+		String info = Texts.configLine(message.substring(open + 1, message.length() - 1));
 		if (type.equalsIgnoreCase("title")) {
 			p.sendTitle(info, " ", 5, 50, 5);
 			p.sendMessage(info);

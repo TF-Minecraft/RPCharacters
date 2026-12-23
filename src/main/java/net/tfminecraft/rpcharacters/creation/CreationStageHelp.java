@@ -65,7 +65,7 @@ public final class CreationStageHelp {
 			for (String message : info.getMessages()) {
 				String body = messageBody(InfoStage.substitutePlaceholders(message));
 				if (!body.isBlank()) {
-					lines.add(body);
+					lines.add(Texts.configLine(body));
 				}
 			}
 		} else if (stage instanceof ClueStage clue) {
@@ -73,7 +73,7 @@ public final class CreationStageHelp {
 		} else if (stage instanceof SetterStage setter) {
 			String body = messageBody(setter.getMessage());
 			if (!body.isBlank()) {
-				lines.add(body);
+				lines.add(Texts.configLine(body));
 			}
 		} else if (stage instanceof QuestionStage question) {
 			lines.addAll(questionLines(question));
@@ -97,14 +97,14 @@ public final class CreationStageHelp {
 		List<String> lines = new ArrayList<>();
 		String template = clue.getMessage();
 		if (character == null) {
-			lines.add(messageBody(template));
+			lines.add(Texts.configLine(messageBody(template)));
 			return lines;
 		}
 		int current = character.getPlayerClues().size() + 1;
 		int needed = character.getCluesNeeded();
-		lines.add(messageBody(template
+		lines.add(Texts.configLine(messageBody(template
 				.replace("{current}", String.valueOf(current))
-				.replace("{needed}", String.valueOf(needed))));
+				.replace("{needed}", String.valueOf(needed)))));
 		lines.add(Texts.line("creation-help.each-clue-must-characters", "min", Cache.clueMinLength, "max", Cache.clueMaxLength));
 		return lines;
 	}
@@ -115,7 +115,7 @@ public final class CreationStageHelp {
 		int index = question.getCurrentQuestion();
 		if (index >= 0 && index < questions.size()) {
 			lines.add(Texts.line("creation-help.question", "number", (index + 1), "count", questions.size()));
-			lines.add(questions.get(index).getQuestion());
+			lines.add(Texts.configLine(questions.get(index).getQuestion()));
 		}
 		lines.add(Texts.line("creation-help.type-answer-chat"));
 		return lines;
@@ -163,7 +163,7 @@ public final class CreationStageHelp {
 				if (message == null || !message.toLowerCase(Locale.ROOT).startsWith("title(")) {
 					continue;
 				}
-				String plain = ClueFormatter.stripColor(RPTexts.formatGui(messageBody(message)));
+				String plain = ClueFormatter.stripColor(Texts.configLine(messageBody(message)));
 				if (!plain.isBlank()) {
 					return plain;
 				}

@@ -27,10 +27,8 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickCallback;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.text.object.PlayerHeadObjectContents;
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.RPCharacters;
 import net.tfminecraft.rpcharacters.identity.DisplayIdentityService;
@@ -85,8 +83,7 @@ public final class PlayerListDialogs {
 					}, CALLBACKS))
 					.build());
 		}
-		Component header = GuiText.component(format(settings.header().replace("{online}",
-				Integer.toString(online.size()))));
+		Component header = GuiText.component(Texts.configLine(settings.header(), "online", online.size()));
 		Dialog dialog = Dialog.create(builder -> builder.empty()
 				.base(DialogBase.builder(GuiText.component(format(settings.title())))
 						.externalTitle(Texts.part("player-list.online-players"))
@@ -104,7 +101,7 @@ public final class PlayerListDialogs {
 		List<String> card = new ArrayList<>(profileLines);
 		String tag = format(Cache.playerList.tag(rank(target, Cache.playerList)));
 		card.add("");
-		card.add((tag.isEmpty() ? "" : tag + " ") + "§r§7" + target.getName());
+		card.add((tag.isEmpty() ? "" : tag + " ") + "§r" + Texts.code("text") + target.getName());
 
 		SkinPortrait.SkinTexture texture = Cache.playerList.portrait() ? portraitTexture(target) : null;
 		CompletableFuture<BufferedImage> skin = SkinPortrait.fetch(texture);
@@ -206,10 +203,10 @@ public final class PlayerListDialogs {
 		TextComponent.Builder tooltip = Component.text()
 				.append(GuiText.component(DisplayIdentityService.resolveDisplaySafe(player)))
 				.append(Component.newline())
-				.append(Component.text("(" + player.getName() + ")", NamedTextColor.GRAY))
+				.append(Component.text("(" + player.getName() + ")", Texts.colour("text")))
 				.append(Component.newline())
 				.append(GuiText.component((tag.isEmpty() ? Texts.line("player-list.no-rank") : tag)
-						+ "§r§8  |  " + pingColour(ping) + ping + "ms"));
+						+ "§r" + Texts.code("sep") + "  |  " + pingColour(ping) + ping + "ms"));
 		if (HiddenCharacterListing.isConcealed(player)) {
 			// Only holders of the hidden permission (and the player) see this entry.
 			tooltip.append(Component.newline())
@@ -250,18 +247,18 @@ public final class PlayerListDialogs {
 
 	static String pingColour(int ping) {
 		if (ping < 80) {
-			return "§a";
+			return Texts.code("success");
 		}
 		if (ping < 150) {
-			return "§e";
+			return Texts.code("warning");
 		}
 		if (ping < 300) {
-			return "§6";
+			return Texts.code("accent");
 		}
-		return "§c";
+		return Texts.code("error");
 	}
 
 	private static String format(String configText) {
-		return StringFormatter.formatHex(configText == null ? "" : configText);
+		return Texts.configLine(configText == null ? "" : configText);
 	}
 }

@@ -6,22 +6,22 @@ view:
   cooldown-seconds: 0
 
 format:
-  - "&e{display_tab}'s &7Character Description:"
-  - "&fName: &e{display_tab}"
-  - "&fGender: &e{gender}"
-  - "&fAge: &e{age}"
-  - "&fBirthday: &e{birthday}"
-  - "&fRace: &e{race}"
+  - "<accent>{display_tab}'s <text>Character Description:"
+  - "<text>Name: <accent>{display_tab}"
+  - "<text>Gender: <val>{gender}"
+  - "<text>Age: <val>{age}"
+  - "<text>Birthday: <val>{birthday}"
+  - "<text>Race: <val>{race}"
   - ""
-  - "&fDescription:"
-  - "&7{description}"
+  - "<text>Description:"
+  - "<val>{description}"
 
 # G-menu character sheet; the character name is already in the dialog title.
 sheet-format:
-  - "&fGender: &e{gender}"
-  - "&fAge: &e{age}"
-  - "&fBirthday: &e{birthday}"
-  - "&fRace: &e{race}"
+  - "<text>Gender: <val>{gender}"
+  - "<text>Age: <val>{age}"
+  - "<text>Birthday: <val>{birthday}"
+  - "<text>Race: <val>{race}"
   - ""
-  - "&fDescription:"
-  - "&7{description}"
+  - "<text>Description:"
+  - "<val>{description}"
