@@ -56,7 +56,7 @@ class PlaytimeDialogsTest {
 			assertEquals("", PlaytimeDialogs.onlineMarker(viewer, entry));
 			assertFalse(PlainTextComponentSerializer.plainText().serialize(PlaytimeDialogs.tooltip(entry)).contains("Ping:"));
 			when(viewer.canSee(target)).thenReturn(true);
-			assertEquals("§a●", PlaytimeDialogs.onlineMarker(viewer, entry));
+			assertEquals(net.tfminecraft.rpcharacters.utils.Texts.code("success") + "●", PlaytimeDialogs.onlineMarker(viewer, entry));
 			assertEquals("Lady Wren\nPlayer: PlayerOne\nCharacter playtime: 0d 0h 1m 0s\nCharacter status: Alive",
 					PlainTextComponentSerializer.plainText().serialize(PlaytimeDialogs.tooltip(entry)));
 			assertEquals("", PlaytimeDialogs.onlineMarker(viewer, entry("inactive", "Other", 90, Status.ALIVE)));

@@ -34,6 +34,8 @@ import org.json.simple.parser.JSONParser;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockbukkit.mockbukkit.MockBukkit;
+import net.tfminecraft.rpcharacters.utils.ClueFormatter;
+import net.tfminecraft.rpcharacters.utils.Texts;
 import org.mockito.MockedStatic;
 
 class CreationCatalogSyncServiceTest {
@@ -143,6 +145,43 @@ class CreationCatalogSyncServiceTest {
         assertEquals(List.of(1L, 2L, 4L), buy.get("cost_for_rank")); assertEquals(List.of("strength", "dexterity"), buy.get("attributes"));
         assertEquals(Map.of("strength", "str", "dexterity", "dex"), buy.get("abbreviations"));
         assertEquals("{abbr}{rank}", buy.get("trait_id_pattern"));
+    }
+
+    /** The website only knows the old colour codes: tags must reach it as the codes it got before stages.yml had tags. */
+    @Test void styleTagsReachTheWebsiteAsTheCodesItAlwaysGot() throws Exception {
+        stage("intro", """
+            type: info
+            messages:
+            - title(<accent>Welcome to TFMC)
+            - subtitle(<text>Wait {hours} hours)
+            - 'subtitle(<text>Use <accent>/rpcharacter next</accent> to move on)'
+            - subtitle(<error>Permanently banned)
+            - subtitle(<warning>Requires fuel)
+            - subtitle(<muted>Another <b>tag</b>)
+            - 'subtitle(§eOld #32ed73codes)'
+            - subtitle(1 < 2)
+            web-messages: ['title(<accent>Creator)', Plain]
+            """);
+        stage("wardrobe", "type: wardrobe\nweb-messages: ['subtitle(<text>Upload)']\n");
+        var stages = rows(payload(), "stages");
+        assertEquals(List.of("title(§aWelcome to TFMC)", "subtitle(§eWait 24 hours)",
+                "subtitle(§eUse #32ed73/rpcharacter next§e to move on)", "subtitle(§cPermanently banned)",
+                "subtitle(§cRequires fuel)", "subtitle(Another tag)", "subtitle(§eOld #32ed73codes)", "subtitle(1 < 2)"),
+            stages.getFirst().get("messages"));
+        assertEquals(List.of("title(§aCreator)", "Plain"), stages.getFirst().get("web_messages"));
+        assertEquals(List.of("subtitle(§eUpload)"), stages.getLast().get("web_messages"));
+    }
+
+    /** Every line of the bundled file: no tag gets out, and the words are the ones the game shows. */
+    @Test void bundledStagesReachTheWebsiteWithoutTags() throws Exception {
+        var file = YamlConfiguration.loadConfiguration(Path.of("src/main/resources/stages.yml").toFile());
+        int lines = 0;
+        for (String id : file.getKeys(false)) for (String line : file.getStringList(id + ".messages")) {
+            String sent = CreationCatalogSyncService.webLine(line); lines++;
+            assertFalse(sent.contains("<"), sent); assertTrue(sent.contains("(§"), sent);
+            assertEquals(ClueFormatter.stripColor(Texts.configLine(line)), ClueFormatter.stripColor(sent));
+        }
+        assertTrue(lines > 50);
     }
 
     @Test void optionalStageFieldsNullListsAndJsonEscapesRemainValid() throws Exception {

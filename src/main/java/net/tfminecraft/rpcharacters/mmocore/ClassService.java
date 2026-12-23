@@ -34,6 +34,7 @@ import net.tfminecraft.rpcharacters.progress.ItemPoints;
 import net.tfminecraft.rpcharacters.progress.ProgressPools;
 import net.tfminecraft.rpcharacters.progress.ProgressRouting;
 import net.tfminecraft.rpcharacters.RPCharacters;
+import net.kyori.adventure.text.Component;
 
 public final class ClassService {
 
@@ -312,7 +313,7 @@ public final class ClassService {
 			spent = mmoPd.countSkillPointsSpent();
 			Texts.staff(sender, "class-admin.skill-points", "player", player.getName(), "pool", after != null ? "class" : pools.holder(),
 					"before", beforeTotal, "after", afterTotal, "unspent", unspent, "spent", spent, "mmo_pool", mmoPool);
-			Texts.staff(sender, "class-admin.class-skill-spend", "id", mmoPd.getProfess().getId(), "breakdown", formatSkillPointsSpentBreakdown(mmoPd));
+			Texts.staff(sender, "class-admin.class-skill-spend", "id", mmoPd.getProfess().getId(), "breakdown", skillPointsSpentBreakdown(mmoPd));
 			if (!stripped.isEmpty()) {
 				Texts.staff(sender, "class-admin.stripped-foreign-skills", "options", String.join(", ", stripped));
 			}
@@ -552,7 +553,7 @@ public final class ClassService {
 
 	// Pinned MMOCore exposes the legacy class-skill map only through these accessors; slots and skill trees are different data.
 	@SuppressWarnings("deprecation")
-	private static String formatSkillPointsSpentBreakdown(PlayerData mmoPd) {
+	private static Component skillPointsSpentBreakdown(PlayerData mmoPd) {
 		List<String> parts = new ArrayList<>();
 		int totalContributed = 0;
 		for (ClassSkill classSkill : mmoPd.getProfess().getSkills()) {
@@ -564,9 +565,9 @@ public final class ClassService {
 			}
 		}
 		if (parts.isEmpty()) {
-			return "none §8[mmo spent=0]";
+			return Texts.part("class-admin.class-skill-spend-none");
 		}
-		return String.join(", ", parts) + " §8[mmo spent=" + totalContributed + "]";
+		return Texts.part("class-admin.class-skill-spend-parts", "parts", String.join(", ", parts), "total", totalContributed);
 	}
 
 	private static void applyFreeAttributePointsIfActive(Player player) {

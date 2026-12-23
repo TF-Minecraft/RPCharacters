@@ -1,43 +1,44 @@
 # Chat tutorials. Each one shows until the player clicks [Got It] under it.
-# Lines take & or § colour codes and #rrggbb hex. Some tutorials fill in
+# Colours are the shared tags, such as <text>, <val>, <accent>, <success>, <warning> and <error>.
+# & or § colour codes and #rrggbb hex work too. Some tutorials fill in
 # {placeholders}; those are listed above the tutorial.
 tutorials:
   # Tutorials missing here are filled in from the plugin's own copy of this file.
   # Shown when entering a permadeath zone.
   permadeath-zone:
     lines:
-      - "#d65c5cPermadeath Zone"
-      - "§7Death here might permakill your character."
-      - "§7If you are lucky you might gain a healing injury instead."
-      - "§7Healing injuries recover over time, even while you are offline."
-      - "§7Another death here can turn healing injuries permanent."
-      - "§7Surgery treats healing injuries only."
-      - "§7Prosthetics can replace some permanent injuries."
-      - "§7More injuries raise your permakill chance."
+      - "<error>Permadeath Zone"
+      - "<text>Death here might permakill your character."
+      - "<text>If you are lucky you might gain a healing injury instead."
+      - "<text>Healing injuries recover over time, even while you are offline."
+      - "<text>Another death here can turn healing injuries permanent."
+      - "<text>Surgery treats healing injuries only."
+      - "<text>Prosthetics can replace some permanent injuries."
+      - "<text>More injuries raise your permakill chance."
 
   # Shown when an evil RP session starts. {minutes} is the session length,
   # {strikes} the character's current strikes.
   evil-rp-lethal:
     lines:
-      - "#d65c5cEvil RP"
-      - "§7You've started an evil RP session. It lasts {minutes} minutes."
-      - "§7Picking a lock, robbing, pickpocketing or looting a locked grave sets it back to {minutes}."
-      - "§7During a session any strike kills your character, no matter how many strikes you have ({strikes} so far)."
-      - "§7If a §clethal §7player kills you in a §c/pvp start §7fight before it runs out, your character dies and only they can open your grave."
-      - "§7If a §anonlethal §7player knocks you out in one, they can spare, wound, maim or kill you."
-      - "§7You can't switch characters until it's over. Check with §a/rpcharacter strikes§7."
+      - "<error>Evil RP"
+      - "<text>You've started an evil RP session. It lasts <val>{minutes}</val> minutes."
+      - "<text>Picking a lock, robbing, pickpocketing or looting a locked grave sets it back to <val>{minutes}</val>."
+      - "<text>During a session any strike kills your character, no matter how many strikes you have (<val>{strikes}</val> so far)."
+      - "<text>If a <error>lethal</error> player kills you in a <accent>/pvp start</accent> fight before it runs out, your character dies and only they can open your grave."
+      - "<text>If a <success>nonlethal</success> player knocks you out in one, they can spare, wound, maim or kill you."
+      - "<text>You can't switch characters until it's over. Check with <accent>/rpcharacter strikes</accent>."
 
   # Shown to everyone caught in a /pvp start. {time} is how long a knockout winner has
   # to choose ({seconds} is the same in seconds). {cooldown} is the wait before the same
   # player can strike again: "24 hours", "1 hour", or "no extra time" when it is off.
   pvp-modes:
     lines:
-      - "#d65c5cPvP Strikes"
-      - "§7Someone started a fight near you. What happens if you lose depends on the winner's PvP mode (§a/pvp§7). Everyone starts §anonlethal§7."
-      - "§7If a §clethal §7player kills you, you get a §cstrike §7at once. You keep your items and wake at your spawn point, unless they can loot graves."
-      - "§7If a §anonlethal §7player knocks you out, you stay down for up to {time} while they decide. You can talk, but you can't fight or use items. They can §aspare §7you or give you a §cstrike§7. If they don't choose, you're spared."
-      - "§7First strike is a healing injury, the second a permanent one. The third kills your character, and only your killer can open your grave."
-      - "§7The same player must wait {cooldown} before striking you again."
-      - "§7When a strike would kill you, a nonlethal winner can also §ewound §7(healing injury) or §6maim §7(permanent injury) you instead, with no strike."
-      - "§7In an evil RP session any strike kills."
-      - "§7Deaths with no player to blame don't count. Check your strikes with §a/rpcharacter strikes§7."
+      - "<error>PvP Strikes"
+      - "<text>Someone started a fight near you. What happens if you lose depends on the winner's PvP mode (<accent>/pvp</accent>). Everyone starts <success>nonlethal</success>."
+      - "<text>If a <error>lethal</error> player kills you, you get a <error>strike</error> at once. You keep your items and wake at your spawn point, unless they can loot graves."
+      - "<text>If a <success>nonlethal</success> player knocks you out, you stay down for up to <val>{time}</val> while they decide. You can talk, but you can't fight or use items. They can <success>spare</success> you or give you a <error>strike</error>. If they don't choose, you're spared."
+      - "<text>First strike is a healing injury, the second a permanent one. The third kills your character, and only your killer can open your grave."
+      - "<text>The same player must wait <val>{cooldown}</val> before striking you again."
+      - "<text>When a strike would kill you, a nonlethal winner can also <warning>wound</warning> (healing injury) or <accent>maim</accent> (permanent injury) you instead, with no strike."
+      - "<text>In an evil RP session any strike kills."
+      - "<text>Deaths with no player to blame don't count. Check your strikes with <accent>/rpcharacter strikes</accent>."

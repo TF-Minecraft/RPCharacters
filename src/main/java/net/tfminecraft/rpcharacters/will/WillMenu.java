@@ -141,7 +141,7 @@ public final class WillMenu {
             CharacterInfo info = heir.get();
             portrait = PORTRAITS.getOrDefault(info.ref().characterId(), CharacterSelectView.placeholder(
                     LOADING.contains(info.ref().characterId()) ? CharacterSelectView.loading() : CharacterSelectView.noPortrait()));
-            lines.add(WillView.lines(List.of(Component.text(info.name(), WillView.HEIR, TextDecoration.BOLD),
+            lines.add(WillView.lines(List.of(Component.text(info.name(), Texts.colour("success"), TextDecoration.BOLD),
                     Component.text(about(ctx, info, will), WillView.MUTED))));
             lines.add(Component.text("— ✦ —", WillView.MUTED));
             Optional<WillForecast.Realm> solo = solo(guild);
@@ -347,7 +347,7 @@ public final class WillMenu {
                         : Texts.plain("will.leading-never-passes-except"));
         List<Component> lines = new ArrayList<>();
         for (int i = 0; i < rules.size(); i++) {
-            lines.add(Component.text((i + 1) + " ", WillView.WARN).append(Component.text(rules.get(i), WillView.TEXT)));
+            lines.add(Component.text((i + 1) + " ", Texts.colour("accent")).append(Component.text(rules.get(i), WillView.TEXT)));
         }
         lines.add(Texts.part("will.also-change-profile-tfminecraft"));
         show(ctx, new Screen(Texts.plain("will.rules-title"), null, lines, null, List.of(button(ctx, Texts.plain("will.back"), values -> main(ctx)))));

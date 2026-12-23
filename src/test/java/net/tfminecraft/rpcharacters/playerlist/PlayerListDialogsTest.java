@@ -216,7 +216,7 @@ class PlayerListDialogsTest {
 				PlayerListDialogs.openList(viewer); assertTrue(ui.last().buttons().isEmpty()); assertEquals("Online: 0", ui.last().bodyText());
 				bukkit.when(org.bukkit.Bukkit::getOnlinePlayers).thenReturn(List.of(viewer)); identities.when(() -> net.tfminecraft.rpcharacters.identity.DisplayIdentityService.resolveDisplaySafe(viewer)).thenReturn("Long name ".repeat(40));
 				PlayerListDialogs.openList(viewer); assertEquals(220, ui.last().buttons().getFirst().width()); assertFalse(text(ui.last().buttons().getFirst().tooltip()).contains("Click to view"));
-				assertEquals("§a", PlayerListDialogs.pingColour(79)); assertEquals("§e", PlayerListDialogs.pingColour(80)); assertEquals("§6", PlayerListDialogs.pingColour(150)); assertEquals("§c", PlayerListDialogs.pingColour(300));
+				assertEquals(net.tfminecraft.rpcharacters.utils.Texts.code("success"), PlayerListDialogs.pingColour(79)); assertEquals(net.tfminecraft.rpcharacters.utils.Texts.code("warning"), PlayerListDialogs.pingColour(80)); assertEquals(net.tfminecraft.rpcharacters.utils.Texts.code("accent"), PlayerListDialogs.pingColour(150)); assertEquals(net.tfminecraft.rpcharacters.utils.Texts.code("error"), PlayerListDialogs.pingColour(300));
 			}
 		}
 		@Test void characterSheetKeepsDetailsIndependentOfPortraitAndBackButtonRoutesToList() {

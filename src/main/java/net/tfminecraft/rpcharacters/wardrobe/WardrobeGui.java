@@ -160,7 +160,7 @@ public final class WardrobeGui {
 				lore.add(Texts.line("wardrobe-menu.saved-skin-stays-here"));
 			}
 		} else if (filled) {
-			meta.setDisplayName(RPTexts.formatGui(RPTexts.SUCCESS + label));
+			meta.setDisplayName(RPTexts.formatGui(Texts.code("success") + label));
 			if (active) {
 				lore.add(Texts.line("wardrobe-menu.active"));
 			} else {
@@ -170,7 +170,7 @@ public final class WardrobeGui {
 				addDescriptionLore(lore, slotId, data);
 			}
 		} else {
-			meta.setDisplayName(RPTexts.formatGui(RPTexts.WARN + label));
+			meta.setDisplayName(RPTexts.formatGui(Texts.code("warning") + label));
 			lore.add(Texts.line("wardrobe-menu.empty"));
 			lore.add(Texts.line("wardrobe-menu.upload-website-character-wardrobe"));
 		}

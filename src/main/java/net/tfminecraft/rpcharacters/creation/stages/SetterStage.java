@@ -54,7 +54,7 @@ public class SetterStage extends Stage{
 		int open = message.indexOf('(');
 		if (open < 0 || !message.endsWith(")")) return;
 		String type = message.substring(0, open);
-		String info = RPTexts.formatGui(message.substring(open + 1, message.length() - 1));
+		String info = Texts.configLine(message.substring(open + 1, message.length() - 1));
 		if(type.equalsIgnoreCase("title")) {
 			p.sendTitle(info, " ", 5, 50, 5);
 			p.sendMessage(info);
@@ -217,7 +217,7 @@ public class SetterStage extends Stage{
 
 		String ageError = CreationRules.ageError(age, race);
 		if (ageError != null) {
-			CreationWizard.sendError(p, cc, RPTexts.ERROR + ageError);
+			CreationWizard.sendError(p, cc, Texts.code("error") + ageError);
 			return;
 		}
 

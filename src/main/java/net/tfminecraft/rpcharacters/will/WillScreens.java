@@ -18,9 +18,9 @@ import io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.tfminecraft.rpcharacters.playerlist.SkinPortrait;
+import net.tfminecraft.rpcharacters.utils.Texts;
 
 /** The will screens as plain data, and their Paper dialog rendering. Callbacks are one-use for ten minutes. */
 public final class WillScreens {
@@ -62,7 +62,7 @@ public final class WillScreens {
                     }, ONCE)).build());
         }
         player.showDialog(Dialog.create(builder -> builder.empty()
-                .base(DialogBase.builder(Component.text(screen.title(), NamedTextColor.WHITE, TextDecoration.BOLD))
+                .base(DialogBase.builder(Component.text(screen.title(), Texts.colour("val"), TextDecoration.BOLD))
                         .body(body).inputs(inputs).build())
                 .type(DialogType.multiAction(buttons, null, 2))));
     }

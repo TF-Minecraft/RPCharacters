@@ -7,12 +7,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.tfminecraft.tlibs.feedback.Arg;
 import net.tfminecraft.tlibs.feedback.Message;
 import net.tfminecraft.tlibs.feedback.MessageType;
 import net.tfminecraft.tlibs.feedback.PluginMessages;
 import net.tfminecraft.tlibs.feedback.SharedText;
+import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 
 /**
  * RPCharacters' wording, from {@code messages.yml}. Until {@link #load} it is the copy in the jar.
@@ -21,6 +23,9 @@ import net.tfminecraft.tlibs.feedback.SharedText;
  * {@link Component} and a name that already has section codes keep their colours, anything else is plain text.
  */
 public final class Texts {
+
+	private static final LegacyComponentSerializer CODES = LegacyComponentSerializer.builder()
+			.hexColors().useUnusualXRepeatedCharacterHexFormat().build();
 
 	private static volatile PluginMessages messages = PluginMessages.bundled(Texts.class);
 	private static Plugin loadedFor;
@@ -154,6 +159,61 @@ public final class Texts {
 	/** A menu button word every plugin shares, such as back or confirm. */
 	public static String button(String id) {
 		return messages.button(id).legacy();
+	}
+
+	/**
+	 * A line from a config file with a layout of its own, such as stages.yml, with section codes. The style tags of
+	 * messages.yml work in it, and a line without tags is read as it always was. Values typed by players can't add
+	 * tags: pass them as placeholders.
+	 */
+	public static String configLine(String raw, Object... values) {
+		if (hasTags(raw)) {
+			return configMessage(raw, values).legacy();
+		}
+		if (raw == null) {
+			return null;
+		}
+		String filled = raw;
+		for (int i = 0; i < values.length; i += 2) {
+			filled = filled.replace("{" + values[i] + "}", String.valueOf(values[i + 1]));
+		}
+		return codes(filled);
+	}
+
+	/** The & and hex codes of a text as section codes. An & between words stays. */
+	public static String codes(String raw) {
+		return StringFormatter.formatHex(raw.replaceAll("(?i)&(?=#[0-9a-f]{6})", ""));
+	}
+
+	/** Only the characters of a {@link #configLine} with tags. */
+	public static String configPlain(String raw) {
+		return configMessage(raw).plain();
+	}
+
+	/** Whether a config line may use tags, so the old codes are not all there is to it. */
+	public static boolean hasTags(String raw) {
+		return raw != null && raw.indexOf('<') >= 0;
+	}
+
+	private static Message configMessage(String raw, Object... values) {
+		return messages.text(raw, MessageType.INFO, args(values));
+	}
+
+	/** The colour of a style tag such as {@code accent}, for a component built in code. Of a gradient, the first one. */
+	public static TextColor colour(String tag) {
+		Component part = messages.text("<" + tag + ">.", MessageType.INFO).component();
+		TextColor colour = part.color();
+		while (!part.children().isEmpty()) {
+			part = part.children().getFirst();
+			colour = part.color() == null ? colour : part.color();
+		}
+		return colour;
+	}
+
+	/** {@link #colour} as section codes, for a line put together in code. */
+	public static String code(String tag) {
+		String coloured = CODES.serialize(Component.text(".", colour(tag)));
+		return coloured.substring(0, coloured.length() - 1);
 	}
 
 	/** Text that already has section codes, such as a trait or character name, as a component. */

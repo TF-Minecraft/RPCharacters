@@ -425,7 +425,7 @@ public class InventoryManager {
 
 		ItemMeta meta = item.getItemMeta();
 		if (meta != null) {
-			meta.setDisplayName(summaryValue(RPTexts.GUI_WARN + label));
+			meta.setDisplayName(summaryValue(Texts.code("warning") + label));
 			meta.setLore(lore);
 			item.setItemMeta(meta);
 		}
@@ -833,7 +833,7 @@ public class InventoryManager {
 		String label = MmoCoreAttributeHelper.displayName(attr);
 		ItemStack i = new ItemStack(Material.PAPER, Math.max(1, rank));
 		ItemMeta meta = i.getItemMeta();
-		meta.setDisplayName(t(RPTexts.RESET + RPTexts.WARN + label + " +" + rank));
+		meta.setDisplayName(t(RPTexts.RESET + Texts.code("warning") + label + " +" + rank));
 		List<String> lore = new ArrayList<>();
 		lore.add(Texts.line("menu.current-rank", "rank", rank, "max", s.getMaxRank()));
 		if (rank < s.getMaxRank()) {
@@ -1108,11 +1108,11 @@ public class InventoryManager {
 		for(ExperienceModifier m : c.getAttributeData().getExperienceModifiers()) {
 			int amount = m.getModifier();
 			if(amount > 0) {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getAlias()) + ": " + RPTexts.SUCCESS + amount + "%"));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getAlias()) + ": " + Texts.code("success") + amount + "%"));
 			} else if(amount == 0) {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getAlias()) + ": " + RPTexts.WARN + amount + "%"));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getAlias()) + ": " + Texts.code("warning") + amount + "%"));
 			} else if(amount < 0){
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getAlias()) + ": " + RPTexts.ERROR + amount + "%"));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getAlias()) + ": " + Texts.code("error") + amount + "%"));
 			}
 		}
 		lore.add(t(RPTexts.MUTED + "------------------------"));
@@ -1147,22 +1147,22 @@ public class InventoryManager {
 			hasEffects = true;
 			int amount = modifier.getAmount();
 			if(amount > 0) {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getType()) + ": " + RPTexts.GUI_SUCCESS + "+" + amount));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getType()) + ": " + Texts.code("success") + "+" + amount));
 			} else if(amount < 0) {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getType()) + ": " + RPTexts.ERROR + amount));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getType()) + ": " + Texts.code("error") + amount));
 			} else {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getType()) + ": " + RPTexts.GUI_WARN + "0"));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getType()) + ": " + Texts.code("warning") + "0"));
 			}
 		}
 		for(ExperienceModifier modifier : data.getExperienceModifiers()) {
 			hasEffects = true;
 			int amount = modifier.getModifier();
 			if(amount > 0) {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getAlias()) + ": " + RPTexts.GUI_SUCCESS + "+" + amount + "%"));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getAlias()) + ": " + Texts.code("success") + "+" + amount + "%"));
 			} else if(amount < 0) {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getAlias()) + ": " + RPTexts.ERROR + amount + "%"));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getAlias()) + ": " + Texts.code("error") + amount + "%"));
 			} else {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getAlias()) + ": " + RPTexts.GUI_WARN + "0%"));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(modifier.getAlias()) + ": " + Texts.code("warning") + "0%"));
 			}
 		}
 		for(PotionData potion : TraitEffectResolver.resolvePotionEffects(c, t)) {
@@ -1430,7 +1430,7 @@ public class InventoryManager {
 			}
 			ItemMeta classMeta = i.getItemMeta();
 			if (classMeta != null) {
-				String nameColour = s.isSelected() ? RPTexts.GUI_SUCCESS : RPTexts.WHITE;
+				String nameColour = s.isSelected() ? Texts.code("success") : RPTexts.WHITE;
 				classMeta.setDisplayName(t(RPTexts.RESET + nameColour + s.getName()));
 				List<String> lore = new ArrayList<>();
 				if (playerClass != null) {
@@ -1471,9 +1471,9 @@ public class InventoryManager {
 			}
 			int displayAmount = Math.max(0, current.getAmount(m));
 			if(added > 0) {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getType()) + ": " + displayAmount + " " + RPTexts.GUI_SUCCESS + "(+" + added + ")"));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getType()) + ": " + displayAmount + " " + Texts.code("success") + "(+" + added + ")"));
 			} else {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getType()) + ": " + displayAmount + " " + RPTexts.ERROR + "(" + added + ")"));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getType()) + ": " + displayAmount + " " + Texts.code("error") + "(" + added + ")"));
 			}
 		}
 		for(ExperienceModifier m : data.getExperienceModifiers()) {
@@ -1483,11 +1483,11 @@ public class InventoryManager {
 			}
 			int displayAmount = Math.max(0, current.getAmount(m));
 			if(added > 0) {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getAlias()) + ": " + displayAmount + RPTexts.GUI_WARN + "% "
-						+ RPTexts.GUI_SUCCESS + "(+" + added + RPTexts.GUI_WARN + "%" + RPTexts.GUI_SUCCESS + ")"));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getAlias()) + ": " + displayAmount + Texts.code("warning") + "% "
+						+ Texts.code("success") + "(+" + added + Texts.code("warning") + "%" + Texts.code("success") + ")"));
 			} else {
-				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getAlias()) + ": " + displayAmount + RPTexts.GUI_WARN + "% "
-						+ RPTexts.ERROR + "(" + added + RPTexts.GUI_WARN + "%" + RPTexts.ERROR + ")"));
+				lore.add(t(RPTexts.MUTED + WordUtils.capitalize(m.getAlias()) + ": " + displayAmount + Texts.code("warning") + "% "
+						+ Texts.code("error") + "(" + added + Texts.code("warning") + "%" + Texts.code("error") + ")"));
 			}
 		}
 	}

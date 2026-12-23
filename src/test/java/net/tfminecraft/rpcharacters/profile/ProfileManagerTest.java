@@ -171,7 +171,19 @@ class ProfileManagerTest {
         assertEquals(List.of("§x§a§b§c§d§e§fAria"), ProfileFormatter.formatSheet(character));
         Cache.profileFormatLines = List.of("{gender}|{age}|{birthday}|{race}|{description}");
         assertEquals(List.of("Unknown|Unknown age|Unknown age||"), ProfileFormatter.format(null));
-        assertTrue(ProfileFormatter.DEFAULT_SHEET_FORMAT.contains("&7{description}"));
+        assertTrue(ProfileFormatter.DEFAULT_SHEET_FORMAT.contains("<val>{description}"));
+    }
+
+    @Test void aPlayersTagsShowAsTextWhileTheirColourCodesStillWork() {
+        Cache.profileFormatLines = List.of("<accent>{display_tab}'s <text>Description:", "<val>{description}");
+        character.setPersonaDescription("<red>Tall</red> {race} & {display_tab} #ff0000red &abright");
+        identities.when(() -> DisplayIdentityService.resolveDisplayTab(character)).thenReturn("§x§a§b§c§d§e§fAria");
+        var lines = ProfileFormatter.format(character);
+        assertEquals("Aria's Description:", net.tfminecraft.rpcharacters.playerlist.GuiText.plain(lines.getFirst()));
+        assertTrue(lines.getFirst().startsWith("§x§a§b§c§d§e§fAria"));
+        assertEquals(net.tfminecraft.rpcharacters.utils.Texts.code("val") + "<red>Tall</red> {race} & {display_tab} §x§f§f§0§0§0§0red §abright", lines.getLast());
+        Cache.personaNoCharacterFallback = "#ffffff§oUnknown";
+        assertEquals("Unknown's Description:", net.tfminecraft.rpcharacters.playerlist.GuiText.plain(ProfileFormatter.format(null).getFirst()));
     }
 
     @Test void cooldownSupportsDisabledClearQuitAndNaturalExpiry() throws Exception {

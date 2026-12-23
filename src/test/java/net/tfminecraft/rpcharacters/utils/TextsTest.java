@@ -17,6 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
@@ -54,6 +55,32 @@ class TextsTest {
 		Set<String> unused = new TreeSet<>(keys);
 		unused.removeAll(used);
 		assertEquals(Set.of(), unused, "Never shown");
+	}
+
+	@Test
+	void aConfigLineTakesSharedTagsAndKeepsReadingTheOldCodes() {
+		assertEquals(Texts.code("accent") + "Welcome", Texts.configLine("<accent>Welcome"));
+		assertEquals(Texts.code("text") + "Use " + Texts.code("accent") + "/pvp" + Texts.code("text") + " now",
+				Texts.configLine("<text>Use <accent>/pvp</accent> now"));
+		assertEquals("§aHi §x§3§2§e§d§7§3Aria §7there", Texts.configLine("&aHi #32ed73{name} §7there", "name", "Aria"));
+		assertEquals("§lStaff & Friends", Texts.configLine("&lStaff & Friends"));
+		assertEquals("§x§3§2§e§d§7§3Hex", Texts.configLine("&#32ed73Hex"));
+		assertEquals("", Texts.configLine(""));
+		assertEquals(null, Texts.configLine(null));
+	}
+
+	@Test
+	void aTagInAValueIsText() {
+		assertEquals("Hi <red>Bob", org.bukkit.ChatColor.stripColor(Texts.configLine("<text>Hi {name}", "name", "<red>Bob")));
+		assertEquals("Hi <red>Bob", Texts.configLine("Hi {name}", "name", "<red>Bob"));
+	}
+
+	@Test
+	void colourAndCodeFollowTheSharedPalette() {
+		assertEquals(TextColor.fromHexString("#E8706A"), Texts.colour("error"));
+		assertEquals(Texts.colour("accent"), Texts.colour("header"));
+		assertEquals(TextColor.fromHexString("#2A93C7"), Texts.colour("gradient:#2A93C7:#2224B5"));
+		assertEquals("§x§8§7§d§6§5§c", Texts.code("success").toLowerCase(Locale.ROOT));
 	}
 
 	/** YAML turns a key such as yes or no into true or false, and the text would never be found. */

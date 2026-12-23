@@ -70,7 +70,7 @@ public final class PlaytimeDialogs {
 		if (players.isEmpty()) {
 			body.add(DialogBody.plainMessage(Texts.part("playtime.no-characters-recorded-yet"), 420));
 		}
-		Component rows = GuiText.padded("§7#", 32)
+		Component rows = GuiText.padded(Texts.code("text") + "#", 32)
 				.append(GuiText.padded("", 14))
 				.append(GuiText.padded(Texts.line("playtime.column-character"), 150))
 				.append(GuiText.padded(Texts.line("playtime.column-playtime"), 112));
@@ -82,12 +82,12 @@ public final class PlaytimeDialogs {
 				case 1 -> NamedTextColor.GOLD;
 				case 2 -> TextColor.color(0xC0C0C0);
 				case 3 -> TextColor.color(0xCD7F32);
-				default -> NamedTextColor.GRAY;
+				default -> Texts.colour("text");
 			};
 			Component row = Component.text()
 					.append(GuiText.padded(Integer.toString(rank), 32).color(colour))
 					.append(GuiText.padded(onlineMarker(viewer, player), 14))
-					.append(GuiText.padded(shortName(player.name()), 150).color(NamedTextColor.WHITE))
+					.append(GuiText.padded(shortName(player.name()), 150).color(Texts.colour("val")))
 					.append(GuiText.padded(formatSeconds(player.seconds()), 112).color(colour))
 					.hoverEvent(tooltip(player)).build();
 			rows = rows.append(Component.newline()).append(row);
@@ -137,7 +137,7 @@ public final class PlaytimeDialogs {
 	}
 
 	static String onlineMarker(Player viewer, Entry entry) {
-		return visibleActivePlayer(viewer, entry) != null ? "§a●" : "";
+		return visibleActivePlayer(viewer, entry) != null ? Texts.code("success") + "●" : "";
 	}
 
 	private static Player visibleActivePlayer(Player viewer, Entry entry) {
@@ -157,7 +157,7 @@ public final class PlaytimeDialogs {
 			case DEAD -> Texts.plain("playtime.deceased");
 			case MISSING -> Texts.plain("playtime.missing");
 		};
-		return Component.text(entry.name(), NamedTextColor.WHITE)
+		return Component.text(entry.name(), Texts.colour("val"))
 				.append(Component.newline()).append(Texts.part("playtime.player", "player", playerName))
 				.append(Component.newline()).append(Texts.part("playtime.character-time", "time", formatSeconds(entry.seconds()), "seconds", (entry.seconds() % 60)))
 				.append(Component.newline()).append(Texts.part("playtime.character-status", "status", status));

@@ -96,7 +96,7 @@ public class QuestionStage extends Stage{
 		awaitingNextQuestion = false;
 		Question q = questions.get(currentQuestion);
 		RPTexts.title(p, Texts.successText("creation.question", "number", (currentQuestion + 1)),
-				RPTexts.formatGui(q.getQuestion()), 5, 60, 5);
+				Texts.configLine(q.getQuestion()), 5, 60, 5);
 	}
 	
 	public void checkAnswer(String m, Player p, CharacterCreation cc) {

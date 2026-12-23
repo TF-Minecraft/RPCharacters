@@ -10,7 +10,7 @@ permission: rpchar.playerlist
 
 # Title and header text. {online} is the number of players listed.
 title: "#b854f2&l❖ #f4c542&lTFMC&l #b854f2&l❖"
-header: "&7Online players: &f&l{online}\n&8Hover a name to see who is playing them"
+header: "<text>Online players: <val><b>{online}</b>\n<muted>Hover a name to see who is playing them"
 
 # Show the player's skin as a pixel portrait on the character sheet. The skin
 # image is downloaded from Mojang's texture server the first time it is shown.

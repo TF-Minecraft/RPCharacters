@@ -19,7 +19,6 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -40,12 +39,9 @@ import net.tfminecraft.tlibs.character.Characters;
  * list where the plugin's labels are readable, and inline faces for the people named.
  */
 final class WillView {
-    static final TextColor HEADING = NamedTextColor.GOLD;
-    static final TextColor HEIR = NamedTextColor.GREEN;
     static final TextColor TEXT = CharacterSelectView.PALE;
     static final TextColor MUTED = CharacterSelectView.MUTED;
     static final TextColor LINK = CharacterSelectView.TEAL;
-    static final TextColor WARN = NamedTextColor.YELLOW;
     static final int HOVER_LINES = 12;
     static final String MONEY = "cents";
     static final String GUILD_LOCKS = "guild-locks";
@@ -155,7 +151,7 @@ final class WillView {
             List<String> shown = many ? byKind(row.labels()) : row.labels();
             List<Component> lines = new ArrayList<>();
             lines.add(Texts.part(many ? "will.holdings-by-kind" : "will.holdings", "kind", row.kind().words(2)));
-            shown.stream().limit(HOVER_LINES).forEach(label -> lines.add(Component.text(label, NamedTextColor.GRAY)));
+            shown.stream().limit(HOVER_LINES).forEach(label -> lines.add(Component.text(label, Texts.colour("text"))));
             if (shown.size() > HOVER_LINES) {
                 lines.add(Texts.part("will.more", "count", (shown.size() - HOVER_LINES)));
             }
@@ -188,7 +184,7 @@ final class WillView {
     }
 
     static Component heading(String text) {
-        return Component.text(text, HEADING, TextDecoration.BOLD);
+        return Component.text(text, Texts.colour("accent"), TextDecoration.BOLD);
     }
 
     static Component lines(List<Component> lines) {
