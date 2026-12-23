@@ -177,8 +177,12 @@ public final class Texts {
 		for (int i = 0; i < values.length; i += 2) {
 			filled = filled.replace("{" + values[i] + "}", String.valueOf(values[i + 1]));
 		}
-		// Only real codes: an & between words stays.
-		return StringFormatter.formatHex(filled.replaceAll("(?i)&(?=#[0-9a-f]{6})", ""));
+		return codes(filled);
+	}
+
+	/** The & and hex codes of a text as section codes. An & between words stays. */
+	public static String codes(String raw) {
+		return StringFormatter.formatHex(raw.replaceAll("(?i)&(?=#[0-9a-f]{6})", ""));
 	}
 
 	/** Only the characters of a {@link #configLine} with tags. */

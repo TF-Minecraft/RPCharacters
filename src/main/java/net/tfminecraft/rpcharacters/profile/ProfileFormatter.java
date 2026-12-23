@@ -40,11 +40,11 @@ public final class ProfileFormatter {
 			}
 			lines.add(Texts.configLine(template,
 					"display_tab", RPTexts.formatGui(DisplayIdentityService.resolveDisplayTab(character)),
-					"gender", PersonaService.resolveGender(character),
-					"age", PersonaService.resolveAge(character),
-					"birthday", PersonaService.resolveBirthday(character),
-					"race", PersonaService.resolveRace(character),
-					"description", PersonaService.resolveDescription(character)));
+					"gender", Texts.codes(PersonaService.resolveGender(character)),
+					"age", Texts.codes(PersonaService.resolveAge(character)),
+					"birthday", Texts.codes(PersonaService.resolveBirthday(character)),
+					"race", Texts.codes(PersonaService.resolveRace(character)),
+					"description", Texts.codes(PersonaService.resolveDescription(character))));
 		}
 		return lines;
 	}
