@@ -130,6 +130,7 @@ public final class WardrobeService {
 						playerId,
 						snapshot);
 				applyFor(online);
+				MaskedSkinHint.tellOnce(online);
 				if (!pendingSlots.isEmpty()) {
 					ackPendingAsync(uuid, cid, pendingSlots);
 				}

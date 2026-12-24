@@ -51,6 +51,9 @@ commands:
   players:
     usage: /<command>
     description: Open the online player list
+  injuries:
+    usage: /<command>
+    description: List your character's injuries and when they heal
   will:
     usage: /<command>
     description: Name or revoke your character's heir

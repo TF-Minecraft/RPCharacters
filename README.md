@@ -13,7 +13,7 @@ Beyond a name and appearance, characters have traits, professions, injuries, and
 - **Identity and disguise** — support masks, alternate personas, and control over character visibility in BirdMessenger's recipient list.
 - **Classes and progression** — choose classes and subclasses and develop attributes per character; profession levels and points are shared by all of an account's characters, and class EXP carried over from other characters waits for a class that can level.
 - **Character focus** — share a regenerating character resource across Research and Magic, with focus-restoring items.
-- **Injuries and recovery** — manage injuries and prosthetics; healing continues in real time while players are offline.
+- **Injuries and recovery** — manage injuries and prosthetics; healing continues in real time while players are offline. `/injuries` lists your own injuries and the time left.
 - **Combat and consequences** — support lethal or nonlethal PvP, timed conflicts, character strikes, armour preparation, graves, and investigation clues.
 - **Friendly duels** — challenge a nearby player with `/duel` to a fight nobody dies or loses anything in: the duel's own damage, hunger, mana and effects come back when it ends and its blows wear no armour or weapons, while outside hits stay real.
 - **Codex rarity** — expose discovery ownership counts and percentages through PlaceholderAPI.

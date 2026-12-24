@@ -61,6 +61,7 @@ import net.tfminecraft.rpcharacters.permadeath.PermadeathZoneListener;
 import net.tfminecraft.rpcharacters.permadeath.WorldGuardBridge;
 import net.tfminecraft.rpcharacters.prosthetics.ProstheticInstallListener;
 import net.tfminecraft.rpcharacters.prosthetics.ProstheticRefuelListener;
+import net.tfminecraft.rpcharacters.injuries.InjuriesCommand;
 import net.tfminecraft.rpcharacters.injuries.RpInjureListener;
 import net.tfminecraft.rpcharacters.managers.SkillPointCommandListener;
 import net.tfminecraft.rpcharacters.managers.SkillPointTomeListener;
@@ -335,6 +336,7 @@ public class RPCharacters extends JavaPlugin{
 		getCommand(GraveCommand.COMMAND).setExecutor(graveCommand);
 		getCommand(GraveCommand.COMMAND).setTabCompleter(graveCommand);
 		getCommand(PlayerListCommand.COMMAND).setExecutor(playerListCommand);
+		getCommand(InjuriesCommand.COMMAND).setExecutor(new InjuriesCommand());
 		getServer().getPluginManager().registerEvents(
 				new net.tfminecraft.rpcharacters.playerlist.HiddenCharacterListing(), this);
 		net.tfminecraft.rpcharacters.playerlist.HiddenCharacterListing.hookPermissionChanges(this);
@@ -415,7 +417,7 @@ public class RPCharacters extends JavaPlugin{
 		getServer().getPluginManager().registerEvents(classPickListener, this);
 		getCommand("class").setExecutor(classPickListener);
 		getCommand("subclass").setExecutor(classPickListener);
-		for (String root : java.util.List.of("class", "subclass", "players", "will")) {
+		for (String root : java.util.List.of("class", "subclass", "players", "will", InjuriesCommand.COMMAND)) {
 			getCommand(root).setTabCompleter((sender, command, label, args) -> java.util.List.of());
 		}
 		getServer().getPluginManager().registerEvents(clueInputManager, this);
