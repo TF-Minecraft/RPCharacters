@@ -133,6 +133,8 @@ public final class CreationWizard {
 
 	private void pruneUnavailableTraits() {
 		RPCharacter character = creation.getCharacter();
+		// A requirement can look unmet only because the trait or race it names is not loaded right now.
+		if (character.hasMissingContent()) return;
 		boolean changed;
 		do {
 			changed = false;

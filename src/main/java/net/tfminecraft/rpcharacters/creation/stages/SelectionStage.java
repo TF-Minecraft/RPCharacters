@@ -276,7 +276,9 @@ public class SelectionStage extends Stage{
 				List<Trait> toRemove = new ArrayList<>();
 				for (Trait trait : cc.getCharacter().getTraits()) {
 					if (trait.getTraitData().getKey().equalsIgnoreCase(key) && !trait.getTraitData().isHidden()
-							&& (!isPermanentOnlyFilter() || !trait.getTraitData().hasDuration())) {
+							&& (!isPermanentOnlyFilter() || !trait.getTraitData().hasDuration())
+							// Not offered while its file is broken, so leaving it out was no choice.
+							&& TraitLoader.getByString(trait.getId()) != null) {
 						toRemove.add(trait);
 					}
 				}
@@ -291,7 +293,8 @@ public class SelectionStage extends Stage{
 						if (cc.isEditing()) {
 							RPCharacter character = cc.getCharacter();
 							String oldRaceId = CharacterLifecycle.raceId(character.getRace());
-							character.setRace(r);
+							// Keeping the stand-in for a race that is not loaded is no change of race.
+							if (!character.isRaceMissing() || !r.getId().equalsIgnoreCase(oldRaceId)) character.setRace(r);
 							CharacterLifecycle.notifyRaceChange(
 									p, PlayerManager.get(p).getUniqueId(), character,
 									oldRaceId, CharacterLifecycle.raceId(r));

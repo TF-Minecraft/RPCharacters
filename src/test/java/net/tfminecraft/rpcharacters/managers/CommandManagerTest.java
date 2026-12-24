@@ -358,6 +358,7 @@ class CommandManagerTest {
         run("removetrait", "Iris", "brave"); message("does not have the trait");
         when(character.getTraits()).thenReturn(List.of(old, brave)); run("removetrait", "Iris", "BRAVE");
         changes.verify(() -> TraitChangeService.removeTrait(target, character, brave)); changes.verify(() -> TraitChangeService.sendLostMessage(target, brave)); message("Removed trait brave");
+        when(character.removeMissingTrait("lost")).thenReturn(true); run("removetrait", "Iris", "lost"); message("Removed trait lost"); verify(playerManager).savePlayer(target);
     }
 
     @Test void clueViewsValidateCharactersAndPrintAllSavedAndAutomaticClues() {

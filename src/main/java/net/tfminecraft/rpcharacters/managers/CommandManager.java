@@ -556,6 +556,11 @@ public class CommandManager implements Listener, CommandExecutor{
 						break;
 					}
 				}
+				if(trait == null && character.removeMissingTrait(args[2])) {
+					RPCharacters.getPlayerManager().savePlayer(argPlayer);
+					Texts.staff(p, "command.removed-trait", "id", args[2], "player", argPlayer.getName());
+					return true;
+				}
 				if(trait == null) {
 					Texts.error(p, "command.does-not-trait", "player", argPlayer.getName(), "input", args[2]);
 					return true;

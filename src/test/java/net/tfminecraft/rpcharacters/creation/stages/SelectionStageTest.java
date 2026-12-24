@@ -97,6 +97,17 @@ class SelectionStageTest extends StageFixture {
         var previous=trait("old","physical",0,false);trait("new","physical",0,false);characterTraits.add(previous);var stage=selection("trait","physical",0);select(stage,"new");stage.execute(player,creation);TraitLoader.oList.removeIf(t->t.getId().equals("new"));assertDoesNotThrow(()->stage.confirm(player,creation));assertEquals(List.of(previous),characterTraits);assertTrue(stage.isActive());assertTrue(later.isEmpty());
     }
 
+    @Test void traitsWhoseFileIsBrokenAreNotOfferedAndSurviveAConfirmation() {
+        var own=trait("own","physical",0,false);var other=trait("other","physical",0,false);characterTraits.addAll(List.of(own,other));TraitLoader.oList.remove(own);
+        var stage=selection("trait","physical",0);stage.hydrateFromCharacter(character);stage.confirm(player,creation);assertEquals(List.of(own,other),characterTraits);
+        TraitLoader.oList.clear();selection("trait","physical",0).confirm(player,creation);assertEquals(List.of(own,other),characterTraits);
+    }
+
+    @Test void keepingTheStandInForAMissingRaceIsNoRaceChange() {
+        var human=race("human","race");race("elf","race");currentRace.set(human);when(creation.isEditing()).thenReturn(true);when(character.isRaceMissing()).thenReturn(true);var races=selection("race","race",0);select(races,"human");races.confirm(player,creation);verify(character,never()).setRace(any());
+        races=selection("race","race",0);select(races,"elf");races.confirm(player,creation);assertEquals("elf",currentRace.get().getId());
+    }
+
     @Test void delayedSummaryCompletionCannotResumeACancelledCreation() {
         var stage=selection("trait","physical",0);when(creation.isEditingFromSummary()).thenReturn(true);stage.confirm(player,creation);when(creation.isCancelled()).thenReturn(true);runLater();verify(creation,never()).returnToSummary();verify(creation,never()).runStage();verify(creation,never()).setCanNext(anyBoolean());
     }

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Locale;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
@@ -32,6 +33,7 @@ import net.tfminecraft.rpcharacters.Cache;
 import net.tfminecraft.rpcharacters.database.Database;
 import net.tfminecraft.rpcharacters.identity.NameColour;
 import net.tfminecraft.rpcharacters.loaders.RaceLoader;
+import net.tfminecraft.rpcharacters.loaders.TraitLoader;
 import net.tfminecraft.rpcharacters.objects.attributes.AttributeData;
 import net.tfminecraft.rpcharacters.objects.attributes.AttributeModifier;
 import net.tfminecraft.rpcharacters.objects.races.Race;
@@ -56,6 +58,14 @@ public class RPCharacter {
 	private List<String> desc = new ArrayList<>();
 	
 	private List<Trait> traits = new ArrayList<Trait>();
+
+	/**
+	 * Saved trait ids that are not loaded, such as those of a broken trait file, by their place in the saved list.
+	 * They do nothing in game; saving writes them and their state back.
+	 */
+	private final TreeMap<Integer, String> missingTraits = new TreeMap<>();
+	/** The saved race while it is not loaded and {@link #race} stands in for it; otherwise null. */
+	private String missingRaceId;
 
 	private final Map<String, TraitInstanceState> traitState = new HashMap<>();
 
@@ -553,9 +563,84 @@ public class RPCharacter {
 	}
 	public void setRace(Race race) {
 		this.race = race;
+		this.missingRaceId = null;
 	}
 	public void setTraits(List<Trait> traits) {
 		this.traits = traits;
+		this.missingTraits.clear();
+	}
+
+	public void keepMissingTrait(int index, String traitId) {
+		missingTraits.put(index, traitId);
+	}
+
+	public void keepMissingRace(String raceId) {
+		missingRaceId = raceId;
+	}
+
+	public boolean isRaceMissing() {
+		return missingRaceId != null;
+	}
+
+	/** True while a saved trait or the saved race is not loaded, so checks against them can't be trusted. */
+	public boolean hasMissingContent() {
+		return isRaceMissing() || !missingTraits.isEmpty();
+	}
+
+	/** Forgets a saved trait that is not loaded, with its state. */
+	public boolean removeMissingTrait(String traitId) {
+		if (!missingTraits.values().removeIf(id -> id.equalsIgnoreCase(traitId))) {
+			return false;
+		}
+		removeTraitState(traitId);
+		return true;
+	}
+
+	/** The race id to save: the character's own race, also while it is not loaded. */
+	public String getSavedRaceId() {
+		return missingRaceId != null ? missingRaceId : race.getId();
+	}
+
+	/** The trait ids to save, with those that are not loaded in their old places. */
+	public List<String> getSavedTraitIds() {
+		List<String> ids = new ArrayList<>();
+		for (Trait trait : traits) {
+			ids.add(trait.getId());
+		}
+		missingTraits.forEach((index, id) -> ids.add(Math.min(index, ids.size()), id));
+		return ids;
+	}
+
+	/**
+	 * Takes up saved traits and the saved race that are loaded again.
+	 *
+	 * @return true when something came back, so the caller can {@link #update()} the character
+	 */
+	public boolean restoreMissing() {
+		boolean restored = false;
+		Race savedRace = missingRaceId == null ? null : RaceLoader.getByString(missingRaceId);
+		if (savedRace != null) {
+			setRace(savedRace);
+			restored = true;
+		}
+		int stillMissing = 0;
+		for (Map.Entry<Integer, String> entry : new ArrayList<>(missingTraits.entrySet())) {
+			Trait trait = TraitLoader.getByString(entry.getValue());
+			if (trait == null) {
+				stillMissing++;
+				continue;
+			}
+			missingTraits.remove(entry.getKey());
+			traits.add(Math.min(entry.getKey() - stillMissing, traits.size()), trait);
+			restored = true;
+		}
+		if (restored) {
+			ensureTraitStateDefaults();
+			if (!Boolean.TRUE.equals(active)) {
+				removeExpiredDurationTraits(System.currentTimeMillis());
+			}
+		}
+		return restored;
 	}
 	public void setAttributeData(AttributeData attributeData) {
 		this.attributeData = attributeData;
@@ -576,6 +661,7 @@ public class RPCharacter {
 	}
 	public void addTrait(Trait t) {
 		if(active) Database.log(owner, "+"+t.getId()+" ("+name+")");
+		removeMissingTrait(t.getId());
 		this.traits.add(t);
 		initializeTraitState(t);
 	}
@@ -704,6 +790,9 @@ public class RPCharacter {
 			if (trait != null && trait.getId() != null) {
 				owned.add(normalizeTraitStateKey(trait.getId()));
 			}
+		}
+		for (String id : missingTraits.values()) {
+			owned.add(normalizeTraitStateKey(id));
 		}
 		traitState.keySet().removeIf(key -> !owned.contains(key));
 	}
@@ -895,7 +984,7 @@ public class RPCharacter {
 		} else if (type.equalsIgnoreCase("race")) {
 			Race newRace = RaceLoader.getByString(value);
 			if (affect && newRace != null) {
-				race = newRace;
+				setRace(newRace);
 			}
 		}
 	}

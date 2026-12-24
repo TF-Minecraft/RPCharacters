@@ -65,6 +65,26 @@ public final class TraitChangeService {
 		RPCharacters.getPlayerManager().reevaluateFreeze(player);
 	}
 
+	/**
+	 * Gives a character its saved traits and race back once their config is loaded again. Doesn't save.
+	 *
+	 * @return true when something came back
+	 */
+	public static boolean restoreMissing(Player player, RPCharacter character) {
+		if (!character.hasMissingContent()) {
+			return false;
+		}
+		Map<String, Integer> before = Integrator.snapshot(character);
+		if (!character.restoreMissing()) {
+			return false;
+		}
+		character.update();
+		if (character.isActive()) {
+			new Integrator().reapply(player, before, character);
+		}
+		return true;
+	}
+
 	public static void sendGainedMessage(Player player, Trait trait) {
 		RPTexts.send(player, resolveGainedMessage(trait));
 	}

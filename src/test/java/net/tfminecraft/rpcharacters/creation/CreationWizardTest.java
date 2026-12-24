@@ -490,6 +490,24 @@ class CreationWizardTest {
 	}
 
 	@Test
+	void aRequirementThatIsNotLoadedNeverCostsATrait() throws Exception {
+		var gift = trait("proud", "gift", 0);
+		YamlConfiguration config = new YamlConfiguration();
+		config.loadFromString("type: trait\nmode: all\ndepends-on: [noble]");
+		start(stage("race_stage", "type: selection\ntarget: race\nkey: race\nmin-select: 1\nmax-select: 1"),
+				stage("gift_stage", "type: selection\ntarget: trait\nkey: gift\nmin-select: 0\nmax-select: 1"), summary());
+		choose("human"); click("Next"); choose("proud"); click("Next");
+		when(gift.getTraitData().hasDependency()).thenReturn(true);
+		when(gift.getTraitData().getDependency()).thenReturn(new Dependency(config));
+		creation.getCharacter().keepMissingTrait(0, "noble");
+		click("Edit Race"); choose("elf"); click("Save and review");
+		assertEquals(List.of("noble", "proud"), creation.getCharacter().getSavedTraitIds());
+		creation.getCharacter().removeMissingTrait("noble");
+		click("Edit Race"); choose("human"); click("Save and review");
+		assertTrue(creation.getCharacter().getTraits().isEmpty());
+	}
+
+	@Test
 	void pruningATraitClearsItsRememberedTickWhenTheStageRemainsAvailable() throws Exception {
 		var gift = trait("human_gift", "gift", 0); trait("universal", "gift", 0);
 		YamlConfiguration config = new YamlConfiguration();
