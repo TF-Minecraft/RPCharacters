@@ -36,6 +36,7 @@ public final class WardrobeListener implements Listener {
 		Bukkit.getScheduler().runTask(RPCharacters.plugin, () -> {
 			if (player.isOnline()) {
 				WardrobeService.applyFor(player);
+				MaskedSkinHint.afterHelmetChange(player);
 			}
 		});
 	}

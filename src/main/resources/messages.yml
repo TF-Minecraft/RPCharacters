@@ -1318,6 +1318,14 @@ injury:
   too-far-now: "You are too far apart now."
   too-far: "You must be within <val>{blocks}</val> blocks."
 
+# The /injuries list
+injuries:
+  no-character: { text: "You need an active character.", sound: none }
+  none: "<val>{character}</val> has no injuries."
+  header: "<header>Injuries of {character}"
+  healing: "<bullet>{injury} <text>(healing, <val>{time}</val> left)"
+  permanent: "<bullet>{injury} <text>(permanent)"
+
 # Injury menu
 injury-menu:
   injure: "Injure {player}"
@@ -1551,6 +1559,7 @@ wardrobe:
   main-description-set-one: "This is your main description. To set one only for {label}, shift-click it in <accent>{command}</accent>."
   wait-s: { text: "Wait <val>{remaining}</val>s.", sound: none }
   wardrobe-still-loading: "Wardrobe is still loading."
+  mask-keeps-skin: "Your mask hides your name, but you keep your skin. To change your look too, upload a skin to the <accent>Masked</accent> slot on the website (character → Wardrobe)."
   slot-empty-upload-skin: "That slot is empty. Upload a skin on the website (character → Wardrobe)."
   character-changed: "Your active character changed. Try again."
   description-not-saved: "Could not save the description. Try again in a moment."

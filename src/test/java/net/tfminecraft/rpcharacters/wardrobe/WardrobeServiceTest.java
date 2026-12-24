@@ -134,6 +134,18 @@ class WardrobeServiceTest extends WardrobeFixture {
     @Test void selectionRejectsCachedSlotsFromThePreviousCharacterBeforeAnyWebWrite() {
         cache(snapshot());active.set(otherCharacter("beta"));var errors=new ArrayList<String>();WardrobeService.setActiveAndApply(player,"extra_1",errors::add);assertTrue(async.isEmpty(),"A stale cache must never choose a slot for the new character");assertFalse(errors.isEmpty());assertNotNull(errors.getFirst());client.verifyNoInteractions();
     }
+    @Test void maskWithoutAMaskedSkinIsExplainedOncePerCharacter() {
+        MaskedSkinHint.afterHelmetChange(player);assertNull(player.nextMessage());
+        masks.when(()->MaskService.isMasked(player)).thenReturn(true);
+        MaskedSkinHint.afterHelmetChange(player);assertNull(player.nextMessage(),"The wardrobe has not loaded");
+        cache(new WardrobeSnapshot("alpha","base",3,Map.of("masked",new WardrobeSlotData("masked",true,true,false,false,"slim",null,null,null))));
+        MaskedSkinHint.afterHelmetChange(player);assertNull(player.nextMessage(),"A skin was uploaded and is still being signed");
+        cache(snapshot());MaskedSkinHint.afterHelmetChange(player);assertTrue(player.nextMessage().contains("Masked"));
+        WardrobeCache.clear(player);cache(snapshot());MaskedSkinHint.afterHelmetChange(player);assertNull(player.nextMessage());
+        active.set(otherCharacter("beta"));MaskedSkinHint.afterHelmetChange(player);assertNull(player.nextMessage(),"Another character's wardrobe");
+        cache(new WardrobeSnapshot("beta","base",3,new HashMap<>()));MaskedSkinHint.afterHelmetChange(player);assertNotNull(player.nextMessage());
+        active.set(character);cache(snapshot());MaskedSkinHint.afterHelmetChange(player);assertNull(player.nextMessage());
+    }
     @Test void selectionKeepsTheRoomSkinWhenLateHelmetOrMaskCallbacksApply() throws Exception {
         var bodies=mock(net.tfminecraft.rpcharacters.body.CharacterBodies.class);when(bodies.isSelecting(player)).thenReturn(true);
         var field=RPCharacters.class.getDeclaredField("characterBodies");field.setAccessible(true);field.set(plugin,bodies);
