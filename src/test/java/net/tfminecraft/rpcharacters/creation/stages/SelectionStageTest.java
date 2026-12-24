@@ -104,9 +104,11 @@ class SelectionStageTest extends StageFixture {
         TraitLoader.oList.add(other);var open=selection("trait","physical",0);TraitLoader.oList.add(own);open.confirm(player,creation);assertEquals(List.of(own),characterTraits,"A reload that brings a trait back must not make an open screen remove it");
     }
 
-    @Test void keepingTheStandInForAMissingRaceIsNoRaceChange() {
-        var human=race("human","race");race("elf","race");currentRace.set(human);when(creation.isEditing()).thenReturn(true);when(character.isRaceMissing()).thenReturn(true);var races=selection("race","race",0);select(races,"human");races.confirm(player,creation);verify(character,never()).setRace(any());
-        races=selection("race","race",0);select(races,"elf");races.confirm(player,creation);assertEquals("elf",currentRace.get().getId());
+    @Test void confirmingTheShownRaceIsNoRaceChangeEvenAfterAReloadBroughtTheOwnOneBack() {
+        var human=race("human","race");var elf=race("elf","race");currentRace.set(human);when(creation.isEditing()).thenReturn(true);var races=selection("race","race",0);
+        races.hydrateFromCharacter(character);races.confirm(player,creation);verify(character,never()).setRace(any());
+        currentRace.set(elf);races.confirm(player,creation);assertSame(elf,currentRace.get());lifecycle.verify(() -> CharacterLifecycle.notifyRaceChange(any(),any(),any(),any(),any()),never());
+        pick(races,"elf");currentRace.set(human);races.confirm(player,creation);assertSame(elf,currentRace.get());pick(races,"human");races.confirm(player,creation);assertSame(human,currentRace.get(),"Changing the mind in the same screen still counts");
     }
 
     @Test void delayedSummaryCompletionCannotResumeACancelledCreation() {
@@ -114,6 +116,7 @@ class SelectionStageTest extends StageFixture {
     }
 
     private SelectionStage selection(String target,String key,int points){return new SelectionStage(base(),config("target",target,"key",key,"points",points,"max-select",99));}
+    private void pick(SelectionStage stage,String id){for(var item:List.copyOf(stage.getSelection())){item.setSelected(false);stage.unSelect(item);}select(stage,id);}
     private void select(SelectionStage stage,String id){var item=stage.getOptions().stream().filter(i->i.getId().equals(id)).findFirst().orElseThrow();item.setSelected(true);stage.select(item);}
 }
 
