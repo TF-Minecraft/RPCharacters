@@ -46,6 +46,6 @@ final class MaskedSkinHint {
 		List<String> updated = new ArrayList<>(told);
 		updated.add(character.getId());
 		stored.set(key, PersistentDataType.LIST.strings(), updated);
-		Texts.tip(player, "wardrobe.mask-keeps-skin");
+		Texts.tip(player, "wardrobe.mask-keeps-look");
 	}
 }
