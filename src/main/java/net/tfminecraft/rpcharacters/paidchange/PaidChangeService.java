@@ -17,7 +17,6 @@ import net.tfminecraft.rpcharacters.creation.CharacterCreation;
 import net.tfminecraft.rpcharacters.creation.Stage;
 import net.tfminecraft.rpcharacters.creation.StageEditLock;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
-import net.tfminecraft.rpcharacters.objects.trait.Trait;
 import net.tfminecraft.rpcharacters.paidchange.DenarWallet.Account;
 import net.tfminecraft.rpcharacters.paidchange.DenarWallet.Posting;
 import net.tfminecraft.rpcharacters.utils.AgeFormatter;
@@ -314,16 +313,12 @@ public final class PaidChangeService {
 
 	/** Everything a creation stage can change, so any edit made after paying shows up. */
 	static String snapshot(RPCharacter character) {
-		List<String> traitIds = new ArrayList<>();
-		for (Trait trait : character.getTraits()) {
-			if (trait != null) {
-				traitIds.add(trait.getId());
-			}
-		}
+		// The saved ids: a trait or race that is loaded again by a reload is no change the player made.
+		List<String> traitIds = character.getSavedTraitIds();
 		traitIds.sort(null);
 		return String.join("\u0000",
 				String.valueOf(character.getMMOClass()),
-				character.getRace() == null ? "null" : String.valueOf(character.getRace().getId()),
+				String.valueOf(character.getSavedRaceId()),
 				String.join(",", traitIds),
 				String.valueOf(character.getName()),
 				String.valueOf(character.getPersonaDescription()),

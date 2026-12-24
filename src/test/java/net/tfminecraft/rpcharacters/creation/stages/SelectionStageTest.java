@@ -97,11 +97,26 @@ class SelectionStageTest extends StageFixture {
         var previous=trait("old","physical",0,false);trait("new","physical",0,false);characterTraits.add(previous);var stage=selection("trait","physical",0);select(stage,"new");stage.execute(player,creation);TraitLoader.oList.removeIf(t->t.getId().equals("new"));assertDoesNotThrow(()->stage.confirm(player,creation));assertEquals(List.of(previous),characterTraits);assertTrue(stage.isActive());assertTrue(later.isEmpty());
     }
 
+    @Test void traitsWhoseFileIsBrokenAreNotOfferedAndSurviveAConfirmation() {
+        var own=trait("own","physical",0,false);var other=trait("other","physical",0,false);characterTraits.addAll(List.of(own,other));TraitLoader.oList.remove(own);
+        var stage=selection("trait","physical",0);stage.hydrateFromCharacter(character);stage.confirm(player,creation);assertEquals(List.of(own,other),characterTraits);
+        TraitLoader.oList.clear();selection("trait","physical",0).confirm(player,creation);assertEquals(List.of(own,other),characterTraits);
+        TraitLoader.oList.add(other);var open=selection("trait","physical",0);TraitLoader.oList.add(own);open.confirm(player,creation);assertEquals(List.of(own),characterTraits,"A reload that brings a trait back must not make an open screen remove it");
+    }
+
+    @Test void confirmingTheShownRaceIsNoRaceChangeEvenAfterAReloadBroughtTheOwnOneBack() {
+        var human=race("human","race");var elf=race("elf","race");currentRace.set(human);when(creation.isEditing()).thenReturn(true);var races=selection("race","race",0);
+        races.hydrateFromCharacter(character);races.confirm(player,creation);verify(character,never()).setRace(any());
+        currentRace.set(elf);races.confirm(player,creation);assertSame(elf,currentRace.get());lifecycle.verify(() -> CharacterLifecycle.notifyRaceChange(any(),any(),any(),any(),any()),never());
+        pick(races,"elf");currentRace.set(human);races.confirm(player,creation);assertSame(elf,currentRace.get());pick(races,"human");races.confirm(player,creation);assertSame(human,currentRace.get(),"Changing the mind in the same screen still counts");
+    }
+
     @Test void delayedSummaryCompletionCannotResumeACancelledCreation() {
         var stage=selection("trait","physical",0);when(creation.isEditingFromSummary()).thenReturn(true);stage.confirm(player,creation);when(creation.isCancelled()).thenReturn(true);runLater();verify(creation,never()).returnToSummary();verify(creation,never()).runStage();verify(creation,never()).setCanNext(anyBoolean());
     }
 
     private SelectionStage selection(String target,String key,int points){return new SelectionStage(base(),config("target",target,"key",key,"points",points,"max-select",99));}
+    private void pick(SelectionStage stage,String id){for(var item:List.copyOf(stage.getSelection())){item.setSelected(false);stage.unSelect(item);}select(stage,id);}
     private void select(SelectionStage stage,String id){var item=stage.getOptions().stream().filter(i->i.getId().equals(id)).findFirst().orElseThrow();item.setSelected(true);stage.select(item);}
 }
 

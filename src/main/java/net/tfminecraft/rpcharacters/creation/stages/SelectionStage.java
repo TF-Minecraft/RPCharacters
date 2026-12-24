@@ -41,6 +41,8 @@ public class SelectionStage extends Stage{
 	private String key;
 	
 	private String filter;
+	/** The race this screen was opened with. Confirming it again is no change, even if a reload brought back another. */
+	private String shownRaceId;
 	
 	private List<SelectableItem> options = new ArrayList<>();
 	private List<SelectableItem> selected = new ArrayList<>();
@@ -211,6 +213,7 @@ public class SelectionStage extends Stage{
 	public void hydrateFromCharacter(RPCharacter character) {
 		selected.clear();
 		selections = 0;
+		shownRaceId = character == null || character.getRace() == null ? null : character.getRace().getId();
 		if (hasPoints) {
 			points = initialPoints;
 		}
@@ -276,7 +279,9 @@ public class SelectionStage extends Stage{
 				List<Trait> toRemove = new ArrayList<>();
 				for (Trait trait : cc.getCharacter().getTraits()) {
 					if (trait.getTraitData().getKey().equalsIgnoreCase(key) && !trait.getTraitData().isHidden()
-							&& (!isPermanentOnlyFilter() || !trait.getTraitData().hasDuration())) {
+							&& (!isPermanentOnlyFilter() || !trait.getTraitData().hasDuration())
+							// Not offered while its file was broken, so leaving it out was no choice.
+							&& options.stream().anyMatch(option -> option.getId().equalsIgnoreCase(trait.getId()))) {
 						toRemove.add(trait);
 					}
 				}
@@ -289,12 +294,15 @@ public class SelectionStage extends Stage{
 					if(item.getType().equalsIgnoreCase("race")) {
 						Race r = RaceLoader.getByString(item.getId());
 						if (cc.isEditing()) {
-							RPCharacter character = cc.getCharacter();
-							String oldRaceId = CharacterLifecycle.raceId(character.getRace());
-							character.setRace(r);
-							CharacterLifecycle.notifyRaceChange(
-									p, PlayerManager.get(p).getUniqueId(), character,
-									oldRaceId, CharacterLifecycle.raceId(r));
+							if (!r.getId().equalsIgnoreCase(shownRaceId)) {
+								RPCharacter character = cc.getCharacter();
+								String oldRaceId = CharacterLifecycle.raceId(character.getRace());
+								character.setRace(r);
+								CharacterLifecycle.notifyRaceChange(
+										p, PlayerManager.get(p).getUniqueId(), character,
+										oldRaceId, CharacterLifecycle.raceId(r));
+								shownRaceId = r.getId();
+							}
 						} else {
 							cc.getCharacter().setRace(r);
 						}

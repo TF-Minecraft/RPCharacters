@@ -370,18 +370,26 @@ public class Database {
 			String name = (String) json.get("name");
 			Status status = Status.valueOf(((String) json.get("status")).toUpperCase(Locale.ROOT));
 			Boolean active = Boolean.parseBoolean(String.valueOf(json.get("active")));
-			Race r = RaceLoader.getByString((String) json.get("race"));
+			String savedRace = (String) json.get("race");
+			Race r = RaceLoader.getByString(savedRace);
+			boolean raceMissing = r == null && savedRace != null && !savedRace.isBlank();
 				String mmoClass = json.containsKey("class") ? (String) json.get("class") : null;
 			if(r == null) {
 				r = RaceLoader.get().get(0);
+				if (raceMissing) RaceLoader.reportMissing(savedRace, r);
 			}
 			List<Trait> traits = new ArrayList<Trait>();
+			Map<Integer, String> missingTraits = new HashMap<>();
 			int i = 0;
 			JSONArray traitArray = (JSONArray) json.get("traits");
 			while(i < traitArray.size()) {
 				Trait t = TraitLoader.getByString(traitArray.get(i).toString());
 				if(t != null) {
 					traits.add(t);
+				} else {
+					String missing = traitArray.get(i).toString();
+					TraitLoader.reportMissing(missing);
+					missingTraits.put(i, missing);
 				}
 				i++;
 			}
@@ -395,6 +403,8 @@ public class Database {
 				}
 			}
 			RPCharacter c = new RPCharacter(pd.getPlayer(), id, name, active, status, r, traits, mmoClass, clues);
+			if (raceMissing) c.keepMissingRace(savedRace);
+			missingTraits.forEach(c::keepMissingTrait);
 			int createdAtEpochSeconds = DurationParser.resolveCreatedAtEpochSeconds(
 					json.containsKey("created-at"),
 					json.containsKey("created-at") ? ((Number) json.get("created-at")).intValue() : 0,
@@ -569,17 +579,13 @@ public class Database {
 	defaults.put("id", c.getId());
 	defaults.put("name", c.getName());
 	defaults.put("status", c.getStatus().toString());
-	defaults.put("race", c.getRace().getId());
+	defaults.put("race", c.getSavedRaceId());
 	defaults.put("active", c.isActive().toString());
 			if(c.hasMMOClass()) defaults.put("class", c.getMMOClass());
-	int i = 0;
 	JSONArray traitArray = new JSONArray();
-	while(i < c.getTraits().size()) {
-		traitArray.add(c.getTraits().get(i).getId());
-		i++;
-	}
+	traitArray.addAll(c.getSavedTraitIds());
 	defaults.put("traits", traitArray);
-	i = 0;
+	int i = 0;
 	JSONArray clueArray = new JSONArray();
 	while (i < c.getPlayerClues().size()) {
 		clueArray.add(c.getPlayerClues().get(i));

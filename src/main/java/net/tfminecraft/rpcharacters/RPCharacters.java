@@ -515,16 +515,7 @@ public class RPCharacters extends JavaPlugin{
 		ProfessionLoader.reload(new File(getDataFolder(), "professions"));
 		profileLoader.load(new File(getDataFolder(), "profile.yml"));
 		raceLoader.load(new File(getDataFolder(), "races.yml"));
-		File folder = new File(getDataFolder(), "traits");
-		TraitLoader.oList.clear();
-		File[] traitFiles = folder.listFiles();
-		if (traitFiles != null) {
-			for (final File file : traitFiles) {
-				if (!file.isDirectory()) {
-					traitLoader.load(file);
-				}
-			}
-		}
+		traitLoader.loadFolder(new File(getDataFolder(), "traits"));
 		fuelTemplateLoader.load(new File(getDataFolder(), "fuel-templates.yml"));
 		injuryProgressionLoader.load(new File(getDataFolder(), "injury-progression.yml"));
 		prostheticLoader.load(new File(getDataFolder(), "prosthetics.yml"));
@@ -678,7 +669,7 @@ public class RPCharacters extends JavaPlugin{
 	private boolean reloadWithFocusStatus() {
 		Texts.load(this);
 		loadConfigs();
-		refreshStageRevisionsOnline();
+		refreshCharactersOnline();
 		boolean focusReloaded = reloadFocusConfig();
 		if (!focusReloaded) {
 			getLogger().warning("Focus did not reload; see the preceding focus error. "
@@ -691,8 +682,11 @@ public class RPCharacters extends JavaPlugin{
 		return focusReloaded;
 	}
 
-	/** A raised stage revision opens a fresh lock window for online characters straight away. */
-	private void refreshStageRevisionsOnline() {
+	/**
+	 * Online characters get back traits and races whose config is loaded again, and a raised stage revision opens
+	 * a fresh lock window straight away.
+	 */
+	private void refreshCharactersOnline() {
 		for (Player p : Bukkit.getOnlinePlayers()) {
 			net.tfminecraft.rpcharacters.objects.PlayerData pd = PlayerManager.get(p);
 			if (pd == null) {
@@ -700,6 +694,7 @@ public class RPCharacters extends JavaPlugin{
 			}
 			boolean changed = false;
 			for (net.tfminecraft.rpcharacters.objects.RPCharacter c : pd.getCharacters()) {
+				changed |= net.tfminecraft.rpcharacters.utils.TraitChangeService.restoreMissing(p, c);
 				changed |= net.tfminecraft.rpcharacters.creation.StageRevisions.refresh(
 						c, net.tfminecraft.rpcharacters.loaders.StageLoader.oList);
 			}
