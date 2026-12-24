@@ -598,14 +598,16 @@ public class RPCharacter {
 
 	/** The race id to save: the character's own race, also while it is not loaded. */
 	public String getSavedRaceId() {
-		return missingRaceId != null ? missingRaceId : race.getId();
+		return missingRaceId != null || race == null ? missingRaceId : race.getId();
 	}
 
 	/** The trait ids to save, with those that are not loaded in their old places. */
 	public List<String> getSavedTraitIds() {
 		List<String> ids = new ArrayList<>();
 		for (Trait trait : traits) {
-			ids.add(trait.getId());
+			if (trait != null) {
+				ids.add(trait.getId());
+			}
 		}
 		missingTraits.forEach((index, id) -> ids.add(Math.min(index, ids.size()), id));
 		return ids;

@@ -277,8 +277,8 @@ public class SelectionStage extends Stage{
 				for (Trait trait : cc.getCharacter().getTraits()) {
 					if (trait.getTraitData().getKey().equalsIgnoreCase(key) && !trait.getTraitData().isHidden()
 							&& (!isPermanentOnlyFilter() || !trait.getTraitData().hasDuration())
-							// Not offered while its file is broken, so leaving it out was no choice.
-							&& TraitLoader.getByString(trait.getId()) != null) {
+							// Not offered while its file was broken, so leaving it out was no choice.
+							&& options.stream().anyMatch(option -> option.getId().equalsIgnoreCase(trait.getId()))) {
 						toRemove.add(trait);
 					}
 				}

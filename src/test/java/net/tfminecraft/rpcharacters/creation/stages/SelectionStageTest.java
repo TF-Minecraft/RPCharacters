@@ -101,6 +101,7 @@ class SelectionStageTest extends StageFixture {
         var own=trait("own","physical",0,false);var other=trait("other","physical",0,false);characterTraits.addAll(List.of(own,other));TraitLoader.oList.remove(own);
         var stage=selection("trait","physical",0);stage.hydrateFromCharacter(character);stage.confirm(player,creation);assertEquals(List.of(own,other),characterTraits);
         TraitLoader.oList.clear();selection("trait","physical",0).confirm(player,creation);assertEquals(List.of(own,other),characterTraits);
+        TraitLoader.oList.add(other);var open=selection("trait","physical",0);TraitLoader.oList.add(own);open.confirm(player,creation);assertEquals(List.of(own),characterTraits,"A reload that brings a trait back must not make an open screen remove it");
     }
 
     @Test void keepingTheStandInForAMissingRaceIsNoRaceChange() {

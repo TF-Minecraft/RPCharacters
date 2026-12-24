@@ -526,6 +526,19 @@ class PaidChangeServiceTest {
 	}
 
 	@Test
+	void aRaceOrTraitThatIsNotLoadedIsNoPaidChange() {
+		RPCharacter character = characterWithClass("WARRIOR");
+		String none = PaidChangeService.snapshot(character);
+		character.keepMissingRace("elf");
+		character.keepMissingTrait(0, "brave");
+		String before = PaidChangeService.snapshot(character);
+		assertTrue(before.contains("elf") && before.contains("brave"));
+		assertTrue(character.removeMissingTrait("brave"));
+		character.setRace(null);
+		assertEquals(none, PaidChangeService.snapshot(character));
+	}
+
+	@Test
 	void legacyFreeHoldsAndUnreadableEntriesLoadSafely() {
 		RPCharacter free = characterWithClass("WARRIOR");
 		CharacterStageChangeFields.load(free, json(Map.of("paid-change-pending", Map.of("stage", CLASS_STAGE,
