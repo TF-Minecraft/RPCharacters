@@ -28,6 +28,12 @@ class InjuriesCommandTest extends HealingRuntimeFixture {
         loaded.clear(); assertEquals(List.of("You need an active character."), run());
     }
 
+    @Test void consoleIsToldItIsForPlayers() {
+        var console = org.mockito.Mockito.mock(org.bukkit.command.CommandSender.class);
+        assertTrue(new InjuriesCommand().onCommand(console, null, "injuries", new String[0]));
+        org.mockito.Mockito.verify(console).sendMessage(org.mockito.ArgumentMatchers.anyString());
+    }
+
     private List<String> run() {
         while (player.nextMessage() != null) { }
         assertTrue(new InjuriesCommand().onCommand(player, null, "injuries", new String[0]));

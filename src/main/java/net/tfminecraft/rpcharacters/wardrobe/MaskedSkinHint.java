@@ -21,14 +21,14 @@ final class MaskedSkinHint {
 	private MaskedSkinHint() {
 	}
 
-	static void afterHelmetChange(Player player) {
+	static void tellOnce(Player player) {
 		if (!MaskService.isMasked(player)) {
 			return;
 		}
 		PlayerData data = PlayerManager.get(player);
 		RPCharacter character = data != null ? data.getActiveCharacter() : null;
 		WardrobeSnapshot snapshot = WardrobeCache.get(player);
-		// Without this character's loaded wardrobe it is unknown whether the slot is empty.
+		// Until this character's wardrobe has loaded it is unknown whether the slot is empty; the load calls this again.
 		if (character == null || snapshot == null
 				|| !character.getId().equalsIgnoreCase(snapshot.getCharacterId())) {
 			return;
