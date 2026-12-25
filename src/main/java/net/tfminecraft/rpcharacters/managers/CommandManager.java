@@ -253,7 +253,7 @@ public class CommandManager implements Listener, CommandExecutor{
 				CreationManager.next(p);
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("back") && args.length == 1) {
-				if(!CreationManager.activeCreators.containsKey(p)) {
+				if(!CreationManager.activeCreators.containsKey(p) && !ClueInputManager.isPending(p)) {
 					Texts.error(p, "command.dont-active-creator");
 					return true;
 				}
