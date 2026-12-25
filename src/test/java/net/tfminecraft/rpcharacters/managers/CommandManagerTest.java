@@ -235,6 +235,15 @@ class CommandManagerTest {
         creators.verify(() -> CreationManager.initiateCreation(player), never());
     }
 
+    @Test void backLeavesACluePromptEvenWhileTheWizardIsOpen() {
+        CharacterCreation creator = creator(player);
+        var wizard = mock(net.tfminecraft.rpcharacters.creation.CreationWizard.class);
+        when(creator.getWizard()).thenReturn(wizard);
+        run("back"); verify(wizard).resume(); creators.verify(() -> CreationManager.back(player), never());
+        var prompt = boundary(ClueInputManager.class); prompt.when(() -> ClueInputManager.isPending(player)).thenReturn(true);
+        run("back"); creators.verify(() -> CreationManager.back(player)); verify(wizard).resume();
+    }
+
     @Test void profileMenuRespectsOtherPlayerPermissionAndBusyState() {
         try (var inventories = mockConstruction(InventoryManager.class)) {
             run("menu"); verify(inventories.constructed().getLast()).profileView(player, player);
