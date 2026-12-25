@@ -64,9 +64,9 @@ public class CommandManager implements Listener, CommandExecutor{
 		if (sender instanceof Player player && args.length == 1) {
 			var creation = CreationManager.activeCreators.get(player);
 			if (creation != null && creation.getWizard() != null
-					&& java.util.Set.of("menu", "create", "next", "back", "help", "cancel").contains(args[0].toLowerCase(java.util.Locale.ROOT))
-					&& !(args[0].equalsIgnoreCase("back") && ClueInputManager.isPending(player))) {
-				creation.getWizard().resume();
+					&& java.util.Set.of("menu", "create", "next", "back", "help", "cancel").contains(args[0].toLowerCase(java.util.Locale.ROOT))) {
+				if (ClueInputManager.isPending(player)) CreationManager.back(player);
+				else creation.getWizard().resume();
 				return true;
 			}
 		}

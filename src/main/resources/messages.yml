@@ -700,7 +700,7 @@ menu:
   confirm-blocked: "<error>Confirm"
   spend-all-points-first: "Spend all points first ({remaining} left)."
   already-0: "Already at 0."
-  refund-point-s: "Points refunded: {amount}"
+  refund-point-s: "Points you get back: {amount}"
   decrease: "<error>Decrease {label}"
   max-rank-reached: "Max rank reached."
   next-rank-costs: "Next rank costs {cost}."
