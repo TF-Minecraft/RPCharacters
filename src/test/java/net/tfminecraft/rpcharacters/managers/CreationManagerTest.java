@@ -317,6 +317,48 @@ class CreationManagerTest {
     }
 
     @Test
+    void editCluesKeepsClueMenuOpenWithoutReopeningSummary() {
+        entries.when(() -> SummaryEditSupport.resolveStageId("clues")).thenReturn("clues");
+        when(creation.isEditing()).thenReturn(true);
+
+        // Fresh edit session: must open clues directly without calling openSummary().
+        CreationManager.initiateEditEntry(player, "clues");
+        assertSame(creation, CreationManager.activeCreators.get(player));
+        verify(creation, never()).openSummary();
+        verify(lastInventory()).cluesView(player, character, CreationGuiContext.EDIT_SUMMARY, creation);
+
+        // Existing edit session with summary open: must override the open RPCHolder so stopClose doesn't reopen summary.
+        RPCHolder summaryHolder = new RPCHolder(player, mock(SummaryStage.class));
+        Inventory summaryInv = mock(Inventory.class);
+        when(summaryInv.getHolder()).thenReturn(summaryHolder);
+        InventoryView summaryView = mock(InventoryView.class);
+        when(summaryView.getTopInventory()).thenReturn(summaryInv);
+        when(player.getOpenInventory()).thenReturn(summaryView);
+
+        CreationManager.initiateEditEntry(player, "clues");
+        assertTrue(summaryHolder.isOverridden());
+        manager.stopClose(close(summaryHolder));
+        server.getScheduler().performTicks(3);
+        verify(creation, never()).openSummary();
+
+        // Already-queued summary reopen must not overwrite an open CLUES menu.
+        RPCHolder unoverriddenSummary = new RPCHolder(player, mock(SummaryStage.class));
+        manager.stopClose(close(unoverriddenSummary));
+        Inventory cluesInv = mock(Inventory.class);
+        when(cluesInv.getHolder()).thenReturn(new RPCHolder(player, RPCHolder.Menu.CLUES, creation, CreationGuiContext.EDIT_SUMMARY));
+        InventoryView cluesView = mock(InventoryView.class);
+        when(cluesView.getTopInventory()).thenReturn(cluesInv);
+        when(player.getOpenInventory()).thenReturn(cluesView);
+        server.getScheduler().performTicks(3);
+        verify(creation, never()).openSummary();
+
+        // Preview session: refused.
+        when(creation.isPreview()).thenReturn(true);
+        CreationManager.initiateEditEntry(player, "clues");
+        message("You are busy previewing a stage.");
+    }
+
+    @Test
     void resolvesDraftOrSavedCharactersAndIdentifiesInputStages() {
         assertNull(CreationManager.resolveCharacter(player, "missing"));
         assertFalse(CreationManager.isDraftCharacter(player, "draft"));
