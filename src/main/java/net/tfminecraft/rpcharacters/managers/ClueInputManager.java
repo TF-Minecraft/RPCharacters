@@ -18,6 +18,7 @@ import net.tfminecraft.rpcharacters.creation.CharacterCreation;
 import net.tfminecraft.rpcharacters.objects.PlayerData;
 import net.tfminecraft.rpcharacters.objects.RPCharacter;
 import net.tfminecraft.rpcharacters.RPCharacters;
+import net.tfminecraft.rpcharacters.utils.ClueFormatter;
 import net.tfminecraft.rpcharacters.utils.RPTexts;
 import net.tfminecraft.rpcharacters.utils.Texts;
 import net.tfminecraft.rpcharacters.enums.ClueAddResult;
@@ -83,6 +84,10 @@ public class ClueInputManager implements Listener {
 
 	private static void handleClueInput(Player player, String characterId, String message) {
 		if (!player.isOnline()) return;
+		if (ClueFormatter.stripColor(message).trim().equalsIgnoreCase("cancel")) {
+			CreationManager.leaveClueInput(player, characterId);
+			return;
+		}
 		RPCharacter character = CreationManager.resolveCharacter(player, characterId);
 		if (character == null) {
 			PlayerData pd = PlayerManager.get(player);
@@ -102,6 +107,7 @@ public class ClueInputManager implements Listener {
 		ClueAddResult result = character.addPlayerClue(message);
 		if (result != ClueAddResult.SUCCESS) {
 			RPTexts.send(player, character.getClueAddErrorMessage(result));
+			Texts.prompt(player, "clue.type-clue-chat");
 			UUID id = player.getUniqueId();
 			pendingCharacterId.put(id, characterId);
 			if (CreationManager.isDraftCharacter(player, characterId)) {

@@ -71,7 +71,7 @@ class CharacterPackGateTest {
     @Test void blockedRoomFeedbackIsVisibleWithoutDependingOnChatOrThePack() {
         gate.roomBlocked(player, current::get);
         assertEquals("Entering character selection", title());
-        assertTrue(ui.last().bodyText().contains("Retrying automatically"));
+        assertTrue(ui.last().bodyText().contains("Trying again automatically"));
         var leave = ui.last().buttons().getFirst();
         ui.click(leave, mock(Player.class));
         verify(player, never()).kickPlayer(anyString());

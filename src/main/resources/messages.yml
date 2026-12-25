@@ -216,15 +216,15 @@ command:
   clue-text-cannot-empty: { text: "Clue text cannot be empty.", sound: none }
   usage-rpcharacter-removeclue: "Usage: <accent>/rpcharacter removeclue"
   no-placed-clues-within: "You have no placed clues within <val>{radius}</val> blocks."
-  removed-placed-clue-s: "Removed <val>{removed}</val> of your placed clue(s) nearby."
+  removed-placed-clue-s: "Your placed clues removed nearby: <val>{removed}</val>."
   usage-rpcharacter-clearclues-radius: "Usage: <accent>/rpcharacter clearclues <radius>"
   radius-must-number: { text: "Radius must be a number.", sound: none }
   radius-must-greater-than: { text: "Radius must be greater than 0.", sound: none }
   removed-spawned-clue-s: "Removed <val>{removed}</val> spawned clue(s) within <val>{radius}</val> blocks. Chest clue items were not affected."
   usage-rpcharacter-tempalias-name: "Usage: <accent>/rpcharacter tempalias <name...>|clear"
-  cleared-session-temp-alias: "Cleared your session temp alias."
+  cleared-session-temp-alias: "Cleared your temporary alias."
   session-temp-alias-set: "Session temp alias set to <val>{name}</val>."
-  character-now-hidden-while: "Character <val>{character}</val> is now hidden. While you play it, other players do not see you in TAB or /players; you stay visible in the world."
+  character-now-hidden-while: "Character <val>{character}</val> is now hidden. While you play it, other players do not see you in TAB or <accent>/players</accent>; you stay visible in the world."
   character-no-longer-hidden: "Character <val>{character}</val> is no longer hidden."
   usage-rpcharacter-admin-injure: "Usage: <accent>/rpcharacter admin <injure|permakill|strikes|tutorial|resetclasses|classpicks|carryexp|prison|hide|assignclass|releaseclass> …"
   cannot-other-commands-when: { text: "You cannot use other commands when you have no character, only <accent>/rpcharacter</accent> (skins: <accent>/rpcharacter wardrobe</accent>)", sound: none }
@@ -292,7 +292,7 @@ char:
   description-must-least-characters: "Description must be at least {min} characters."
   description-cannot-exceed-characters: "Description cannot exceed {max} characters."
   provide-least-one-hex: "Provide at least one hex colour."
-  up-colour-s-rank: "You can use up to <val>{max}</val> colour(s) with your rank."
+  up-colour-s-rank: "Colours your rank allows: <val>{max}</val>."
   mail-listed: "Your character is now listed as a mail recipient."
   mail-unlisted: "Your character is no longer listed as a mail recipient."
   alias-label: "Alias"
@@ -658,7 +658,7 @@ selection:
 # Resource pack screen before character selection
 pack-gate:
   entering-character-selection: "<accent>Entering character selection"
-  another-plugin-delaying-room: "Another plugin is delaying room entry. Retrying automatically…"
+  another-plugin-delaying-room: "The way to character selection is still held up. Trying again automatically…"
   leave: "Leave"
   resource-pack-did-not: "The resource pack did not finish loading."
   preparing-textures-models-sounds: "Preparing textures, models and sounds…"
@@ -700,7 +700,7 @@ menu:
   confirm-blocked: "<error>Confirm"
   spend-all-points-first: "Spend all points first ({remaining} left)."
   already-0: "Already at 0."
-  refund-point-s: "Refund {amount} point(s)."
+  refund-point-s: "Points you get back: {amount}"
   decrease: "<error>Decrease {label}"
   max-rank-reached: "Max rank reached."
   next-rank-costs: "Next rank costs {cost}."
@@ -1060,7 +1060,7 @@ estate:
   wrong-character: { text: "Play the character that inherited, then collect.", sound: none }
   collect-answer: "{text}"
   usage-player: "Use <accent>/estate collect</accent> to collect an inheritance."
-  usage: "Usage: /estate {commands}"
+  usage: "Usage: <accent>/estate {commands}"
   staff-line: "{text}"
 
 # Graves
@@ -1155,7 +1155,7 @@ pvp:
 # Duels
 duel:
   usage: "Usage: <accent>/duel [player] | accept [player] | decline [player] | cancel | yield"
-  no-target: { text: "Look at the player you want to duel, or name them: /duel <player>", sound: none }
+  no-target: { text: "Look at the player you want to duel, or name them: <accent>/duel <player>", sound: none }
   not-found: { text: "Nobody called {name} is online.", sound: none }
   self: { text: "You can't duel yourself.", sound: none }
   too-far: { text: "{name} is too far away. Stand within {range} blocks to challenge them.", sound: none }
@@ -1363,7 +1363,7 @@ prosthetic:
 
 # Clues
 clue:
-  type-clue-chat: "Type your clue in chat."
+  type-clue-chat: "Type your clue in chat, or <accent>cancel</accent> to go back."
   length: "Clues must be between <val>{min}</val> and <val>{max}</val> characters."
   could-not-find-character: { text: "Could not find that character.", sound: none }
   only-add-clues-own: { text: "You can only add clues to your own characters.", sound: none }
@@ -1391,8 +1391,8 @@ clue:
 
 # Blind aid
 blind:
-  drop-ahead: { text: "The ground falls away ahead.", channel: action_bar }
-  hazard-ahead: { text: "Something dangerous is just ahead.", channel: action_bar }
+  drop-ahead: { text: "The ground falls away ahead", channel: action_bar }
+  hazard-ahead: { text: "Something dangerous is just ahead", channel: action_bar }
 
 # Focus
 focus:

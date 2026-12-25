@@ -235,6 +235,16 @@ class CommandManagerTest {
         creators.verify(() -> CreationManager.initiateCreation(player), never());
     }
 
+    @Test void wizardCommandsLeaveACluePromptThatIsStillOpen() {
+        CharacterCreation creator = creator(player);
+        var wizard = mock(net.tfminecraft.rpcharacters.creation.CreationWizard.class);
+        when(creator.getWizard()).thenReturn(wizard);
+        run("back"); verify(wizard).resume(); creators.verify(() -> CreationManager.back(player), never());
+        var prompt = boundary(ClueInputManager.class); prompt.when(() -> ClueInputManager.isPending(player)).thenReturn(true);
+        for (String verb : List.of("menu", "create", "next", "back", "help", "cancel")) run(verb);
+        creators.verify(() -> CreationManager.back(player), times(6)); verify(wizard).resume(); verify(creator, never()).cancel();
+    }
+
     @Test void profileMenuRespectsOtherPlayerPermissionAndBusyState() {
         try (var inventories = mockConstruction(InventoryManager.class)) {
             run("menu"); verify(inventories.constructed().getLast()).profileView(player, player);
@@ -409,9 +419,9 @@ class CommandManagerTest {
         run("removeclue", "5"); message("Usage: /rpcharacter removeclue"); verifyNoInteractions(clues);
         run("removeclue"); message("no placed clues within 10 blocks"); log.verifyNoInteractions();
         when(clues.clearPlacedByOwnerNear(player.getLocation(), PlaceClueManager.REMOVE_RADIUS, player.getUniqueId())).thenReturn(2);
-        run("removeclue"); message("Removed 2 of your placed clue(s) nearby");
+        run("removeclue"); message("Your placed clues removed nearby: 2");
         log.verify(() -> net.tfminecraft.rpcharacters.database.Database.log(eq(player), contains("Removed 2 placed clue(s)")));
-        grant(Permissions.PLACE_CLUE, false); admin(); run("removeclue"); message("Removed 2 of your placed clue(s) nearby");
+        grant(Permissions.PLACE_CLUE, false); admin(); run("removeclue"); message("Your placed clues removed nearby: 2");
     }
 
     @Test void nonFiniteClueRadiusCannotTriggerAnyDeletion() {
@@ -422,7 +432,7 @@ class CommandManagerTest {
 
     @Test void temporaryAliasesValidatePermissionAndInputAndReportDomainErrors() {
         var aliases = boundary(TempAliasService.class); run("tempalias", "name"); message("permission"); grant(Cache.personaTempaliasPermission, true);
-        run("tempalias"); message("Usage:"); run("tempalias", "clear"); aliases.verify(() -> TempAliasService.clear(player)); message("Cleared your session");
+        run("tempalias"); message("Usage:"); run("tempalias", "clear"); aliases.verify(() -> TempAliasService.clear(player)); message("Cleared your temporary");
         aliases.when(() -> TempAliasService.set(player, "bad name")).thenReturn("invalid alias"); run("tempalias", "bad", "name"); message("invalid alias");
         aliases.when(() -> TempAliasService.getPlain(player)).thenReturn("Good Name"); run("tempalias", "Good", "Name"); aliases.verify(() -> TempAliasService.set(player, "Good Name")); message("set to Good Name");
     }

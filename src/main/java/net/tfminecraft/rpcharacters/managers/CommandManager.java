@@ -65,7 +65,8 @@ public class CommandManager implements Listener, CommandExecutor{
 			var creation = CreationManager.activeCreators.get(player);
 			if (creation != null && creation.getWizard() != null
 					&& java.util.Set.of("menu", "create", "next", "back", "help", "cancel").contains(args[0].toLowerCase(java.util.Locale.ROOT))) {
-				creation.getWizard().resume();
+				if (ClueInputManager.isPending(player)) CreationManager.back(player);
+				else creation.getWizard().resume();
 				return true;
 			}
 		}
@@ -253,7 +254,7 @@ public class CommandManager implements Listener, CommandExecutor{
 				CreationManager.next(p);
 				return true;
 			} else if(cmd.getName().equalsIgnoreCase(cmd1) && args[0].equalsIgnoreCase("back") && args.length == 1) {
-				if(!CreationManager.activeCreators.containsKey(p)) {
+				if(!CreationManager.activeCreators.containsKey(p) && !ClueInputManager.isPending(p)) {
 					Texts.error(p, "command.dont-active-creator");
 					return true;
 				}

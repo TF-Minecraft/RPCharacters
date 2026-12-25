@@ -291,34 +291,39 @@ public class CreationManager implements Listener{
 	}
 
 	public static void back(Player p) {
+		if (ClueInputManager.isPending(p)) {
+			String characterId = ClueInputManager.getPendingCharacterId(p);
+			ClueInputManager.cancel(p);
+			leaveClueInput(p, characterId);
+			return;
+		}
 		if (!activeCreators.containsKey(p)) {
 			Texts.error(p, "creation.dont-active-creator");
 			return;
 		}
-		if (ClueInputManager.isPending(p)) {
-			CharacterCreation cc = activeCreators.get(p);
-			String characterId = ClueInputManager.getPendingCharacterId(p);
-			ClueInputManager.cancel(p);
-			if (cc != null && characterId != null) {
-				RPCharacter character = resolveCharacter(p, characterId);
-				if (character != null
-						&& (isDraftCharacter(p, characterId) || cc.isEditing())) {
-					InventoryManager inv = new InventoryManager();
-					CreationGuiContext context = cc.isEditing()
-							? CreationGuiContext.EDIT_SUMMARY
-							: CreationGuiContext.CREATION_SUMMARY;
-					inv.cluesView(p, character, context, cc);
-					Texts.info(p, "creation.clue-input-cancelled");
-					return;
-				}
-			}
-			if (cc != null) {
-				cc.openSummary();
-				Texts.info(p, "creation.clue-input-cancelled");
-			}
+		activeCreators.get(p).goBack();
+	}
+
+	/** Returns a player who gave up typing a clue to where they started it. */
+	static void leaveClueInput(Player p, String characterId) {
+		Texts.info(p, "creation.clue-input-cancelled");
+		CharacterCreation cc = activeCreators.get(p);
+		RPCharacter character = characterId == null ? null : resolveCharacter(p, characterId);
+		if (cc == null) {
+			if (character != null) new InventoryManager().cluesView(p, character);
 			return;
 		}
-		activeCreators.get(p).goBack();
+		if (character != null && (isDraftCharacter(p, characterId) || cc.isEditing())) {
+			CreationGuiContext context = cc.isEditing()
+					? CreationGuiContext.EDIT_SUMMARY
+					: CreationGuiContext.CREATION_SUMMARY;
+			new InventoryManager().cluesView(p, character, context, cc);
+		} else if (cc.getWizard() != null) {
+			// The clue was for another character: stay on the current creation step.
+			cc.getWizard().resume();
+		} else {
+			cc.openSummary();
+		}
 	}
 
 	public void click(Player p, Stage stage, CharacterCreation cc, InventoryClickEvent e) {
