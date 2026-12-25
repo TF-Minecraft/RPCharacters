@@ -144,12 +144,26 @@ public class CreationManager implements Listener{
 		}
 		String stageId = SummaryEditSupport.resolveStageId(entryKey);
 		if ("clues".equalsIgnoreCase(stageId)) {
-			if (!activeCreators.containsKey(p)) {
-				initiateEdit(p);
-			}
 			CharacterCreation cc = activeCreators.get(p);
 			if (cc == null) {
-				return;
+				PlayerData pd = PlayerManager.get(p);
+				if (pd == null || !pd.hasActiveCharacter()) {
+					Texts.error(p, "creation.no-active-character-edit");
+					p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
+					return;
+				}
+				cc = CharacterCreation.forEdit(p, pd.getActiveCharacter());
+				activeCreators.put(p, cc);
+			} else {
+				if (cc.isPreview()) {
+					Texts.error(p, "creation.busy-previewing-stage");
+					return;
+				}
+				if (p.getOpenInventory() != null
+						&& p.getOpenInventory().getTopInventory() != null
+						&& p.getOpenInventory().getTopInventory().getHolder() instanceof RPCHolder holder) {
+					holder.override();
+				}
 			}
 			InventoryManager inv = new InventoryManager();
 			CreationGuiContext context = cc.isEditing() ? CreationGuiContext.EDIT_SUMMARY : CreationGuiContext.CREATION_SUMMARY;
@@ -626,6 +640,9 @@ public class CreationManager implements Listener{
 			return;
 		}
 		e.setCancelled(true);
+		if (RPCHolder.menuOf(e.getView().getTopInventory()) == RPCHolder.Menu.CLUES) {
+			return;
+		}
 		CharacterCreation cc = activeCreators.get(p);
 		Stage activeStage = cc.getActiveStage();
 		if (activeStage instanceof SelectionStage) {
@@ -777,8 +794,15 @@ public class CreationManager implements Listener{
 		}
 	}
 	private static boolean canReopen(Player player, CharacterCreation creation, Stage stage) {
-		return player.isOnline() && activeCreators.get(player) == creation
-				&& !creation.isCancelled() && creation.getActiveStage() == stage;
+		if (!player.isOnline() || activeCreators.get(player) != creation
+				|| creation.isCancelled() || creation.getActiveStage() != stage) {
+			return false;
+		}
+		if (player.getOpenInventory() != null && player.getOpenInventory().getTopInventory() != null
+				&& RPCHolder.menuOf(player.getOpenInventory().getTopInventory()) == RPCHolder.Menu.CLUES) {
+			return false;
+		}
+		return true;
 	}
 
 }
