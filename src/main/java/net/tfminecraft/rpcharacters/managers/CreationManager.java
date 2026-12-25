@@ -640,6 +640,9 @@ public class CreationManager implements Listener{
 			return;
 		}
 		e.setCancelled(true);
+		if (RPCHolder.menuOf(e.getView().getTopInventory()) == RPCHolder.Menu.CLUES) {
+			return;
+		}
 		CharacterCreation cc = activeCreators.get(p);
 		Stage activeStage = cc.getActiveStage();
 		if (activeStage instanceof SelectionStage) {

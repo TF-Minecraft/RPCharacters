@@ -352,6 +352,18 @@ class CreationManagerTest {
         server.getScheduler().performTicks(3);
         verify(creation, never()).openSummary();
 
+        // Clicking inside the CLUES menu must not leak into an active SelectionStage.
+        SelectionStage activeSelection = mock(SelectionStage.class);
+        when(activeSelection.getSize()).thenReturn(27);
+        when(creation.getActiveStage()).thenReturn(activeSelection);
+        InventoryClickEvent clueClick = mock(InventoryClickEvent.class);
+        when(clueClick.getWhoClicked()).thenReturn(player);
+        when(clueClick.getClickedInventory()).thenReturn(cluesInv);
+        when(clueClick.getView()).thenReturn(cluesView);
+        when(clueClick.getSlot()).thenReturn(26);
+        manager.selectionClick(clueClick);
+        verify(activeSelection, never()).confirm(any(), any());
+
         // Preview session: refused.
         when(creation.isPreview()).thenReturn(true);
         CreationManager.initiateEditEntry(player, "clues");
