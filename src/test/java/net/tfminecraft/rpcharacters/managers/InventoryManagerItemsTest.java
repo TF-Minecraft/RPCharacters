@@ -141,7 +141,7 @@ class InventoryManagerItemsTest extends InventoryFixture {
         assertEquals(Material.LIME_DYE, manager.getAttributeConfirmItem(stage).getType());
         when(stage.getRemaining()).thenReturn(3); assertTrue(lore(manager.getAttributeConfirmItem(stage)).contains("3 left"));
         when(stage.getRank("strength")).thenReturn(0); assertTrue(lore(manager.getAttributeMinusItem("strength", stage)).contains("Already at 0"));
-        when(stage.getRank("strength")).thenReturn(2); assertTrue(lore(manager.getAttributeMinusItem("strength", stage)).contains("Refund 2"));
+        when(stage.getRank("strength")).thenReturn(2); assertTrue(lore(manager.getAttributeMinusItem("strength", stage)).contains("Points refunded: 2"));
         var minus = manager.getAttributeMinusItem("strength", stage); assertEquals("minus", tag(minus, "attr_action")); assertEquals("strength", tag(minus, "attr_id"));
         assertTrue(lore(manager.getAttributePlusItem("strength", stage)).contains("Not enough points"));
         when(stage.getRemaining()).thenReturn(12); assertEquals(Material.LIME_CONCRETE, manager.getAttributePlusItem("strength", stage).getType());

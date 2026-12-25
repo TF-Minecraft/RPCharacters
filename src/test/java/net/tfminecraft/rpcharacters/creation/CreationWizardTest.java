@@ -814,7 +814,7 @@ class CreationWizardTest {
 			assertEquals("Aren", ui.last().field("value").initial());
 			click("Edit colours"); click("Custom hex");
 			click("Use colours", Map.of("colours", "#zzzzzz")); assertTrue(body().contains("hex colours"));
-			click("Preview", Map.of("colours", "#ff0000 #00ff00 #0000ff")); assertTrue(body().contains("up to 2"));
+			click("Preview", Map.of("colours", "#ff0000 #00ff00 #0000ff")); assertTrue(body().contains("your rank allows: 2"));
 			click("Use colours", Map.of("colours", "#FF0000 00ff00")); click("Next");
 			assertEquals(List.of("#ff0000", "#00ff00"), creation.getCharacter().getNameColour().getHexCodes());
 			assertFalse(body().contains("Colours:"));
